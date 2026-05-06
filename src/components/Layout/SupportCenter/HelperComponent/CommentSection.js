@@ -1,170 +1,252 @@
-import React, { useEffect, useState } from 'react';
-import { 
-  Send, 
-  MoreVertical, 
-  Edit2, 
-  Trash2,
-  MessageCircle
-} from 'lucide-react';
-// import dayjs from 'dayjs';
-// import customParseFormat from 'dayjs/plugin/customParseFormat';
-// import relativeTime from 'dayjs/plugin/relativeTime';
+import React, { useEffect, useState } from "react";
+import { Send, MoreVertical, Edit2, Trash2 } from "lucide-react";
+import { useSelector } from "react-redux";
 
-// dayjs.extend(relativeTime);
-// dayjs.extend(customParseFormat);
-
-const CommentSection = ({ 
-  commentsVO, 
-  currentUser, 
-  onSubmitComment, 
-  onEditComment, 
-  onDeleteComment 
+const CommentSection = ({
+  myComments = [],
+  otherComments = [],
+  onSubmitComment,
+  onEditComment,
+  onDeleteComment,
+  refreshComments, 
 }) => {
-  const [comments, setComments] = useState([]);
-  const [comment, setComment] = useState('');
-  const [editingCommentId, setEditingCommentId] = useState(null);
-  const [showMenu, setShowMenu] = useState(null);
-  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
 
-  useEffect(() => {
-    const transformed = commentsVO.map((c) => ({
-      id: c.id,
-      author: c.createdBy,
-      text: c.comments,
-      // createdAt: dayjs(c.commonDate?.createdon, 'DD-MM-YYYY hh:mm:ss a').fromNow()
-    }));
-    setComments(transformed);
-  }, [commentsVO]);
+  const [text, setText] = useState("");
+  const [editing, setEditing] = useState(null);
+  const [activeMenu, setActiveMenu] = useState(null);
 
-  const handleMenuClick = (event, commentId) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    setMenuPosition({
-      top: rect.bottom + window.scrollY,
-      left: rect.left + window.scrollX
+  /* ---------------- Redux user email (from login API) ---------------- */
+  const loggedInUser = useSelector((state) => state.auth.user);
+  const currentUserEmail =
+    loggedInUser?.email?.toLowerCase()?.trim() || "";
+
+  const timeAgo = (dateStr) => {
+    if (!dateStr) return "";
+
+    const parsed = new Date(
+      dateStr.replace(/(\d{2})-(\d{2})-(\d{4})/, "$2/$1/$3")
+    );
+
+    const diff = Date.now() - parsed.getTime();
+
+    const seconds = Math.floor(diff / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (seconds < 60) return "just now";
+    if (minutes < 60) return `${minutes} min ago`;
+    if (hours < 24) return `${hours} hr ago`;
+    return `${days} day${days > 1 ? "s" : ""} ago`;
+  };
+
+  /* ---------------- Normalize API data ---------------- */
+  const normalize = (list) =>
+    list.map((c) => {
+      const rawEmail =
+        c.userName ||
+        c.sourceUserName ||
+        c.commentName ||
+        c.createdBy ||
+        "";
+
+      return {
+        id: c.id,
+        text: c.comments,
+        createdAt: c.commonDate?.createdon || "",
+        timeAgo: timeAgo(c.commonDate?.createdon),
+        userName: rawEmail,
+        displayName: rawEmail.includes("@")
+          ? rawEmail.split("@")[0]
+          : rawEmail || "User",
+      };
     });
-    setShowMenu(showMenu === commentId ? null : commentId);
+
+ const mergedComments = [
+  ...normalize(myComments).map(c => ({ ...c, source: "my" })),
+  ...normalize(otherComments).map(c => ({ ...c, source: "other" })),
+].sort((a, b) => {
+  const parse = (dateStr) => {
+    if (!dateStr) return 0;
+
+    return new Date(
+      dateStr.replace(/(\d{2})-(\d{2})-(\d{4})/, "$2/$1/$3")
+    ).getTime();
   };
 
-  const handleSubmit = () => {
-    if (editingCommentId) {
-      onEditComment(comment, editingCommentId);
-    } else {
-      onSubmitComment(comment);
-    }
-    setComment('');
-    setEditingCommentId(null);
+  return parse(a.createdAt) - parse(b.createdAt);
+});
+  /* ---------------- Ownership check ---------------- */
+  const isMine = (c) => {
+    const commentEmail = (c.userName || "").toLowerCase().trim();
+    return (
+      currentUserEmail &&
+      commentEmail &&
+      currentUserEmail === commentEmail
+    );
   };
 
-  const handleEditComment = (comment) => {
-    setComment(comment.text);
-    setEditingCommentId(comment.id);
-    setShowMenu(null);
+  /* ---------------- Actions ---------------- */
+ const handleSend = async () => {
+  if (!text.trim()) return;
+
+  if (editing) {
+    await onEditComment(text, editing.id);
+    setEditing(null);
+  } else {
+    await onSubmitComment(text);
+  }
+
+  setText("");
+
+  refreshComments && refreshComments();
+};
+
+  const handleEdit = (c) => {
+    setEditing(c);
+    setText(c.text);
+    setActiveMenu(null);
   };
 
-  const handleDeleteComment = (comment) => {
-    onDeleteComment(comment.id);
-    setShowMenu(null);
-  };
+  const handleDelete = async (c) => {
+  await onDeleteComment(c.id);
+
+
+  refreshComments && refreshComments();
+
+  setActiveMenu(null);
+};
 
   return (
-    <div className="space-y-4">
-      <h4 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-        <MessageCircle size={18} className="text-blue-500" />
+    <div className="flex flex-col h-full">
+      {/* HEADER */}
+      <div className="text-sm font-semibold mb-3 text-gray-900 dark:text-white">
         Comments
-      </h4>
+      </div>
 
-      {/* Comments List */}
-      <div className="space-y-3 max-h-[320px] overflow-y-auto pr-1">
-        {comments.map((c) => (
-          <div
-            key={c.id}
-            className="flex items-start gap-3 p-3 bg-gray-50 dark:bg-gray-700/30 rounded-lg border-l-4 border-orange-500 transition-all hover:shadow-sm"
-          >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 flex items-center justify-center text-white text-sm font-medium flex-shrink-0">
-              {c.author?.charAt(0).toUpperCase()}
-            </div>
-            
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium text-gray-900 dark:text-white">
-                  {c.author}
-                </span>
-                <span className="text-xs text-gray-500 dark:text-gray-400">
-                  {c.createdAt}
-                </span>
-              </div>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 break-words">
-                {c.text}
-              </p>
-            </div>
+      {/* CHAT AREA */}
+      <div className="flex-1 overflow-y-auto space-y-3 px-1">
+        {mergedComments.map((c) => {
+          const mine = isMine(c);
 
-            {c.author === currentUser && (
-              <div className="relative flex-shrink-0">
-                <button
-                  onClick={(e) => handleMenuClick(e, c.id)}
-                  className="p-1 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600"
-                >
-                  <MoreVertical size={16} />
-                </button>
+          return (
+            <div
+              key={c.id}
+              className={`flex ${mine ? "justify-end" : "justify-start"}`}
+            >
+              <div
+                className={`relative max-w-[75%] px-3 py-2 rounded-2xl text-sm shadow-sm transition
+                ${mine
+                    ? "bg-blue-500 text-white rounded-br-none dark:bg-blue-600"
+                    : "bg-gray-100 text-gray-900 rounded-bl-none dark:bg-gray-700 dark:text-gray-100"
+                  }`}
+              >
+                {/* HEADER ROW */}
+                <div className="flex items-center justify-between gap-2">
 
-                {showMenu === c.id && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-xs font-medium ${mine
+                          ? "text-white/80"
+                          : "text-gray-700 dark:text-gray-300"
+                        }`}
+                    >
+                      {c.displayName}
+                    </span>
+
+                    <span
+                      className={`text-[10px] whitespace-nowrap ${mine
+                          ? "text-white/60"
+                          : "text-gray-500 dark:text-gray-400"
+                        }`}
+                    >
+                      {c.timeAgo}
+                    </span>
+                  </div>
+
+
+                  {mine && (
+                    <button
+                      onClick={() =>
+                        setActiveMenu(activeMenu === c.id ? null : c.id)
+                      }
+                      className={`transition ${mine
+                          ? "text-white/70 hover:text-white"
+                          : "text-gray-500 dark:text-gray-300"
+                        }`}
+                    >
+                      <MoreVertical size={14} />
+                    </button>
+                  )}
+                </div>
+
+                {/* MESSAGE */}
+                <p className="mt-1 break-words">{c.text}</p>
+
+
+                {/* MENU */}
+                {activeMenu === c.id && (
                   <>
-                    <div 
+                    <div
                       className="fixed inset-0 z-40"
-                      onClick={() => setShowMenu(null)}
+                      onClick={() => setActiveMenu(null)}
                     />
-                    <div 
-                      className="absolute z-50 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 min-w-[120px]"
-                      style={{
-                        top: menuPosition.top - window.scrollY,
-                        left: menuPosition.left - 100
-                      }}
+
+                    <div
+                      className="absolute right-0 top-8 z-50 w-32 rounded-lg shadow-lg 
+                      bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 overflow-hidden"
                     >
                       <button
-                        onClick={() => handleEditComment(c)}
-                        className="w-full px-4 py-2 text-sm text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
+                        onClick={() => handleEdit(c)}
+                        className="flex items-center gap-2 px-3 py-2 text-sm w-full 
+                        text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                       >
-                        <Edit2 size={14} />
-                        Edit
+                        <Edit2 size={14} /> Edit
                       </button>
+
                       <button
-                        onClick={() => handleDeleteComment(c)}
-                        className="w-full px-4 py-2 text-sm text-left text-red-600 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
+                        onClick={() => handleDelete(c)}
+                        className="flex items-center gap-2 px-3 py-2 text-sm w-full 
+                        text-red-500 hover:bg-gray-100 dark:hover:bg-gray-700"
                       >
-                        <Trash2 size={14} />
-                        Delete
+                        <Trash2 size={14} /> Delete
                       </button>
                     </div>
                   </>
                 )}
               </div>
-            )}
-          </div>
-        ))}
+            </div>
+          );
+        })}
 
-        {comments.length === 0 && (
-          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
-            No comments yet. Be the first to comment!
+        {mergedComments.length === 0 && (
+          <p className="text-center text-sm text-gray-400 dark:text-gray-500">
+            No messages yet
           </p>
         )}
       </div>
 
-      {/* Comment Input */}
-      <div className="flex items-start gap-2 pt-2">
+      {/* INPUT */}
+      <div className="flex gap-2 mt-3">
         <textarea
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          placeholder={editingCommentId ? 'Edit your comment...' : 'Write a comment...'}
-          rows={2}
-          className="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 resize-none"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={1}
+          placeholder={editing ? "Edit message..." : "Type a message..."}
+          className="flex-1 border rounded-lg px-3 py-2 text-sm resize-none
+          bg-white dark:bg-gray-800
+          text-gray-900 dark:text-white
+          border-gray-300 dark:border-gray-600
+          placeholder-gray-400 dark:placeholder-gray-500
+          focus:outline-none focus:ring-2 focus:ring-blue-500/30"
         />
+
         <button
-          onClick={handleSubmit}
-          disabled={!comment.trim()}
-          className="px-4 py-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 text-sm"
+          onClick={handleSend}
+          className="bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500
+          text-white px-4 rounded-lg text-sm transition"
         >
           <Send size={16} />
-          {editingCommentId ? 'Update' : 'Send'}
         </button>
       </div>
     </div>

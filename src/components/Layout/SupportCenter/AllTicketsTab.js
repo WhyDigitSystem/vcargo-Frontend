@@ -12,6 +12,7 @@ import TicketInfo from './HelperComponent/TicketInfo';
 import { getStatusChip } from '../SupportCenter/index';
 import apiClient from '../../../api/apiClient';
 import { useSelector } from 'react-redux';
+import { commentAPI } from '../../../api/commentAPI';
 
 const AllTicketsTab = ({ tickets, onRowClick, getAllTickets, loginUserName }) => {
   const [search, setSearch] = useState('');
@@ -19,7 +20,8 @@ const AllTicketsTab = ({ tickets, onRowClick, getAllTickets, loginUserName }) =>
   const [openDialog, setOpenDialog] = useState(false);
   const [notification, setNotification] = useState({ type: "", message: "" });
   const [isLoading, setIsLoading] = useState(false);
-  const [comments, setComments] = useState([]);
+  const [commentsMy, setCommentsMy] = useState([]);
+  const [commentsOther, setCommentsOther] = useState([]);
   const [comment, setComment] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [isSearchExpanded, setSearchExpanded] = useState(false);
@@ -51,49 +53,105 @@ const AllTicketsTab = ({ tickets, onRowClick, getAllTickets, loginUserName }) =>
   const getComments = async (id) => {
     try {
       setIsLoading(true);
-      const response = await apiClient.get(`api/ticketcontroller/getCommentsByTicketId?orgId=${orgId}&ticketId=${id}`);
 
-      if (response.status === true && Array.isArray(response.paramObjectsMap?.commentsVO)) {
-        setComments(response.paramObjectsMap.commentsVO);
-      } else {
-        showNotification('error', 'No comments found or error in response');
-      }
+      const myRes = await commentAPI.getCommentsMyServer(id);
+      const otherRes = await commentAPI.getCommentsAnotherServer(id);
+
+      const myList = myRes?.paramObjectsMap?.commentsVO || [];
+      const otherList = otherRes?.paramObjectsMap?.commentsVO || [];
+
+      const taggedMy = myList.map(c => ({ ...c, source: "my" }));
+      const taggedOther = otherList.map(c => ({ ...c, source: "other" }));
+
+
+      setCommentsMy(taggedMy);
+      setCommentsOther(taggedOther);
+
     } catch (error) {
-      console.error('Error fetching comments:', error);
-      showNotification('error', 'Failed to fetch comments');
+      console.error("Error fetching comments:", error);
+      showNotification("error", "Failed to fetch comments");
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleSubmitComment = async (comment, editingId) => {
-    if (!comment.trim()) {
-      showNotification('error', 'Please enter a comment');
+  const handleSubmitComment = async (commentText, editingId) => {
+    if (!commentText.trim()) {
+      showNotification("error", "Please enter a comment");
       return;
     }
 
-    const payload = {
-      comments: comment,
-      ticketId: selectedTicket?.id,
-      createdBy: loginUserName,
-      ...(editingId && { id: editingId }),
-      orgId: orgId,
-      userName: loginUserName
-    };
-
     try {
       setIsLoading(true);
-      const response = await apiClient.put('ticketcontroller/updateCreateComments', payload);
 
-      if (response.status === true) {
-        showNotification('success', editingId ? 'Comment updated' : 'Comment added');
-        await getComments(selectedTicket?.id);
-        setComment('');
+      if (editingId) {
+        // ================= UPDATE =================
+        const payload = {
+          id: editingId,
+          comments: commentText,
+          ticketId: Number(selectedTicket?.id),
+          createdBy: loginUserName,
+          orgId: Number(orgId),
+          userName: user?.email || loginUserName,
+          sourceId: 0,
+          sourceOrgId: 0,
+          sourceTicketId: 0,
+          sourceUserName: user?.email || loginUserName
+        };
+
+        const response = await commentAPI.updateComment(payload);
+
+        if (response.data?.id) {
+          showNotification("success", "Comment updated");
+
+          const updateFn = (c) =>
+            Number(c.id) === Number(editingId)
+              ? { ...c, comments: commentText }
+              : c;
+
+          setCommentsMy(prev => prev.map(updateFn));
+          setCommentsOther(prev => prev.map(updateFn));
+        } else {
+          showNotification("error", "Failed to update comment");
+        }
+
       } else {
-        showNotification('error', response.paramObjectsMap?.errorMessage || 'Failed to save comment');
+        // ================= CREATE (THIS IS WHAT YOU WANT) =================
+        const payload = {
+          comments: commentText,
+          createdBy: loginUserName,              // Emp003
+          orgId: Number(orgId),                  // 1000000001
+          ticketId: Number(selectedTicket?.id),  // 1000000023
+          userName: user?.email                  // karthikeyan@gmail.com
+        };
+
+        console.log("CREATE COMMENT PAYLOAD:", payload);
+
+        const response = await commentAPI.createComment(payload);
+
+        if (response.status) {
+          showNotification("success", "Comment added");
+
+          const newComment = {
+           id: Number(response.data?.id || Date.now()),
+            comments: commentText,
+            userName: user?.email,
+            createdBy: loginUserName,
+            commonDate: {
+              createdon: new Date().toLocaleString("en-GB") // match your format
+            },
+            source: "my"
+          };
+
+          setCommentsMy(prev => [...prev, newComment]);
+        } else {
+          showNotification("error", "Failed to add comment");
+        }
       }
+
     } catch (error) {
-      console.error('Comment submit error:', error);
+      console.error("Comment error:", error);
+      showNotification("error", "Failed to save comment");
     } finally {
       setIsLoading(false);
     }
@@ -119,15 +177,24 @@ const AllTicketsTab = ({ tickets, onRowClick, getAllTickets, loginUserName }) =>
   const handleDeleteComment = async (id) => {
     try {
       setIsLoading(true);
-      const response = await apiClient.delete(`ticketcontroller/deleteCommentsById?id=${id}`);
 
-      if (response.status) {
-        await getComments(selectedTicket?.id);
+
+      const response = await commentAPI.deleteComment(id);
+
+      if (response.data?.status) {
+        showNotification(
+          "success",
+          response.data.paramObjectsMap?.message || "Comment deleted"
+        );
+        setCommentsMy(prev => prev.filter(c => Number(c.id) !== Number(id)));
+        setCommentsOther(prev => prev.filter(c => Number(c.id) !== Number(id)));
       } else {
-        showNotification('error', 'Error in response');
+        showNotification("error", "Delete failed");
       }
+
     } catch (error) {
-      showNotification('error', 'Failed to fetch comments');
+      console.error("Delete error:", error);
+      showNotification("error", "Failed to delete comment");
     } finally {
       setIsLoading(false);
     }
@@ -443,12 +510,14 @@ const AllTicketsTab = ({ tickets, onRowClick, getAllTickets, loginUserName }) =>
                   <div className="space-y-6">
                     <TicketInfo selectedTicket={selectedTicket} />
                     <CommentSection
-                      commentsVO={comments}
+                      myComments={commentsMy}
+                      otherComments={commentsOther}
                       currentUser={loginUserName}
                       onSubmitComment={handleSubmitComment}
                       onGetComments={getComments}
                       onEditComment={handleSubmitComment}
                       onDeleteComment={handleDeleteComment}
+                      refreshComments={() => getComments(selectedTicket?.id)}
                     />
                   </div>
                 </div>
