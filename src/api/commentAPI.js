@@ -19,5 +19,5 @@ updateComment: (payload) =>
   apiClient.put("/api/ticketcontroller/updateComments", payload),
 
   deleteComment: (id) =>
-    apiClient.delete(`/api/ticketcontroller/deleteCommentsById?id=${id}`)
+    apiClient.delete(`/api/ticketcontroller/deleteComments?id=${id}&sourceId=${id}`)
 };

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect} from 'react';
 import {
   Search,
   Eye,
@@ -75,6 +75,76 @@ const AllTicketsTab = ({ tickets, onRowClick, getAllTickets, loginUserName }) =>
     }
   };
 
+
+  /* AUTO REFRESH COMMENTS */
+useEffect(() => {
+  if (!openDialog || !selectedTicket?.id) return;
+
+  // initial fetch
+  getComments(selectedTicket.id);
+
+  const interval = setInterval(async () => {
+    try {
+      const myRes = await commentAPI.getCommentsMyServer(
+        selectedTicket.id
+      );
+
+      const otherRes = await commentAPI.getCommentsAnotherServer(
+        selectedTicket.id
+      );
+
+      const myList =
+        myRes?.paramObjectsMap?.commentsVO || [];
+
+      const otherList =
+        otherRes?.paramObjectsMap?.commentsVO || [];
+
+      const taggedMy = myList.map((c) => ({
+        ...c,
+        source: 'my'
+      }));
+
+      const taggedOther = otherList.map((c) => ({
+        ...c,
+        source: 'other'
+      }));
+
+      // prevent unnecessary rerender
+      setCommentsMy((prev) => {
+        const prevString = JSON.stringify(prev);
+        const newString = JSON.stringify(taggedMy);
+
+        if (prevString === newString) {
+          return prev;
+        }
+
+        return taggedMy;
+      });
+
+      setCommentsOther((prev) => {
+        const prevString = JSON.stringify(prev);
+        const newString = JSON.stringify(taggedOther);
+
+        if (prevString === newString) {
+          return prev;
+        }
+
+        return taggedOther;
+      });
+
+    } catch (error) {
+      console.error(
+        'Auto refresh comments error:',
+        error
+      );
+    }
+  }, 5000);
+
+  return () => clearInterval(interval);
+
+}, [openDialog, selectedTicket?.id]);
+
+
   const handleSubmitComment = async (commentText, editingId) => {
     if (!commentText.trim()) {
       showNotification("error", "Please enter a comment");
@@ -93,7 +163,7 @@ const AllTicketsTab = ({ tickets, onRowClick, getAllTickets, loginUserName }) =>
           createdBy: loginUserName,
           orgId: Number(orgId),
           userName: user?.email || loginUserName,
-          sourceId: 0,
+          sourceId:editingId || 0,
           sourceOrgId: 0,
           sourceTicketId: 0,
           sourceUserName: user?.email || loginUserName
