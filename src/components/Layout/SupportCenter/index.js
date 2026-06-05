@@ -6,6 +6,7 @@ import {
   ListChecks,
   Plus,
   User,
+  File,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -13,6 +14,7 @@ import { useSelector } from "react-redux";
 import apiClient from "../../../api/apiClient";
 import AllTicketsTab from "./AllTicketsTab";
 import RaiseTicketTab from "./RaiseTicketTab";
+import TicketReport from "./HelperComponent/TicketReport ";
 
 const getStatusChip = (status) => {
   switch (status) {
@@ -257,6 +259,10 @@ const SupportTickets = () => {
       label: "All Tickets",
       icon: <ListChecks size={18} />,
     },
+    {
+      label: "Report",
+      icon: <File size={18} />, // Blue color
+    },
   ];
 
   return (
@@ -353,6 +359,9 @@ const SupportTickets = () => {
                     getAllTickets={getTicketsByOrgId}
                     loginUserName={loginUserName}
                   />
+                )}
+                {tab === 2 && loginUserName === "EBSPL/ITADMIN" && (
+                  <TicketReport />
                 )}
               </div>
 
