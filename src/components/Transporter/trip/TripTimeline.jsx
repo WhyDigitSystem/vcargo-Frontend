@@ -12,20 +12,13 @@ import apiClient from "../../../api/apiClient";
 import AddressDisplay from "../../QuortsView/AddressDisplay";
 import { toast } from "../../../utils/toast";
 
-export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
+export const TripTimeline = ({ trips, onRefresh }) => {
   const [loadingTripId, setLoadingTripId] = useState(null);
   const [loadingAction, setLoadingAction] = useState(null);
 
   const activeTrips = trips.filter((t) => t.status === "STARTED");
-
-  // const upcomingTrips = trips
-  //   .filter((t) => t.status === "scheduled")
-  //   .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
-  //   .slice(0, 3);
-
   const upcomingTrips = trips.filter((t) => t.status === "scheduled");
 
-  // API function to update trip status
   const updateTripStatus = async (tripId, status) => {
     try {
       setLoadingTripId(tripId);
@@ -36,7 +29,7 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
         null,
         {
           params: {
-            status,           // START or END
+            status,
             forceProceed: true
           }
         }
@@ -49,9 +42,7 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
             ? "Trip started successfully"
             : "Trip completed successfully")
         );
-
-        await onRefresh?.();     // refresh list
-
+        await onRefresh?.();
         return true;
       } else {
         throw new Error("Status update failed");
@@ -68,13 +59,8 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
     }
   };
 
-  // Handle complete trip
   const handleCompleteTrip = async (tripId) => {
-    const success = await updateTripStatus(tripId, "END");
-    if (success) {
-      // Success handled in updateTripStatus
-      // toast.success("Trip Completed successfully!");
-    }
+    await updateTripStatus(tripId, "END");
   };
 
   const formatTime = (timeString) => {
@@ -88,7 +74,6 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
 
   const getTimeRemaining = (trip) => {
     if (trip.status !== "in_progress") return null;
-
     const start = new Date(`${trip.startDate}T${trip.startTime}`);
     const now = new Date();
     const elapsed = now - start;
@@ -121,28 +106,28 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Active Trips */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-            <Navigation className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+        <div className="flex items-center gap-2.5 mb-3">
+          <div className="p-1.5 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
+            <Navigation className="h-4 w-4 text-blue-600 dark:text-blue-400" />
           </div>
-          <h3 className="font-semibold text-gray-900 dark:text-white">
+          <h3 className="font-semibold text-gray-900 dark:text-white text-sm">
             Active Trips
           </h3>
-          <span className="ml-auto bg-blue-500 text-white text-xs font-medium px-2 py-1 rounded-full">
+          <span className="ml-auto bg-blue-500 text-white text-xs font-medium px-1.5 py-0.5 rounded-full">
             {activeTrips.length}
           </span>
         </div>
 
         {activeTrips.length === 0 ? (
-          <div className="text-center py-8">
-            <Clock className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
-            <p className="text-gray-500 dark:text-gray-400">No active trips</p>
+          <div className="text-center py-6">
+            <Clock className="h-10 w-10 text-gray-300 dark:text-gray-600 mx-auto mb-2" />
+            <p className="text-sm text-gray-500 dark:text-gray-400">No active trips</p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {activeTrips.map((trip) => {
               const timeRemaining = getTimeRemaining(trip);
               const isLoading = loadingTripId === trip.id;
@@ -150,54 +135,50 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
               return (
                 <div
                   key={trip.id}
-                  className={`p-4 border rounded-xl transition-all ${isLoading
+                  className={`p-3 border rounded-xl transition-all ${isLoading
                     ? "border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/10 animate-pulse"
                     : timeRemaining?.text === "Overdue"
                       ? "border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10"
                       : "border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/10"
                     }`}
                 >
-                  <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-start justify-between mb-2">
                     <div className="flex-1 min-w-0">
-                      {/* Trip Number */}
-                      <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-medium text-gray-900 dark:text-white truncate">
+                      <div className="flex items-center gap-1.5 mb-0.5">
+                        <h4 className="font-medium text-sm text-gray-900 dark:text-white truncate">
                           {trip.tripNumber}
                         </h4>
-
                         {timeRemaining && (
                           <span
-                            className={`shrink-0 text-xs font-medium px-2 py-1 rounded-full ${timeRemaining.bgColor} ${timeRemaining.color}`}
+                            className={`shrink-0 text-xs font-medium px-1.5 py-0.5 rounded-full ${timeRemaining.bgColor} ${timeRemaining.color}`}
                           >
                             {timeRemaining.text}
                           </span>
                         )}
                       </div>
-
-                      {/* Addresses */}
-                      <div className="space-y-2 mt-2">
+                      <div className="space-y-1.5 mt-1.5">
                         <AddressDisplay
                           label="From"
                           address={trip.source}
-                          className="line-clamp-2"
+                          className="line-clamp-2 text-xs"
                         />
                         <AddressDisplay
                           label="To"
                           address={trip.destination}
-                          className="line-clamp-2"
+                          className="line-clamp-2 text-xs"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 text-sm mb-3">
-                    <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-3 text-xs mb-2">
+                    <div className="flex items-center gap-0.5">
                       <Car className="h-3 w-3 text-gray-400 flex-shrink-0" />
                       <span className="text-gray-600 dark:text-gray-400 truncate">
                         {trip.vehicleName}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5">
                       <User className="h-3 w-3 text-gray-400 flex-shrink-0" />
                       <span className="text-gray-600 dark:text-gray-400 truncate">
                         {trip.driverName}
@@ -206,7 +187,7 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
                   </div>
 
                   {trip.currentLocation && (
-                    <div className="mt-3 p-2 bg-white dark:bg-gray-800 rounded-lg">
+                    <div className="mt-2 p-2 bg-white dark:bg-gray-800 rounded-lg">
                       <div className="text-xs text-gray-500 dark:text-gray-400">
                         Current Location
                       </div>
@@ -216,15 +197,15 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
                     </div>
                   )}
 
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-2.5 flex gap-1.5">
                     <button
                       onClick={() => handleCompleteTrip(trip.id)}
                       disabled={isLoading}
-                      className="flex-1 flex items-center justify-center gap-2 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="flex-1 flex items-center justify-center gap-1.5 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       {isLoading ? (
                         <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           Completing...
                         </>
                       ) : (
@@ -242,9 +223,9 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
                             "_blank"
                           )
                         }
-                        className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium flex items-center gap-1"
+                        className="px-2.5 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-xs font-medium flex items-center gap-0.5"
                       >
-                        <MapPin className="h-4 w-4" />
+                        <MapPin className="h-3.5 w-3.5" />
                         Map
                       </button>
                     )}
@@ -257,42 +238,42 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
       </div>
 
       {/* Upcoming Trips */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-cyan-100 dark:bg-cyan-900/20 rounded-lg">
-            <Clock className="h-5 w-5 text-cyan-600 dark:text-cyan-400" />
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+        <div className="flex items-center gap-2.5 mb-3">
+          <div className="p-1.5 bg-cyan-100 dark:bg-cyan-900/20 rounded-lg">
+            <Clock className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
           </div>
-          <h3 className="font-semibold text-gray-900 dark:text-white">
+          <h3 className="font-semibold text-gray-900 dark:text-white text-sm">
             Upcoming Trips
           </h3>
-          <span className="ml-auto bg-cyan-500 text-white text-xs font-medium px-2 py-1 rounded-full">
+          <span className="ml-auto bg-cyan-500 text-white text-xs font-medium px-1.5 py-0.5 rounded-full">
             {upcomingTrips.length}
           </span>
         </div>
 
         {upcomingTrips.length === 0 ? (
-          <p className="text-gray-500 dark:text-gray-400 text-sm text-center py-4">
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-3">
             No upcoming trips
           </p>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {upcomingTrips.map((trip, index) => (
               <div
                 key={trip.id}
-                className="p-3 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-gray-300 dark:hover:border-gray-600 transition-colors group"
+                className="p-2.5 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-gray-300 dark:hover:border-gray-600 transition-colors group"
               >
-                <div className="flex items-start justify-between mb-2">
+                <div className="flex items-start justify-between mb-1.5">
                   <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex items-center gap-1.5 mb-0.5">
                       <div
-                        className={`w-2 h-2 rounded-full ${index === 0
+                        className={`w-1.5 h-1.5 rounded-full ${index === 0
                           ? "bg-emerald-500"
                           : index === 1
                             ? "bg-blue-500"
                             : "bg-cyan-500"
                           }`}
                       />
-                      <div className="font-medium text-gray-900 dark:text-white text-sm">
+                      <div className="font-medium text-gray-900 dark:text-white text-xs">
                         {trip.tripNumber}
                       </div>
                     </div>
@@ -311,20 +292,19 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
-                  <span className="flex items-center gap-1 truncate">
-                    <Car className="h-3 w-3 flex-shrink-0" />
+                <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                  <span className="flex items-center gap-0.5 truncate">
+                    <Car className="h-2.5 w-2.5 flex-shrink-0" />
                     <span className="truncate">{trip.vehicleName}</span>
                   </span>
-                  <span className="flex items-center gap-1 truncate">
-                    <User className="h-3 w-3 flex-shrink-0" />
+                  <span className="flex items-center gap-0.5 truncate">
+                    <User className="h-2.5 w-2.5 flex-shrink-0" />
                     <span className="truncate">{trip.driverName}</span>
                   </span>
                 </div>
 
-                {/* Trip details that appear on hover */}
-                <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-700 hidden group-hover:block">
-                  <div className="text-xs text-gray-500 dark:text-gray-400 space-y-1">
+                <div className="mt-1.5 pt-1.5 border-t border-gray-100 dark:border-gray-700 hidden group-hover:block">
+                  <div className="text-xs text-gray-500 dark:text-gray-400 space-y-0.5">
                     <div className="flex items-center justify-between">
                       <span>Distance:</span>
                       <span className="font-medium text-gray-900 dark:text-white">
@@ -354,19 +334,19 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
       </div>
 
       {/* Statistics */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-emerald-100 dark:bg-emerald-900/20 rounded-lg">
-            <AlertCircle className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+        <div className="flex items-center gap-2.5 mb-3">
+          <div className="p-1.5 bg-emerald-100 dark:bg-emerald-900/20 rounded-lg">
+            <AlertCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <h3 className="font-semibold text-gray-900 dark:text-white">
+          <h3 className="font-semibold text-gray-900 dark:text-white text-sm">
             Today's Summary
           </h3>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div className="text-center p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-            <div className="text-2xl font-bold text-gray-900 dark:text-white">
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="text-center p-2.5 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+            <div className="text-xl font-bold text-gray-900 dark:text-white">
               {
                 trips.filter(
                   (t) =>
@@ -379,8 +359,8 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
               Trips Today
             </div>
           </div>
-          <div className="text-center p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-            <div className="text-2xl font-bold text-gray-900 dark:text-white">
+          <div className="text-center p-2.5 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+            <div className="text-xl font-bold text-gray-900 dark:text-white">
               {
                 trips.filter(
                   (t) =>
@@ -393,8 +373,8 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
               Completed
             </div>
           </div>
-          <div className="text-center p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-            <div className="text-2xl font-bold text-gray-900 dark:text-white">
+          <div className="text-center p-2.5 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+            <div className="text-xl font-bold text-gray-900 dark:text-white">
               {
                 trips.filter(
                   (t) =>
@@ -407,8 +387,8 @@ export const TripTimeline = ({ trips, onStatusChange, onRefresh }) => {
               In Progress
             </div>
           </div>
-          <div className="text-center p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-            <div className="text-2xl font-bold text-gray-900 dark:text-white">
+          <div className="text-center p-2.5 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+            <div className="text-xl font-bold text-gray-900 dark:text-white">
               {trips
                 .filter(
                   (t) =>

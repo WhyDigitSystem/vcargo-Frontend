@@ -1,8 +1,8 @@
-import { 
-  Navigation, 
-  MapPin, 
-  Clock, 
-  CheckCircle, 
+import {
+  Navigation,
+  MapPin,
+  Clock,
+  CheckCircle,
   AlertCircle,
   TrendingUp,
   IndianRupee,
@@ -108,39 +108,38 @@ export const TripStats = ({ trips }) => {
   };
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
       {statCards.map((stat, idx) => {
         const colors = colorConfig[stat.color];
-        
+
         return (
-          <div 
-            key={idx} 
-            className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 hover:shadow-sm transition-shadow"
+          <div
+            key={idx}
+            className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-3 hover:shadow-sm transition-shadow"
           >
-            <div className="flex items-center justify-between mb-3">
-              <div className={`p-2.5 rounded-lg ${colors.bg}`}>
-                <div className={`p-2 rounded-md ${colors.iconBg}`}>
-                  <stat.icon className="h-4 w-4 text-white" />
+            <div className="flex items-center justify-between mb-2">
+              <div className={`p-2 rounded-lg ${colors.bg}`}>
+                <div className={`p-1.5 rounded-md ${colors.iconBg}`}>
+                  <stat.icon className="h-3.5 w-3.5 text-white" />
                 </div>
               </div>
-              
+
               {stat.change && (
-                <div className={`text-xs font-medium px-2 py-1 rounded-full ${
-                  stat.trend === "up" 
-                    ? "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300" 
+                <div className={`text-xs font-medium px-1.5 py-0.5 rounded-full ${stat.trend === "up"
+                    ? "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300"
                     : stat.trend === "down"
-                    ? "bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300"
-                    : "bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300"
-                }`}>
+                      ? "bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+                      : "bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300"
+                  }`}>
                   {stat.change}
                 </div>
               )}
             </div>
 
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-0.5">
               {stat.value}
             </h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-xs text-gray-600 dark:text-gray-400">
               {stat.title}
             </p>
           </div>

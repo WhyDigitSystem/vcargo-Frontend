@@ -79,6 +79,22 @@ const initialSettings = {
   },
 };
 
+// Validation helper functions
+const validateEmail = (email) => {
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return re.test(email);
+};
+
+const validateGST = (gst) => {
+  const re = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+  return re.test(gst);
+};
+
+const validatePAN = (pan) => {
+  const re = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+  return re.test(pan);
+};
+
 // Main Settings Component
 const SettingsScreen = () => {
   const [settings, setSettings] = useState(initialSettings);
@@ -87,11 +103,13 @@ const SettingsScreen = () => {
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [validationErrors, setValidationErrors] = useState({});
 
   const { user } = useSelector((state) => state.auth);
   const orgId = user.orgId;
   const organizationName = user.organizationName;
   const createdBy = user.username || user.name || user.id;
+  const userType = user?.userType || "";
 
   const navigate = useNavigate();
 
@@ -182,7 +200,104 @@ const SettingsScreen = () => {
     }
   };
 
+  // Validation function
+  const validateProfile = () => {
+    const errors = {};
+    const profile = settings.profile;
+
+    // Required field validations
+    if (!profile.ownerName || profile.ownerName.trim() === "") {
+      errors.ownerName = "Owner Name is required";
+    }
+
+    if (!profile.email || profile.email.trim() === "") {
+      errors.email = "Email Address is required";
+    } else if (!validateEmail(profile.email)) {
+      errors.email = "Please enter a valid email address";
+    }
+
+    if (!profile.phone || profile.phone.trim() === "") {
+      errors.phone = "Phone Number is required";
+    }
+
+    if (!profile.gstNumber || profile.gstNumber.trim() === "") {
+      errors.gstNumber = "GST Number is required";
+    } else if (!validateGST(profile.gstNumber)) {
+      errors.gstNumber = "Please enter a valid GST number (e.g., 27ABCDE1234F1Z5)";
+    }
+
+    if (!profile.panNumber || profile.panNumber.trim() === "") {
+      errors.panNumber = "PAN Number is required";
+    } else if (!validatePAN(profile.panNumber)) {
+      errors.panNumber = "Please enter a valid PAN number (e.g., ABCDE1234F)";
+    }
+
+    // Check billing addresses
+    const hasBillingAddress = profile.billingAddresses.some(
+      (addr) => addr.address && addr.address.trim() !== ""
+    );
+    if (!hasBillingAddress) {
+      errors.billingAddresses = "At least one billing address is required";
+    }
+
+    // Check shipping addresses
+    const hasShippingAddress = profile.shippingAddresses.some(
+      (addr) => addr.address && addr.address.trim() !== ""
+    );
+    if (!hasShippingAddress) {
+      errors.shippingAddresses = "At least one shipping address is required";
+    }
+
+    // Check bank details
+    const hasBankDetails = profile.bankDetails.some(
+      (bank) =>
+        bank.accountName && bank.accountName.trim() !== "" &&
+        bank.accountNumber && bank.accountNumber.trim() !== "" &&
+        bank.bankName && bank.bankName.trim() !== "" &&
+        bank.ifscCode && bank.ifscCode.trim() !== ""
+    );
+    if (!hasBankDetails) {
+      errors.bankDetails = "At least one complete bank account is required";
+    }
+
+    // Check primary selections
+    const hasPrimaryBilling = profile.billingAddresses.some(
+      (addr) => addr.isPrimary && addr.address && addr.address.trim() !== ""
+    );
+
+    const hasPrimaryShipping = profile.shippingAddresses.some(
+      (addr) => addr.isPrimary && addr.address && addr.address.trim() !== ""
+    );
+
+    const hasPrimaryBank = profile.bankDetails.some(
+      (bank) =>
+        bank.isPrimary &&
+        bank.accountName && bank.accountName.trim() !== "" &&
+        bank.accountNumber && bank.accountNumber.trim() !== "" &&
+        bank.bankName && bank.bankName.trim() !== "" &&
+        bank.ifscCode && bank.ifscCode.trim() !== ""
+    );
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const handleSaveProfile = async () => {
+    // Validate before saving
+    if (!validateProfile()) {
+      toast.error("Please fix all validation errors before saving");
+      // Scroll to first error
+      const firstErrorKey = Object.keys(validationErrors)[0];
+      if (firstErrorKey) {
+        const element = document.getElementById(`field-${firstErrorKey}`);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          element.focus();
+        }
+      }
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -215,7 +330,6 @@ const SettingsScreen = () => {
         termsAndConditions: settings.profile.termsAndConditions,
         createdBy,
 
-        // ✅ ADDRESS ARRAY WITH PRIMARY
         companyAddressDTO: settings.profile.billingAddresses.map(
           (bill, index) => ({
             billingAddress: bill.address,
@@ -225,7 +339,6 @@ const SettingsScreen = () => {
           }),
         ),
 
-        // ✅ BANK ARRAY WITH PRIMARY
         companyBankDetailsDTO: settings.profile.bankDetails.map((bank) => ({
           accountHolderName: bank.accountName,
           accountNumber: bank.accountNumber,
@@ -250,6 +363,7 @@ const SettingsScreen = () => {
       await companyProfileAPI.createUpdateCompanyProfile(formData);
 
       toast.success("Company Profile saved successfully!");
+      setValidationErrors({});
       await loadCompanyProfile();
     } catch (err) {
       console.error(err);
@@ -267,6 +381,10 @@ const SettingsScreen = () => {
         [field]: value,
       },
     }));
+    // Clear validation error for this field
+    if (validationErrors[field]) {
+      setValidationErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
   };
 
   const handleToggle = (section, field) => {
@@ -289,6 +407,13 @@ const SettingsScreen = () => {
           { id: Date.now(), address: "", isPrimary: false },
         ],
       },
+    }));
+    // Clear address validation errors
+    setValidationErrors((prev) => ({
+      ...prev,
+      [type === "billingAddresses" ? "billingAddresses" : "shippingAddresses"]: undefined,
+      primaryBilling: undefined,
+      primaryShipping: undefined,
     }));
   };
 
@@ -319,6 +444,13 @@ const SettingsScreen = () => {
           item.id === id ? { ...item, address: value } : item,
         ),
       },
+    }));
+    // Clear address validation errors
+    setValidationErrors((prev) => ({
+      ...prev,
+      [type === "billingAddresses" ? "billingAddresses" : "shippingAddresses"]: undefined,
+      primaryBilling: undefined,
+      primaryShipping: undefined,
     }));
   };
 
@@ -354,6 +486,11 @@ const SettingsScreen = () => {
         ],
       },
     }));
+    setValidationErrors((prev) => ({
+      ...prev,
+      bankDetails: undefined,
+      primaryBank: undefined,
+    }));
   };
 
   const removeBank = (id) => {
@@ -376,6 +513,12 @@ const SettingsScreen = () => {
         ),
       },
     }));
+    // Clear bank validation errors
+    setValidationErrors((prev) => ({
+      ...prev,
+      bankDetails: undefined,
+      primaryBank: undefined,
+    }));
   };
 
   const setPrimaryBank = (id) => {
@@ -395,12 +538,12 @@ const SettingsScreen = () => {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      alert("Please upload an image file");
+      toast.error("Please upload an image file");
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      alert("Logo size must be under 2MB");
+      toast.error("Logo size must be under 2MB");
       return;
     }
 
@@ -408,8 +551,8 @@ const SettingsScreen = () => {
       ...prev,
       profile: {
         ...prev.profile,
-        logoFile: file, // ✅ store file
-        logoPreview: URL.createObjectURL(file), // ✅ preview only
+        logoFile: file,
+        logoPreview: URL.createObjectURL(file),
       },
     }));
   };
@@ -426,6 +569,18 @@ const SettingsScreen = () => {
       </div>
     );
   }
+
+  // Helper to render error message
+  const renderError = (fieldName) => {
+    if (validationErrors[fieldName]) {
+      return (
+        <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+          {validationErrors[fieldName]}
+        </p>
+      );
+    }
+    return null;
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
@@ -448,8 +603,8 @@ const SettingsScreen = () => {
           {saveStatus && (
             <div
               className={`flex items-center gap-2 px-4 py-2 rounded-lg ${saveStatus.type === "success"
-                  ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                  : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
                 }`}
             >
               {saveStatus.type === "success" ? (
@@ -458,6 +613,20 @@ const SettingsScreen = () => {
                 <XCircle className="h-4 w-4" />
               )}
               <span className="text-sm font-medium">{saveStatus.message}</span>
+            </div>
+          )}
+
+          {/* Validation Error Summary */}
+          {Object.keys(validationErrors).length > 0 && (
+            <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+              <p className="text-sm font-medium text-red-700 dark:text-red-300">
+                Please fix the following errors:
+              </p>
+              <ul className="mt-1 text-sm text-red-600 dark:text-red-400 list-disc list-inside">
+                {Object.values(validationErrors).map((error, index) => (
+                  <li key={index}>{error}</li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
@@ -469,41 +638,35 @@ const SettingsScreen = () => {
           {[
             { id: "profile", name: "Company Profile", icon: Building },
             { id: "listOfValues", name: "List Of Values", icon: Building },
-            // { id: 'notifications', name: 'Notifications', icon: Bell },
-            // { id: 'security', name: 'Security', icon: Shield },
-            // { id: 'billing', name: 'Billing & Payments', icon: CreditCard },
-            // { id: 'appearance', name: 'Appearance', icon: Palette },
-            // { id: 'integrations', name: 'Integrations', icon: Globe }
           ].map((item) => {
             const Icon = item.icon;
             return (
               <button
                 key={item.id}
-                // onClick={() => setActiveSection(item.id)}
                 onClick={() => {
                   if (item.id === "listOfValues") {
-                    navigate("/listOfValues"); // ✅ your route
+                    navigate("/listOfValues");
                   } else {
                     setActiveSection(item.id);
                   }
                 }}
                 className={`w-full flex items-center gap-3 p-4 rounded-xl text-left transition-colors ${activeSection === item.id
-                    ? "bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800"
-                    : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                  ? "bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800"
+                  : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50"
                   }`}
               >
                 <div
                   className={`p-2 rounded-lg ${activeSection === item.id
-                      ? "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
-                      : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+                    ? "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
+                    : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
                     }`}
                 >
                   <Icon className="h-4 w-4" />
                 </div>
                 <span
                   className={`font-medium ${activeSection === item.id
-                      ? "text-blue-700 dark:text-blue-300"
-                      : "text-gray-700 dark:text-gray-300"
+                    ? "text-blue-700 dark:text-blue-300"
+                    : "text-gray-700 dark:text-gray-300"
                     }`}
                 >
                   {item.name}
@@ -544,7 +707,7 @@ const SettingsScreen = () => {
                   </div>
                   <div className="flex-1">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Company Logo
+                      Company Logo (Optional)
                     </label>
                     <div className="flex gap-3 items-center">
                       <label className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm cursor-pointer transition-colors">
@@ -557,13 +720,13 @@ const SettingsScreen = () => {
                         />
                       </label>
 
-                      {settings.profile.logo && (
+                      {settings.profile.logoPreview && (
                         <button
                           type="button"
                           onClick={() =>
                             setSettings((prev) => ({
                               ...prev,
-                              profile: { ...prev.profile, logo: null },
+                              profile: { ...prev.profile, logoPreview: null, logoFile: null },
                             }))
                           }
                           className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
@@ -573,29 +736,13 @@ const SettingsScreen = () => {
                       )}
                     </div>
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                      Recommended: 200x200px PNG or JPG
+                      Recommended: 200x200px PNG or JPG (Max 2MB)
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Company Name *
-                    </label>
-                    <input
-                      type="text"
-                      value={organizationName}
-                      disabled
-                      onChange={(e) =>
-                        handleChange("profile", "companyName", e.target.value)
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                      placeholder="Enter company name"
-                    />
-                  </div>
-
-                  <div>
+                  <div id="field-ownerName">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Owner Name *
                     </label>
@@ -605,12 +752,16 @@ const SettingsScreen = () => {
                       onChange={(e) =>
                         handleChange("profile", "ownerName", e.target.value)
                       }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.ownerName
+                          ? "border-red-500 dark:border-red-500"
+                          : "border-gray-300 dark:border-gray-600"
+                        }`}
                       placeholder="Enter owner name"
                     />
+                    {renderError("ownerName")}
                   </div>
 
-                  <div>
+                  <div id="field-email">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Email Address *
                     </label>
@@ -620,12 +771,16 @@ const SettingsScreen = () => {
                       onChange={(e) =>
                         handleChange("profile", "email", e.target.value)
                       }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.email
+                          ? "border-red-500 dark:border-red-500"
+                          : "border-gray-300 dark:border-gray-600"
+                        }`}
                       placeholder="company@example.com"
                     />
+                    {renderError("email")}
                   </div>
 
-                  <div>
+                  <div id="field-phone">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Phone Number *
                     </label>
@@ -635,12 +790,16 @@ const SettingsScreen = () => {
                       onChange={(e) =>
                         handleChange("profile", "phone", e.target.value)
                       }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.phone
+                          ? "border-red-500 dark:border-red-500"
+                          : "border-gray-300 dark:border-gray-600"
+                        }`}
                       placeholder="+91 9876543210"
                     />
+                    {renderError("phone")}
                   </div>
 
-                  <div>
+                  <div id="field-gstNumber">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       GST Number *
                     </label>
@@ -650,12 +809,16 @@ const SettingsScreen = () => {
                       onChange={(e) =>
                         handleChange("profile", "gstNumber", e.target.value)
                       }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.gstNumber
+                          ? "border-red-500 dark:border-red-500"
+                          : "border-gray-300 dark:border-gray-600"
+                        }`}
                       placeholder="27ABCDE1234F1Z5"
                     />
+                    {renderError("gstNumber")}
                   </div>
 
-                  <div>
+                  <div id="field-panNumber">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       PAN Number *
                     </label>
@@ -665,15 +828,32 @@ const SettingsScreen = () => {
                       onChange={(e) =>
                         handleChange("profile", "panNumber", e.target.value)
                       }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.panNumber
+                          ? "border-red-500 dark:border-red-500"
+                          : "border-gray-300 dark:border-gray-600"
+                        }`}
                       placeholder="ABCDE1234F"
+                    />
+                    {renderError("panNumber")}
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      Company Name
+                    </label>
+                    <input
+                      type="text"
+                      value={organizationName}
+                      disabled
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                      placeholder="Company name"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Billing Address */}
-                  <div>
+                  <div id="field-billingAddresses">
                     <div className="flex items-center justify-between mb-2">
                       <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                         Billing Addresses *
@@ -687,13 +867,18 @@ const SettingsScreen = () => {
                       </button>
                     </div>
 
-                    <div className="space-y-4">
+                    {renderError("billingAddresses")}
+                    {renderError("primaryBilling")}
+
+                    <div className="space-y-4 mt-2">
                       {settings.profile.billingAddresses.map((item, index) => (
                         <div
                           key={item.id}
-                          className="border border-gray-200 dark:border-gray-700 rounded-lg p-3"
+                          className={`border rounded-lg p-3 ${validationErrors.billingAddresses || validationErrors.primaryBilling
+                              ? "border-red-500 dark:border-red-500"
+                              : "border-gray-200 dark:border-gray-700"
+                            }`}
                         >
-                          {/* Header */}
                           <div className="flex items-center justify-between mb-2">
                             <p className="text-xs font-medium text-gray-500">
                               Billing Address {index + 1}
@@ -708,8 +893,8 @@ const SettingsScreen = () => {
                                 }
                                 disabled={item.isPrimary}
                                 className={`px-3 py-1 text-xs font-semibold rounded-full transition ${item.isPrimary
-                                    ? "bg-green-500/10 text-green-700 dark:bg-green-500/20 dark:text-green-300"
-                                    : "text-blue-600 hover:bg-blue-50 hover:text-black dark:border-blue-400 dark:text-blue-400"
+                                  ? "bg-green-500/10 text-green-700 dark:bg-green-500/20 dark:text-green-300"
+                                  : "text-blue-600 hover:bg-blue-50 hover:text-black dark:border-blue-400 dark:text-blue-400"
                                   }`}
                               >
                                 {item.isPrimary ? "Primary" : "Set as Primary"}
@@ -739,7 +924,10 @@ const SettingsScreen = () => {
                                 e.target.value,
                               )
                             }
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.billingAddresses
+                                ? "border-red-500 dark:border-red-500"
+                                : "border-gray-300 dark:border-gray-600"
+                              }`}
                             placeholder="Enter billing address"
                           />
                         </div>
@@ -748,7 +936,7 @@ const SettingsScreen = () => {
                   </div>
 
                   {/* Shipping Address */}
-                  <div>
+                  <div id="field-shippingAddresses">
                     <div className="flex items-center justify-between mb-2">
                       <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                         Shipping Addresses *
@@ -762,11 +950,17 @@ const SettingsScreen = () => {
                       </button>
                     </div>
 
-                    <div className="space-y-4">
+                    {renderError("shippingAddresses")}
+                    {renderError("primaryShipping")}
+
+                    <div className="space-y-4 mt-2">
                       {settings.profile.shippingAddresses.map((item, index) => (
                         <div
                           key={item.id}
-                          className="border border-gray-200 dark:border-gray-700 rounded-lg p-3"
+                          className={`border rounded-lg p-3 ${validationErrors.shippingAddresses || validationErrors.primaryShipping
+                              ? "border-red-500 dark:border-red-500"
+                              : "border-gray-200 dark:border-gray-700"
+                            }`}
                         >
                           <div className="flex items-center justify-between mb-2">
                             <p className="text-xs font-medium text-gray-500">
@@ -785,8 +979,8 @@ const SettingsScreen = () => {
                                 }
                                 disabled={item.isPrimary}
                                 className={`px-3 py-1 text-xs font-semibold rounded-full transition ${item.isPrimary
-                                    ? "bg-green-500/10 text-green-700 dark:bg-green-500/20 dark:text-green-300"
-                                    : "text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400"
+                                  ? "bg-green-500/10 text-green-700 dark:bg-green-500/20 dark:text-green-300"
+                                  : "text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400"
                                   }`}
                               >
                                 {item.isPrimary ? "Primary" : "Set as Primary"}
@@ -817,7 +1011,10 @@ const SettingsScreen = () => {
                                 e.target.value,
                               )
                             }
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.shippingAddresses
+                                ? "border-red-500 dark:border-red-500"
+                                : "border-gray-300 dark:border-gray-600"
+                              }`}
                             placeholder="Enter shipping address"
                           />
                         </div>
@@ -826,11 +1023,10 @@ const SettingsScreen = () => {
                   </div>
                 </div>
 
-                <div>
-                  {/* Header */}
+                <div id="field-bankDetails">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-md font-semibold text-gray-900 dark:text-white">
-                      Bank Details
+                      Bank Details *
                     </h3>
                     <button
                       type="button"
@@ -841,29 +1037,33 @@ const SettingsScreen = () => {
                     </button>
                   </div>
 
-                  <div className="space-y-6">
+                  {renderError("bankDetails")}
+                  {renderError("primaryBank")}
+
+                  <div className="space-y-6 mt-2">
                     {settings.profile.bankDetails.map((bank, index) => (
                       <div
                         key={bank.id}
-                        className="border border-gray-200 dark:border-gray-700 rounded-lg p-4"
+                        className={`border rounded-lg p-4 ${validationErrors.bankDetails || validationErrors.primaryBank
+                            ? "border-red-500 dark:border-red-500"
+                            : "border-gray-200 dark:border-gray-700"
+                          }`}
                       >
-                        {/* Card Header */}
                         <div className="flex items-center justify-between mb-4">
                           <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
                             Bank Account {index + 1}
                           </p>
 
                           <div className="flex items-center gap-3">
-                            {/* Primary Button */}
                             <button
                               type="button"
                               onClick={() =>
                                 !bank.isPrimary && setPrimaryBank(bank.id)
                               }
                               disabled={bank.isPrimary}
-                              className={`px-3 py-1 text-xs font-semibold rounded-full transition${bank.isPrimary
-                                  ? "bg-green-500/10 text-green-700 dark:bg-green-500/20 dark:text-green-300 cursor-default"
-                                  : "border border-blue-600 text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-900/20"
+                              className={`px-3 py-1 text-xs font-semibold rounded-full transition ${bank.isPrimary
+                                ? "bg-green-500/10 text-green-700 dark:bg-green-500/20 dark:text-green-300 cursor-default"
+                                : "border border-blue-600 text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-900/20"
                                 }`}
                             >
                               {bank.isPrimary
@@ -871,7 +1071,6 @@ const SettingsScreen = () => {
                                 : "Set as Primary"}
                             </button>
 
-                            {/* Remove Button */}
                             {settings.profile.bankDetails.length > 1 && (
                               <button
                                 type="button"
@@ -884,11 +1083,10 @@ const SettingsScreen = () => {
                           </div>
                         </div>
 
-                        {/* Form Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                           <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                              Account Name
+                              Account Name *
                             </label>
                             <input
                               placeholder="Account Holder Name"
@@ -906,7 +1104,7 @@ const SettingsScreen = () => {
 
                           <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                              Account Number
+                              Account Number *
                             </label>
                             <input
                               placeholder="Account Number"
@@ -924,7 +1122,7 @@ const SettingsScreen = () => {
 
                           <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                              Bank Name
+                              Bank Name *
                             </label>
                             <input
                               placeholder="Bank Name"
@@ -938,7 +1136,7 @@ const SettingsScreen = () => {
 
                           <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                              IFSC Code
+                              IFSC Code *
                             </label>
                             <input
                               placeholder="IFSC Code"
@@ -971,7 +1169,7 @@ const SettingsScreen = () => {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Terms & Conditions
+                    Terms & Conditions (Optional)
                   </label>
                   <textarea
                     value={settings.profile.termsAndConditions}
@@ -991,7 +1189,7 @@ const SettingsScreen = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Website
+                      Website (Optional)
                     </label>
                     <input
                       type="url"
@@ -1006,7 +1204,7 @@ const SettingsScreen = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Established Year
+                      Established Year (Optional)
                     </label>
                     <input
                       type="number"
@@ -1029,7 +1227,10 @@ const SettingsScreen = () => {
 
               <div className="flex justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
                 <button
-                  // onClick={() => loadSettings()}
+                  onClick={() => {
+                    setValidationErrors({});
+                    loadCompanyProfile();
+                  }}
                   className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                 >
                   Reset Changes
@@ -1041,533 +1242,6 @@ const SettingsScreen = () => {
                 >
                   <Save className="h-4 w-4" />
                   {saving ? "Saving..." : "Save Profile"}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Notifications */}
-          {activeSection === "notifications" && (
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-3">
-                  <Bell className="h-5 w-5 text-blue-600" />
-                  Notification Settings
-                </h2>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                  Configure how you receive notifications and alerts
-                </p>
-              </div>
-
-              <div className="p-6 space-y-6">
-                {/* Notification Channels */}
-                <div>
-                  <h3 className="text-md font-medium text-gray-900 dark:text-white mb-4">
-                    Notification Channels
-                  </h3>
-                  <div className="space-y-4">
-                    {[
-                      {
-                        key: "emailNotifications",
-                        label: "Email Notifications",
-                        description: "Receive notifications via email",
-                      },
-                      {
-                        key: "smsNotifications",
-                        label: "SMS Notifications",
-                        description: "Receive notifications via SMS",
-                      },
-                      {
-                        key: "pushNotifications",
-                        label: "Push Notifications",
-                        description: "Receive browser push notifications",
-                      },
-                    ].map((item) => (
-                      <div
-                        key={item.key}
-                        className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg"
-                      >
-                        <div>
-                          <p className="font-medium text-gray-900 dark:text-white">
-                            {item.label}
-                          </p>
-                          <p className="text-sm text-gray-500 dark:text-gray-400">
-                            {item.description}
-                          </p>
-                        </div>
-                        <button
-                          onClick={() =>
-                            handleToggle("notifications", item.key)
-                          }
-                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.notifications[item.key]
-                              ? "bg-blue-600"
-                              : "bg-gray-200 dark:bg-gray-700"
-                            }`}
-                        >
-                          <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.notifications[item.key]
-                                ? "translate-x-6"
-                                : "translate-x-1"
-                              }`}
-                          />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Notification Types */}
-                <div>
-                  <h3 className="text-md font-medium text-gray-900 dark:text-white mb-4">
-                    Notification Types
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {[
-                      {
-                        key: "tripUpdates",
-                        label: "Trip Updates",
-                        description: "Trip status changes and updates",
-                      },
-                      {
-                        key: "maintenanceAlerts",
-                        label: "Maintenance Alerts",
-                        description: "Vehicle maintenance reminders",
-                      },
-                      {
-                        key: "documentExpiry",
-                        label: "Document Expiry",
-                        description: "Document expiry notifications",
-                      },
-                      {
-                        key: "paymentReminders",
-                        label: "Payment Reminders",
-                        description: "Payment due reminders",
-                      },
-                      {
-                        key: "lowBalanceAlerts",
-                        label: "Low Balance Alerts",
-                        description: "Wallet balance alerts",
-                      },
-                    ].map((item) => (
-                      <div
-                        key={item.key}
-                        className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg"
-                      >
-                        <div>
-                          <p className="font-medium text-gray-900 dark:text-white">
-                            {item.label}
-                          </p>
-                          <p className="text-sm text-gray-500 dark:text-gray-400">
-                            {item.description}
-                          </p>
-                        </div>
-                        <button
-                          onClick={() =>
-                            handleToggle("notifications", item.key)
-                          }
-                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.notifications[item.key]
-                              ? "bg-blue-600"
-                              : "bg-gray-200 dark:bg-gray-700"
-                            }`}
-                        >
-                          <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.notifications[item.key]
-                                ? "translate-x-6"
-                                : "translate-x-1"
-                              }`}
-                          />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
-                <button
-                  // onClick={() => loadSettings()}
-                  className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                >
-                  Reset Changes
-                </button>
-                <button
-                  // onClick={() => handleSave('notifications')}
-                  disabled={saving}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
-                >
-                  <Save className="h-4 w-4" />
-                  {saving ? "Saving..." : "Save Notifications"}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Security */}
-          {activeSection === "security" && (
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-3">
-                  <Shield className="h-5 w-5 text-blue-600" />
-                  Security Settings
-                </h2>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                  Manage your account security and access controls
-                </p>
-              </div>
-
-              <div className="p-6 space-y-6">
-                {/* Two-Factor Authentication */}
-                <div className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
-                  <div>
-                    <p className="font-medium text-gray-900 dark:text-white">
-                      Two-Factor Authentication
-                    </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      Add an extra layer of security to your account
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => handleToggle("security", "twoFactorAuth")}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.security.twoFactorAuth
-                        ? "bg-blue-600"
-                        : "bg-gray-200 dark:bg-gray-700"
-                      }`}
-                  >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.security.twoFactorAuth
-                          ? "translate-x-6"
-                          : "translate-x-1"
-                        }`}
-                    />
-                  </button>
-                </div>
-
-                {/* Session Settings */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Session Timeout (minutes)
-                    </label>
-                    <select
-                      value={settings.security.sessionTimeout}
-                      onChange={(e) =>
-                        handleChange(
-                          "security",
-                          "sessionTimeout",
-                          parseInt(e.target.value),
-                        )
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                    >
-                      <option value={15}>15 minutes</option>
-                      <option value={30}>30 minutes</option>
-                      <option value={60}>60 minutes</option>
-                      <option value={120}>2 hours</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Password Expiry (days)
-                    </label>
-                    <select
-                      value={settings.security.passwordExpiry}
-                      onChange={(e) =>
-                        handleChange(
-                          "security",
-                          "passwordExpiry",
-                          parseInt(e.target.value),
-                        )
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                    >
-                      <option value={30}>30 days</option>
-                      <option value={60}>60 days</option>
-                      <option value={90}>90 days</option>
-                      <option value={180}>180 days</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Security Features */}
-                <div className="space-y-4">
-                  {[
-                    {
-                      key: "loginAlerts",
-                      label: "Login Alerts",
-                      description: "Get notified of new sign-ins",
-                    },
-                    {
-                      key: "autoLogout",
-                      label: "Auto Logout",
-                      description:
-                        "Automatically log out after session timeout",
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.key}
-                      className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg"
-                    >
-                      <div>
-                        <p className="font-medium text-gray-900 dark:text-white">
-                          {item.label}
-                        </p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
-                          {item.description}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => handleToggle("security", item.key)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.security[item.key]
-                            ? "bg-blue-600"
-                            : "bg-gray-200 dark:bg-gray-700"
-                          }`}
-                      >
-                        <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.security[item.key]
-                              ? "translate-x-6"
-                              : "translate-x-1"
-                            }`}
-                        />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-
-                {/* IP Whitelist */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    IP Whitelist
-                  </label>
-                  <div className="space-y-2">
-                    {settings.security.ipWhitelist.map((ip, index) => (
-                      <div key={index} className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={ip}
-                          onChange={(e) => {
-                            const newIps = [...settings.security.ipWhitelist];
-                            newIps[index] = e.target.value;
-                            handleChange("security", "ipWhitelist", newIps);
-                          }}
-                          className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                          placeholder="192.168.1.1"
-                        />
-                        <button
-                          onClick={() => {
-                            const newIps = settings.security.ipWhitelist.filter(
-                              (_, i) => i !== index,
-                            );
-                            handleChange("security", "ipWhitelist", newIps);
-                          }}
-                          className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ))}
-                    <button
-                      onClick={() => {
-                        const newIps = [...settings.security.ipWhitelist, ""];
-                        handleChange("security", "ipWhitelist", newIps);
-                      }}
-                      className="flex items-center gap-2 text-blue-600 hover:text-blue-700 text-sm font-medium"
-                    >
-                      <Plus className="h-4 w-4" />
-                      Add IP Address
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
-                <button
-                  // onClick={() => loadSettings()}
-                  className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                >
-                  Reset Changes
-                </button>
-                <button
-                  // onClick={() => handleSave('security')}
-                  disabled={saving}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
-                >
-                  <Save className="h-4 w-4" />
-                  {saving ? "Saving..." : "Save Security"}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Billing & Payments */}
-          {activeSection === "billing" && (
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-3">
-                  <CreditCard className="h-5 w-5 text-blue-600" />
-                  Billing & Payments
-                </h2>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                  Configure billing preferences and payment settings
-                </p>
-              </div>
-
-              <div className="p-6 space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Currency
-                    </label>
-                    <select
-                      value={settings.billing.currency}
-                      onChange={(e) =>
-                        handleChange("billing", "currency", e.target.value)
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                    >
-                      <option value="INR">Indian Rupee (₹)</option>
-                      <option value="USD">US Dollar ($)</option>
-                      <option value="EUR">Euro (€)</option>
-                      <option value="GBP">British Pound (£)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Tax Rate (%)
-                    </label>
-                    <input
-                      type="number"
-                      value={settings.billing.taxRate}
-                      onChange={(e) =>
-                        handleChange(
-                          "billing",
-                          "taxRate",
-                          parseFloat(e.target.value),
-                        )
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                      min="0"
-                      max="100"
-                      step="0.1"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Invoice Prefix
-                    </label>
-                    <input
-                      type="text"
-                      value={settings.billing.invoicePrefix}
-                      onChange={(e) =>
-                        handleChange("billing", "invoicePrefix", e.target.value)
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                      placeholder="RTS"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Payment Terms
-                    </label>
-                    <select
-                      value={settings.billing.paymentTerms}
-                      onChange={(e) =>
-                        handleChange("billing", "paymentTerms", e.target.value)
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                    >
-                      <option value="7 days">7 days</option>
-                      <option value="15 days">15 days</option>
-                      <option value="30 days">30 days</option>
-                      <option value="45 days">45 days</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Late Fee Percentage
-                    </label>
-                    <input
-                      type="number"
-                      value={settings.billing.lateFeePercentage}
-                      onChange={(e) =>
-                        handleChange(
-                          "billing",
-                          "lateFeePercentage",
-                          parseFloat(e.target.value),
-                        )
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                      min="0"
-                      max="50"
-                      step="0.1"
-                    />
-                  </div>
-                </div>
-
-                {/* Billing Features */}
-                <div className="space-y-4">
-                  {[
-                    {
-                      key: "autoGenerateInvoices",
-                      label: "Auto-generate Invoices",
-                      description:
-                        "Automatically generate invoices for completed trips",
-                    },
-                    {
-                      key: "sendPaymentReminders",
-                      label: "Send Payment Reminders",
-                      description: "Automatically send payment reminder emails",
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.key}
-                      className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg"
-                    >
-                      <div>
-                        <p className="font-medium text-gray-900 dark:text-white">
-                          {item.label}
-                        </p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
-                          {item.description}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => handleToggle("billing", item.key)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.billing[item.key]
-                            ? "bg-blue-600"
-                            : "bg-gray-200 dark:bg-gray-700"
-                          }`}
-                      >
-                        <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.billing[item.key]
-                              ? "translate-x-6"
-                              : "translate-x-1"
-                            }`}
-                        />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
-                <button
-                  // onClick={() => loadSettings()}
-                  className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                >
-                  Reset Changes
-                </button>
-                <button
-                  // onClick={() => handleSave('billing')}
-                  disabled={saving}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
-                >
-                  <Save className="h-4 w-4" />
-                  {saving ? "Saving..." : "Save Billing"}
                 </button>
               </div>
             </div>

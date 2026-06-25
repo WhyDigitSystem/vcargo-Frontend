@@ -681,25 +681,25 @@ const FuelManagement = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+        <div className="mb-4">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-3">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
                 Fuel Management
               </h1>
-              <p className="text-gray-600 dark:text-gray-400 mt-2">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
                 Track, analyze, and optimize fuel consumption
               </p>
             </div>
             <button
               onClick={handleAddFuelEntry}
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-4 py-2.5 rounded-xl hover:opacity-90 transition-opacity shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-3.5 py-2.5 rounded-lg hover:opacity-90 transition-opacity shadow-lg disabled:opacity-50 disabled:cursor-not-allowed text-sm"
               disabled={loading}
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-3.5 w-3.5" />
               <span className="font-medium">Add Fuel Entry</span>
             </button>
           </div>
@@ -708,89 +708,7 @@ const FuelManagement = () => {
         {/* Stats */}
         <FuelStats stats={stats} loading={loading} />
 
-        {/* Tabs & Controls */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-2 mb-6">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            {/* Tabs */}
-            <div className="flex items-center space-x-1 overflow-x-auto">
-              <button
-                onClick={() => setActiveTab("entries")}
-                className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "entries"
-                  ? "bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
-                  : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700"
-                  }`}
-              >
-                <Fuel className="h-4 w-4" />
-                Fuel Entries
-                <span className="ml-1 px-2 py-0.5 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 rounded-full text-xs">
-                  {fuelEntries.length}
-                </span>
-              </button>
-              {/* <button
-                onClick={() => setActiveTab("analytics")}
-                className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "analytics"
-                  ? "bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
-                  : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700"
-                  }`}
-              >
-                <BarChart3 className="h-4 w-4" />
-                Analytics
-              </button>
-              <button
-                onClick={() => setActiveTab("reports")}
-                className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "reports"
-                  ? "bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
-                  : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700"
-                  }`}
-              >
-                <FileText className="h-4 w-4" />
-                Reports
-              </button> */}
-            </div>
-
-            {/* View Toggle */}
-            <div className="flex items-center bg-gray-100 dark:bg-gray-700 rounded-xl p-1">
-              {/* <button
-                onClick={() => setViewMode("grid")}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${viewMode === "grid"
-                  ? "bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm"
-                  : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                  }`}
-              >
-                Grid
-              </button> */}
-              <button
-                onClick={() => setViewMode("list")}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${viewMode === "list"
-                  ? "bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm"
-                  : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                  }`}
-              >
-                List
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/*        
-        <FuelFilters
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          filterVehicle={filterVehicle}
-          setFilterVehicle={setFilterVehicle}
-          filterDriver={filterDriver}
-          setFilterDriver={setFilterDriver}
-          filterPeriod={filterPeriod}
-          setFilterPeriod={setFilterPeriod}
-          vehicles={vehicles}
-          drivers={drivers}
-          selectedEntries={selectedEntries}
-          handleExport={handleExport}
-          handleBulkDelete={handleBulkDelete}
-          onClearFilters={handleClearFilters}
-        /> */}
-
-        {/* Content based on active tab */}
+        {/* Content */}
         {activeTab === "analytics" ? (
           <FuelAnalytics
             vehicles={vehicles}
@@ -801,14 +719,6 @@ const FuelManagement = () => {
           <FuelReports fuelEntries={fuelEntries} />
         ) : (
           <>
-            <div className="mb-4">
-              {/* <p className="text-sm text-gray-600 dark:text-gray-400">
-                Showing {filteredEntries.length} of {fuelEntries.length} fuel
-                entries
-                {searchQuery && ` for "${searchQuery}"`}
-              </p> */}
-            </div>
-
             {filteredEntries.length === 0 ? (
               <EmptyState onClearFilters={handleClearFilters} />
             ) : viewMode === "grid" ? (
@@ -836,24 +746,23 @@ const FuelManagement = () => {
                 getEfficiencyColor={getEfficiencyColor}
               />
             )}
+
             {/* Pagination */}
             {totalPages > 1 && activeTab === "entries" && (
-              <div className="flex items-center justify-between mt-6 px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl">
-                <span className="text-sm text-gray-600 dark:text-gray-400">
+              <div className="flex items-center justify-between mt-3 px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+                <span className="text-xs text-gray-600 dark:text-gray-400">
                   Page {currentPage} of {totalPages}
                 </span>
 
-                <div className="flex items-center gap-1">
-                  {/* Previous */}
+                <div className="flex items-center gap-0.5">
                   <button
                     onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                     disabled={currentPage === 1}
-                    className="p-2 border rounded-lg disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className="p-1.5 border rounded-lg disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    <ChevronLeft className="h-3.5 w-3.5" />
                   </button>
 
-                  {/* Page numbers */}
                   {Array.from({ length: totalPages }, (_, i) => i + 1)
                     .slice(
                       Math.max(0, currentPage - 2),
@@ -863,24 +772,23 @@ const FuelManagement = () => {
                       <button
                         key={page}
                         onClick={() => setCurrentPage(page)}
-                        className={`px-3 py-1 rounded-lg text-sm border ${currentPage === page
-                          ? "bg-blue-600 text-white"
-                          : "hover:bg-gray-100 dark:hover:bg-gray-700"
+                        className={`px-2.5 py-0.5 rounded-lg text-xs border ${currentPage === page
+                            ? "bg-blue-600 text-white"
+                            : "hover:bg-gray-100 dark:hover:bg-gray-700"
                           }`}
                       >
                         {page}
                       </button>
                     ))}
 
-                  {/* Next */}
                   <button
                     onClick={() =>
                       setCurrentPage((p) => Math.min(p + 1, totalPages))
                     }
                     disabled={currentPage === totalPages}
-                    className="p-2 border rounded-lg disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className="p-1.5 border rounded-lg disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
                   >
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>

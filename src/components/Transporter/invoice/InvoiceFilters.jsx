@@ -45,32 +45,30 @@ export const InvoiceFilters = ({
   );
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        {/* Search */}
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
         <div className="flex-1 max-w-md">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-gray-400 dark:text-gray-500" />
             <input
               type="text"
               placeholder="Search by invoice number, customer, trip..."
               value={filters.search}
               onChange={(e) => handleFilterChange("search", e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-9 pr-3 py-1.5 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             {filters.search && (
               <button
                 onClick={() => handleFilterChange("search", "")}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full"
+                className="absolute right-2 top-1/2 transform -translate-y-1/2 p-0.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full"
               >
-                <X className="h-3 w-3 text-gray-400 dark:text-gray-500" />
+                <X className="h-2.5 w-2.5 text-gray-400 dark:text-gray-500" />
               </button>
             )}
           </div>
         </div>
 
-        {/* Filter Controls */}
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap">
           <FilterSelect
             value={filters.status}
             onChange={(value) => handleFilterChange("status", value)}
@@ -100,111 +98,75 @@ export const InvoiceFilters = ({
         </div>
       </div>
 
-      {/* Active Filters */}
       {hasActiveFilters && (
-        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm text-gray-500 dark:text-gray-400">
-              Active filters:
-            </span>
-
+        <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-xs text-gray-500 dark:text-gray-400">Active filters:</span>
             {filters.search && (
-              <FilterChip
-                label={`Search: "${filters.search}"`}
-                onRemove={() => handleFilterChange("search", "")}
-              />
+              <FilterChip label={`Search: "${filters.search}"`} onRemove={() => handleFilterChange("search", "")} />
             )}
-
             {filters.status !== "all" && (
               <FilterChip
-                label={`Status: ${
-                  statusOptions.find((s) => s.id === filters.status)?.name
-                }`}
+                label={`Status: ${statusOptions.find((s) => s.id === filters.status)?.name}`}
                 onRemove={() => handleFilterChange("status", "all")}
               />
             )}
-
             {filters.customerId !== "all" && (
               <FilterChip
-                label={`Customer: ${
-                  customers.find((c) => c.id === filters.customerId)?.name
-                }`}
+                label={`Customer: ${customers.find((c) => c.id === filters.customerId)?.name}`}
                 onRemove={() => handleFilterChange("customerId", "all")}
               />
             )}
-
             {filters.vehicleId !== "all" && (
               <FilterChip
-                label={`Vehicle: ${
-                  vehicles.find((v) => v.id === filters.vehicleId)
-                    ?.registrationNumber
-                }`}
+                label={`Vehicle: ${vehicles.find((v) => v.id === filters.vehicleId)?.registrationNumber}`}
                 onRemove={() => handleFilterChange("vehicleId", "all")}
               />
             )}
-
             {filters.dateRange !== "all" && (
               <FilterChip
-                label={`Date: ${
-                  dateRangeOptions.find((d) => d.id === filters.dateRange)?.name
-                }`}
+                label={`Date: ${dateRangeOptions.find((d) => d.id === filters.dateRange)?.name}`}
                 onRemove={() => handleFilterChange("dateRange", "all")}
               />
             )}
-
-            <button
-              onClick={clearFilters}
-              className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 ml-2"
-            >
+            <button onClick={clearFilters} className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 ml-1">
               Clear all
             </button>
           </div>
         </div>
       )}
 
-      {/* Bulk Actions */}
       {selectedInvoices.length > 0 && (
-        <div className="mt-4 p-4 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-xl border border-blue-100 dark:border-blue-800">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-2 h-8 bg-gradient-to-b from-blue-500 to-cyan-500 rounded-full"></div>
+        <div className="mt-3 p-3 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-1.5 h-6 bg-gradient-to-b from-blue-500 to-cyan-500 rounded-full"></div>
               <div>
                 <div className="text-sm font-medium text-blue-700 dark:text-blue-300">
                   {selectedInvoices.length} invoice(s) selected
                 </div>
                 <div className="text-xs text-blue-600/70 dark:text-blue-400/70">
-                  Total: ₹
-                  {selectedInvoices
-                    .reduce((sum, id) => {
-                      const invoice = selectedInvoices.find((i) => i.id === id);
-                      return sum + (invoice?.totalAmount || 0);
-                    }, 0)
-                    .toLocaleString()}
+                  Total: ₹{selectedInvoices.reduce((sum, id) => {
+                    const invoice = selectedInvoices.find((i) => i.id === id);
+                    return sum + (invoice?.totalAmount || 0);
+                  }, 0).toLocaleString()}
                 </div>
               </div>
             </div>
-
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 onClick={() => onBulkAction("send")}
-                className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 font-medium"
               >
-                <Mail className="h-4 w-4" />
+                <Mail className="h-3.5 w-3.5" />
                 Send
               </button>
               <button
                 onClick={() => onBulkAction("export")}
-                className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 font-medium"
               >
-                <Download className="h-4 w-4" />
+                <Download className="h-3.5 w-3.5" />
                 Export
-              </button>
-              <button
-                onClick={() => onBulkAction("print")}
-                className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium"
-              >
-                <Printer className="h-4 w-4" />
-                Print
               </button>
             </div>
           </div>
@@ -214,49 +176,29 @@ export const InvoiceFilters = ({
   );
 };
 
-const FilterSelect = ({
-  value,
-  onChange,
-  options,
-  label,
-  useName = false,
-  useRegistration = false,
-}) => (
+const FilterSelect = ({ value, onChange, options, label, useName = false, useRegistration = false }) => (
   <div className="relative">
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="appearance-none bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-xl px-3 py-2.5 pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm min-w-[140px] hover:border-gray-400 dark:hover:border-gray-500"
+      className="appearance-none bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-lg px-2.5 py-1.5 pr-8 focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs min-w-[120px] hover:border-gray-400 dark:hover:border-gray-500"
     >
-      <option value="all" className="text-gray-500 dark:text-gray-400">
-        {label}
-      </option>
+      <option value="all" className="text-gray-500 dark:text-gray-400">{label}</option>
       {options?.map((option) => (
-        <option
-          key={option.id}
-          value={option.id}
-          className="text-gray-900 dark:text-gray-100"
-        >
-          {useName
-            ? option.name
-            : useRegistration
-            ? option.registrationNumber
-            : option.name}
+        <option key={option.id} value={option.id} className="text-gray-900 dark:text-gray-100">
+          {useName ? option.name : useRegistration ? option.registrationNumber : option.name}
         </option>
       ))}
     </select>
-    <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500 pointer-events-none" />
+    <ChevronDown className="absolute right-2.5 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-gray-400 dark:text-gray-500 pointer-events-none" />
   </div>
 );
 
 const FilterChip = ({ label, onRemove }) => (
-  <div className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg text-sm">
+  <div className="inline-flex items-center gap-0.5 px-2 py-0.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg text-xs">
     {label}
-    <button
-      onClick={onRemove}
-      className="p-0.5 hover:bg-blue-100 dark:hover:bg-blue-800 rounded"
-    >
-      <X className="h-3 w-3" />
+    <button onClick={onRemove} className="p-0.5 hover:bg-blue-100 dark:hover:bg-blue-800 rounded">
+      <X className="h-2.5 w-2.5" />
     </button>
   </div>
 );

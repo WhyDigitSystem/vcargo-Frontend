@@ -1703,20 +1703,20 @@ const VehicleManagement = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
       {/* Notification */}
       {notification && (
         <div
-          className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg ${notification.type === "error"
+          className={`fixed top-4 right-4 z-50 px-3.5 py-2.5 rounded-lg shadow-lg ${notification.type === "error"
             ? "bg-red-100 text-red-800 border border-red-300"
             : "bg-green-100 text-green-800 border border-green-300"
             }`}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 text-sm">
             {notification.type === "error" ? (
-              <AlertTriangle className="h-5 w-5" />
+              <AlertTriangle className="h-4 w-4" />
             ) : (
-              <CheckCircle className="h-5 w-5" />
+              <CheckCircle className="h-4 w-4" />
             )}
             <span>{notification.message}</span>
           </div>
@@ -1724,31 +1724,31 @@ const VehicleManagement = () => {
       )}
 
       {/* Header Section */}
-      <div className="mb-8">
+      <div className="mb-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-              <div className="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
-                <TruckIcon className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <div className="p-1.5 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
+                <TruckIcon className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
               </div>
               Vehicle Management
             </h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-1">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
               Manage your fleet, maintenance, and vehicle documents
             </p>
           </div>
-          <div className="flex items-center gap-2 mt-4 sm:mt-0">
+          <div className="flex items-center gap-1.5 mt-3 sm:mt-0">
             <button
               onClick={loadVehicles}
-              className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
             >
               Refresh
             </button>
             <button
               onClick={handleAddNew}
-              className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-colors"
+              className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2.5 rounded-lg transition-colors text-sm"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-3.5 w-3.5" />
               Add New Vehicle
             </button>
           </div>
@@ -1756,83 +1756,83 @@ const VehicleManagement = () => {
       </div>
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
                 Total Vehicles
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
                 {stats.total}
               </p>
             </div>
-            <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-              <TruckIcon className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+            <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+              <TruckIcon className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
                 Active Vehicles
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
                 {stats.active}
               </p>
             </div>
-            <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-              <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
+            <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
+              <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
                 Under Maintenance
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
                 {stats.maintenance}
               </p>
             </div>
-            <div className="p-3 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
-              <Wrench className="h-6 w-6 text-orange-600 dark:text-orange-400" />
+            <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
+              <Wrench className="h-5 w-5 text-orange-600 dark:text-orange-400" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
                 Documents Expiring
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
                 {stats.documentsExpiring}
               </p>
             </div>
-            <div className="p-3 bg-red-100 dark:bg-red-900/30 rounded-lg">
-              <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
+            <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg">
+              <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters and Actions */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 mb-6">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="flex flex-col sm:flex-row gap-4 flex-1">
+      <div className="bg-white dark:bg-gray-800 rounded-lg p-3 shadow-sm border border-gray-200 dark:border-gray-700 mb-3">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex flex-col sm:flex-row gap-3 flex-1">
             {/* Search */}
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-3.5 w-3.5" />
               <input
                 type="text"
                 placeholder="Search by vehicle number, model, driver..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+                className="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -1841,7 +1841,7 @@ const VehicleManagement = () => {
             {/* Status Filter */}
             <div className="relative">
               <select
-                className="appearance-none bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 pr-8 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="appearance-none bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1.5 pr-7 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
@@ -1850,16 +1850,16 @@ const VehicleManagement = () => {
                 <option value="maintenance">Maintenance</option>
                 <option value="inactive">Inactive</option>
               </select>
-              <ChevronDown className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 pointer-events-none" />
+              <ChevronDown className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 h-3.5 w-3.5 pointer-events-none" />
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => setShowImportModal(true)}
-              className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
             >
-              <Upload className="h-4 w-4" />
+              <Upload className="h-3.5 w-3.5" />
               Import
             </button>
           </div>
@@ -1867,27 +1867,27 @@ const VehicleManagement = () => {
       </div>
 
       {/* Vehicles Table */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-600">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Vehicle Details
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Driver & Location
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Documents
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Maintenance
                 </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="px-4 py-2.5 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
@@ -1896,13 +1896,13 @@ const VehicleManagement = () => {
               {filteredVehicles.length === 0 && vehicles.length > 0 ? (
                 // No search results but there are vehicles
                 <tr>
-                  <td colSpan="6" className="px-6 py-8 text-center">
+                  <td colSpan="6" className="px-4 py-6 text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <Search className="h-12 w-12 text-gray-400 mb-4" />
-                      <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                      <Search className="h-10 w-10 text-gray-400 mb-3" />
+                      <h3 className="text-base font-medium text-gray-900 dark:text-white mb-1">
                         No matching vehicles found
                       </h3>
-                      <p className="text-gray-500 dark:text-gray-400 mb-4">
+                      <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
                         Try adjusting your search or filter criteria
                       </p>
                       <button
@@ -1910,7 +1910,7 @@ const VehicleManagement = () => {
                           setSearchTerm("");
                           setStatusFilter("all");
                         }}
-                        className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                       >
                         Clear Filters
                       </button>
@@ -1935,19 +1935,19 @@ const VehicleManagement = () => {
                       className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
                     >
                       {/* VEHICLE INFO */}
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
-                            <TruckIcon className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2.5">
+                          <div className="p-1.5 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
+                            <TruckIcon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                           </div>
                           <div>
-                            <div className="font-semibold text-gray-900 dark:text-white">
+                            <div className="font-semibold text-sm text-gray-900 dark:text-white">
                               {vehicle.vehicleNumber}
                             </div>
-                            <div className="text-sm text-gray-500 dark:text-gray-400">
+                            <div className="text-xs text-gray-500 dark:text-gray-400">
                               {vehicle.model}
                             </div>
-                            <div className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                            <div className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
                               {vehicle.type} • {vehicle.capacity}
                             </div>
                           </div>
@@ -1955,10 +1955,10 @@ const VehicleManagement = () => {
                       </td>
 
                       {/* STATUS */}
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3">
                         {getStatusBadge(vehicle.status)}
                         {vehicle.maintenanceRequired && (
-                          <div className="flex items-center gap-1 mt-2 text-xs text-orange-600 dark:text-orange-400">
+                          <div className="flex items-center gap-1 mt-1.5 text-xs text-orange-600 dark:text-orange-400">
                             <Wrench className="h-3 w-3" />
                             Maintenance Due
                           </div>
@@ -1966,39 +1966,39 @@ const VehicleManagement = () => {
                       </td>
 
                       {/* DRIVER */}
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3">
                         <div className="text-sm font-medium text-gray-900 dark:text-white">
                           {vehicle.driver}
                         </div>
-                        <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400 mt-1">
+                        <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                           <MapPin className="h-3 w-3" />
                           {vehicle.currentLocation}
                         </div>
-                        <div className="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500 mt-1">
+                        <div className="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500 mt-0.5">
                           <Fuel className="h-3 w-3" />
                           {vehicle.fuelEfficiency}
                         </div>
                       </td>
 
                       {/* DOCUMENTS */}
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3">
                         {getDocumentIcons(vehicle.documents)}
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                        <div className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">
                           Insurance: {formatDate(vehicle.insuranceExpiry) || "N/A"}
                         </div>
                       </td>
 
                       {/* SERVICE */}
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3">
                         <div className="text-sm text-gray-900 dark:text-white">
                           Last: {formatDate(vehicle.lastService) || "N/A"}
                         </div>
 
-                        <div className="text-sm text-gray-500 dark:text-gray-400">
+                        <div className="text-xs text-gray-500 dark:text-gray-400">
                           Next: {formatDate(nextServiceDate)}
                           {nextServiceDate && (
                             <div
-                              className={`text-xs mt-1 ${daysRemaining <= 0
+                              className={`text-xs mt-0.5 ${daysRemaining <= 0
                                 ? "text-red-500"
                                 : daysRemaining <= 7
                                   ? "text-orange-500"
@@ -2014,15 +2014,15 @@ const VehicleManagement = () => {
                       </td>
 
                       {/* ACTIONS */}
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
                           {/* View */}
                           <button
                             onClick={() => setViewVehicle(vehicle)}
                             className="p-1 text-gray-400 hover:text-indigo-600 transition-colors"
                             title="View Vehicle"
                           >
-                            <Eye className="h-4 w-4" />
+                            <Eye className="h-3.5 w-3.5" />
                           </button>
 
                           {/* Edit */}
@@ -2031,7 +2031,7 @@ const VehicleManagement = () => {
                             className="p-1 text-gray-400 hover:text-blue-600 transition-colors"
                             title="Edit Vehicle"
                           >
-                            <Edit className="h-4 w-4" />
+                            <Edit className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </td>
@@ -2041,10 +2041,11 @@ const VehicleManagement = () => {
               )}
             </tbody>
           </table>
+
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between px-6 py-4 border-t dark:border-gray-700">
-              <span className="text-sm text-gray-500">
+            <div className="flex items-center justify-between px-4 py-2.5 border-t dark:border-gray-700">
+              <span className="text-xs text-gray-500">
                 Page {currentPage} of {totalPages}
               </span>
 
@@ -2052,9 +2053,9 @@ const VehicleManagement = () => {
                 <button
                   onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                   disabled={currentPage === 1}
-                  className="p-2 border rounded disabled:opacity-50"
+                  className="p-1.5 border rounded disabled:opacity-50"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
 
                 {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -2066,7 +2067,7 @@ const VehicleManagement = () => {
                     <button
                       key={page}
                       onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 text-sm rounded border ${currentPage === page
+                      className={`px-2.5 py-1 text-xs rounded border ${currentPage === page
                         ? "bg-indigo-600 text-white"
                         : "hover:bg-gray-100 dark:hover:bg-gray-700"
                         }`}
@@ -2078,9 +2079,9 @@ const VehicleManagement = () => {
                 <button
                   onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
                   disabled={currentPage === totalPages}
-                  className="p-2 border rounded disabled:opacity-50"
+                  className="p-1.5 border rounded disabled:opacity-50"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
@@ -2089,14 +2090,14 @@ const VehicleManagement = () => {
 
         {/* Empty State */}
         {vehicles.length === 0 && (
-          <div className="text-center py-12">
-            <Car className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+          <div className="text-center py-8">
+            <Car className="h-10 w-10 text-gray-400 mx-auto mb-3" />
+            <h3 className="text-base font-medium text-gray-900 dark:text-white mb-1">
               {vehicles.length === 0
                 ? "No vehicles found"
                 : "No matching vehicles"}
             </h3>
-            <p className="text-gray-500 dark:text-gray-400 mb-4">
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
               {vehicles.length === 0
                 ? "Add your first vehicle to get started"
                 : "Try adjusting your search or filter criteria"}
@@ -2104,7 +2105,7 @@ const VehicleManagement = () => {
             {vehicles.length === 0 && (
               <button
                 onClick={handleAddNew}
-                className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-colors"
+                className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-1.5 rounded-lg transition-colors text-sm"
               >
                 <Plus className="h-4 w-4" />
                 Add Your First Vehicle
@@ -2128,9 +2129,9 @@ const VehicleManagement = () => {
 
             {/* ===== HEADER ===== */}
             <div className="flex items-center justify-between px-4 py-3 border-b dark:border-gray-700">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
-                  <Car className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+              <div className="flex items-center gap-2.5">
+                <div className="h-9 w-9 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
+                  <Car className="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" />
                 </div>
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
@@ -2151,7 +2152,7 @@ const VehicleManagement = () => {
             </div>
 
             {/* ===== CONTENT ===== */}
-            <div className="p-5 space-y-5 text-sm">
+            <div className="p-4 space-y-4 text-sm">
 
               {/* Status */}
               <div className="flex items-center gap-2">
@@ -2160,7 +2161,7 @@ const VehicleManagement = () => {
               </div>
 
               {/* Info Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
 
                 <Info label="Driver" value={viewVehicle.driver || "Not Assigned"} />
                 <Info label="Driver Phone" value={viewVehicle.driverPhone || "N/A"} />
@@ -2188,7 +2189,7 @@ const VehicleManagement = () => {
             </div>
 
             {/* ===== FOOTER ===== */}
-            <div className="flex justify-end gap-2 px-4 py-3 border-t dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40">
+            <div className="flex justify-end gap-2 px-4 py-2.5 border-t dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40">
               <button
                 onClick={() => setViewVehicle(null)}
                 className="px-3 py-1.5 border rounded text-sm dark:text-white"
@@ -2212,10 +2213,10 @@ const VehicleManagement = () => {
       {showImportModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
 
-          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl w-full max-w-md">
+          <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl w-full max-w-md">
 
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b dark:border-gray-700">
+            <div className="flex items-center justify-between px-5 py-3 border-b dark:border-gray-700">
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                 Upload Files
               </h3>
@@ -2232,14 +2233,14 @@ const VehicleManagement = () => {
             </div>
 
             {/* Body */}
-            <div className="px-6 py-8 text-center space-y-4">
+            <div className="px-5 py-6 text-center space-y-3">
 
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Choose a file to upload
               </p>
 
               {/* Upload Button */}
-              <label className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg cursor-pointer transition">
+              <label className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-5 py-1.5 rounded-lg cursor-pointer transition text-sm">
 
                 <Upload className="h-4 w-4" />
 
@@ -2270,16 +2271,16 @@ const VehicleManagement = () => {
                   link.click();
                   document.body.removeChild(link);
                 }}
-                className="flex items-center justify-center gap-2 mx-auto mt-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-4 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition text-sm"
+                className="flex items-center justify-center gap-1.5 mx-auto mt-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-3.5 py-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition text-sm"
               >
-                <Download className="h-4 w-4" />
+                <Download className="h-3.5 w-3.5" />
                 Sample File
               </button>
 
             </div>
 
             {/* Footer */}
-            <div className="flex justify-between items-center px-6 py-4 border-t dark:border-gray-700">
+            <div className="flex justify-between items-center px-5 py-3 border-t dark:border-gray-700">
 
               <button
                 onClick={() => {
@@ -2293,7 +2294,7 @@ const VehicleManagement = () => {
 
               <button
                 onClick={handleExcelUpload}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg text-sm"
+                className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 rounded-lg text-sm"
               >
                 Submit
               </button>
@@ -2307,34 +2308,34 @@ const VehicleManagement = () => {
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg">
-                <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-5 w-full max-w-md">
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="p-1.5 bg-red-100 dark:bg-red-900/30 rounded-lg">
+                <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
               </div>
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                 Delete Vehicle
               </h3>
             </div>
 
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               Are you sure you want to delete vehicle{" "}
               <strong>{deleteConfirm.vehicleNumber}</strong>? This action cannot
               be undone.
             </p>
 
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-end gap-2">
               <button
                 onClick={() => setDeleteConfirm(null)}
-                className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                className="px-3.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleDeleteVehicle(deleteConfirm.id)}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center gap-2"
+                className="px-3.5 py-1.5 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center gap-1.5"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-3.5 w-3.5" />
                 Delete Vehicle
               </button>
             </div>

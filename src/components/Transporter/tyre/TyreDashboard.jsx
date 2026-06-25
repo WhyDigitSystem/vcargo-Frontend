@@ -415,23 +415,23 @@ export const TyreDashboard = ({ vehicles = [] }) => {
   }
 
   return (
-    <div className="space-y-6 p-3">
+    <div className="space-y-4 p-3">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             Tyre Management
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
             Track, monitor, and maintain your vehicle tyres
           </p>
         </div>
         <button
           onClick={handleAddTyre}
-          className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-4 py-2.5 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-3.5 py-1.5 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed text-sm"
           disabled={loading}
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4.5 w-3.5" />
           Add New Tyre
         </button>
       </div>
@@ -440,7 +440,7 @@ export const TyreDashboard = ({ vehicles = [] }) => {
       <TyreStats stats={stats} loading={loading} />
 
       {/* Results count */}
-      <div className="mb-4">
+      <div className="mb-3">
         <p className="text-sm text-gray-600 dark:text-gray-400">
           Showing {filteredEntries.length} of {tyreEntries.length} tyres
           {filters.search && ` for "${filters.search}"`}
@@ -449,12 +449,12 @@ export const TyreDashboard = ({ vehicles = [] }) => {
 
       {/* Tyre List */}
       {filteredEntries.length === 0 ? (
-        <div className="text-center py-12 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl">
-          <AlertTriangle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+        <div className="text-center py-8 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
+          <AlertTriangle className="h-10 w-10 text-gray-400 mx-auto mb-3" />
+          <h3 className="text-base font-medium text-gray-900 dark:text-white mb-1">
             No tyres found
           </h3>
-          <p className="text-gray-600 dark:text-gray-400 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
             {filters.search ||
               filters.status !== "all" ||
               filters.vehicleId !== "all" ||
@@ -468,7 +468,7 @@ export const TyreDashboard = ({ vehicles = [] }) => {
             filters.position !== "all") && (
               <button
                 onClick={handleClearFilters}
-                className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
+                className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
               >
                 Clear all filters
               </button>
@@ -487,7 +487,7 @@ export const TyreDashboard = ({ vehicles = [] }) => {
       {/* Tyre Form Modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex items-center justify-center min-h-screen p-4">
+          <div className="flex items-center justify-center min-h-screen p-3">
             <div
               className="fixed inset-0 bg-black/50 backdrop-blur-sm"
               onClick={() => {
@@ -508,14 +508,6 @@ export const TyreDashboard = ({ vehicles = [] }) => {
           </div>
         </div>
       )}
-
-      {/* Delete Confirmation Modal */}
-      {/* <DeleteModal
-        show={showDeleteModal}
-        entry={selectedForDelete}
-        onClose={() => setShowDeleteModal(false)}
-        onConfirm={handleDeleteConfirm}
-      /> */}
     </div>
   );
 };

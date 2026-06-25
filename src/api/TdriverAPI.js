@@ -44,6 +44,7 @@ const driverAPI = {
           salary: driver.salary,
           assignedVehicle: driver.assignedVehicle,
           currentLocation: driver.currentLocation,
+          address: driver.address,
           bloodGroup: driver.bloodGroup,
           emergencyContact: driver.emergencyContact,
           performance: driver.performance || "Good",

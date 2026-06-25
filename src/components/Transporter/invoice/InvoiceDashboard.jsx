@@ -266,21 +266,21 @@ export const InvoiceDashboard = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 p-2">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Invoice Management</h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white">Invoice Management</h1>
+          <p className="text-xs text-gray-600 dark:text-gray-400">
             Create, manage, and track invoices for your transport services
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-4 py-2.5 rounded-xl hover:opacity-90 transition-opacity"
+            className="flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-3 py-1.5 rounded-lg hover:opacity-90 transition-opacity text-sm"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             Create Invoice
           </button>
         </div>
@@ -293,8 +293,8 @@ export const InvoiceDashboard = () => {
       <InvoiceFilters
         filters={filters}
         setFilters={setFilters}
-        customers={customers} // Use state variable instead of prop
-        vehicles={vehicles}   // Use state variable instead of prop
+        customers={customers}
+        vehicles={vehicles}
         selectedInvoices={selectedInvoices}
         onBulkAction={(action) => {
           if (action === "export") {
@@ -320,7 +320,7 @@ export const InvoiceDashboard = () => {
       {/* Invoice Form Modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex items-center justify-center min-h-screen p-4">
+          <div className="flex items-center justify-center min-h-screen p-3">
             <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => {
               setShowForm(false);
               setEditingInvoice(null);
@@ -342,7 +342,7 @@ export const InvoiceDashboard = () => {
       {/* Invoice Preview Modal */}
       {showPreview && selectedInvoice && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex items-center justify-center min-h-screen p-4">
+          <div className="flex items-center justify-center min-h-screen p-3">
             <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowPreview(false)} />
             <InvoicePreview
               invoice={selectedInvoice}

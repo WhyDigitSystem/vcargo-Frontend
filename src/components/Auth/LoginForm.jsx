@@ -168,11 +168,6 @@ const AuthForm = () => {
     }
   };
 
-  // Handle Login - ONLY here we authenticate and navigate
-  // make sure at top of component:
-  // import { useNavigate } from 'react-router-dom';
-  // const navigate = useNavigate();
-
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage("");
@@ -187,16 +182,10 @@ const AuthForm = () => {
       const response = await authAPI.login(loginPayload);
       console.log("Raw login response:", response);
 
-      // Normalize response: handle axios-style (response.data) or direct API object
       const responseData = response?.data ?? response;
       console.log("Normalized responseData:", responseData);
 
       const statusFlag = responseData?.status;
-      // If your API uses boolean status (true/false) this will work.
-      // If it uses numeric HTTP status code, adapt below.
-
-      // ----------- CHECK IF LOGIN SUCCESS OR FAILURE -----------
-      // Consider treating numeric HTTP status codes (200) as success too:
       const isHttpSuccess =
         typeof response?.status === "number" &&
         response?.status >= 200 &&
@@ -213,15 +202,14 @@ const AuthForm = () => {
 
         setErrorMessage(errorMsg);
         dispatch(stopLoading());
-        return; // STOP execution → do not navigate
+        return;
       }
 
-      // ----------- ONLY ON SUCCESS -----------
       const userVO =
         responseData?.paramObjectsMap?.userVO ?? responseData?.userVO ?? {};
       console.log("userVO:", userVO);
 
-      // dispatch user to redux store — keep payload compact and safe
+      // Dispatch login success
       dispatch(
         loginSuccess({
           name: userVO?.userName || formData.name || "",
@@ -230,30 +218,28 @@ const AuthForm = () => {
           usersId: userVO.usersId || "",
           token: userVO?.token,
           type: userVO?.type,
+          userType: userVO?.userType,
           orgId: userVO?.orgId,
-          // avoid ...response.data unless you know shape — add only needed fields
         }),
       );
 
-      // ensure loading stops before navigation (optional, but cleaner)
       dispatch(stopLoading());
 
-      // Defensive navigation: trim and compare case-insensitive
+      // Navigate based on user type
       const userType = (userVO?.type || "").toString().trim().toLowerCase();
       console.log("Resolved userType:", userType);
 
-      if (userType === "Industry") {
-        navigate("/");
-      } else if (userType === "Transporter") {
+      if (userType === "sadmin" || userType === "admin") {
+        navigate("/settings/users");
+      } else if (userType === "transporter") {
         navigate("/transporter");
+      } else if (userType === "industry") {
+        navigate("/");
       } else {
-        // fallback route if type unknown
-        console.warn("Unknown user type, navigating to default dashboard");
-        navigate("/"); // or navigate('/default')
+        navigate("/"); // fallback
       }
     } catch (error) {
       console.error("Login API error:", error);
-
       const errData = error?.response?.data ?? error?.response ?? error;
       const errorMsg =
         errData?.paramObjectsMap?.errorMessage ||
@@ -367,14 +353,14 @@ const AuthForm = () => {
           {/* Back button for verification steps */}
           {(verificationStep === "verify" ||
             verificationStep === "success") && (
-            <button
-              onClick={goBackToForm}
-              className="flex items-center gap-2 text-gray-500 dark:text-gray-400 mb-6 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to form
-            </button>
-          )}
+              <button
+                onClick={goBackToForm}
+                className="flex items-center gap-2 text-gray-500 dark:text-gray-400 mb-6 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back to form
+              </button>
+            )}
 
           {/* Logo */}
           <div className="text-center mb-8">
@@ -453,22 +439,20 @@ const AuthForm = () => {
                 <button
                   type="button"
                   onClick={() => handleAuthToggle(false)}
-                  className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-                    !isSignup
-                      ? "bg-white dark:bg-gray-700 text-blue-600 shadow-sm"
-                      : "text-gray-500 dark:text-gray-400"
-                  }`}
+                  className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${!isSignup
+                    ? "bg-white dark:bg-gray-700 text-blue-600 shadow-sm"
+                    : "text-gray-500 dark:text-gray-400"
+                    }`}
                 >
                   Login
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAuthToggle(true)}
-                  className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-                    isSignup
-                      ? "bg-white dark:bg-gray-700 text-blue-600 shadow-sm"
-                      : "text-gray-500 dark:text-gray-400"
-                  }`}
+                  className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${isSignup
+                    ? "bg-white dark:bg-gray-700 text-blue-600 shadow-sm"
+                    : "text-gray-500 dark:text-gray-400"
+                    }`}
                 >
                   Sign Up
                 </button>

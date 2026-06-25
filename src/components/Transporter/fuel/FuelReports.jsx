@@ -71,37 +71,37 @@ export const FuelReports = () => {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-5">
         <div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white">Fuel Reports</h3>
-          <p className="text-gray-600 dark:text-gray-400 mt-1">
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white">Fuel Reports</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
             Generate and download detailed fuel consumption reports
           </p>
         </div>
-        <button className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-4 py-2.5 rounded-xl hover:opacity-90 transition-opacity">
-          <FileText className="h-4 w-4" />
+        <button className="flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-3.5 py-1.5 rounded-lg hover:opacity-90 transition-opacity text-sm">
+          <FileText className="h-3.5 w-3.5" />
           Generate Custom Report
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {reports.map((report, index) => (
           <div
             key={index}
-            className={`border border-gray-200 dark:border-gray-700 rounded-2xl p-5 transition-colors ${borderClasses[report.color]}`}
+            className={`border border-gray-200 dark:border-gray-700 rounded-lg p-4 transition-colors ${borderClasses[report.color]}`}
           >
-            <div className="flex items-start justify-between mb-4">
-              <div className={`p-3 rounded-xl ${colorClasses[report.color]}`}>
-                <report.icon className="h-6 w-6" />
+            <div className="flex items-start justify-between mb-3">
+              <div className={`p-2 rounded-lg ${colorClasses[report.color]}`}>
+                <report.icon className="h-4 w-4" />
               </div>
               <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
-                <Download className="h-5 w-5" />
+                <Download className="h-4 w-4" />
               </button>
             </div>
-            <h4 className="font-semibold text-gray-900 dark:text-white mb-2">{report.title}</h4>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{report.description}</p>
-            <div className="flex items-center justify-between text-sm">
+            <h4 className="font-semibold text-sm text-gray-900 dark:text-white mb-1">{report.title}</h4>
+            <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">{report.description}</p>
+            <div className="flex items-center justify-between text-xs">
               <span className="text-gray-500 dark:text-gray-400">{report.format}</span>
               <span className="font-medium">{report.size}</span>
             </div>

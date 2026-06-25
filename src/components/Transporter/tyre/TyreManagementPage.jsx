@@ -24,7 +24,7 @@ export const TyreManagementPage = () => {
   ];
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-2 py-2">
       <TyreDashboard vehicles={vehicles} />
       {/* <div className="mt-8">
         <TyreReports />

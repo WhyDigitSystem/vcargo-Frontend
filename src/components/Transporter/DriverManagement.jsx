@@ -37,6 +37,7 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
     licenseNumber: "",
     licenseExpiry: "",
     aadharNumber: "",
+    currentLocation: "",
     address: "",
     status: "Active",
     experience: "",
@@ -1937,7 +1938,7 @@ const DriverManagement = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
       {/* Notification */}
       {notification.message && (
         <div
@@ -1953,22 +1954,22 @@ const DriverManagement = () => {
       )}
 
       {/* Header Section */}
-      <div className="mb-8">
+      <div className="mb-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-              <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                <User className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <div className="p-1.5 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
               </div>
               Driver Management
             </h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-1">
+            <p className="text-gray-600 dark:text-gray-400 text-sm mt-0.5">
               Manage drivers, assignments, and performance tracking
             </p>
           </div>
           <button
             onClick={handleAddNew}
-            className="mt-4 sm:mt-0 inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
+            className="mt-3 sm:mt-0 inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2.5 rounded-lg transition-colors text-sm"
           >
             <Plus className="h-4 w-4" />
             Add New Driver
@@ -1977,83 +1978,83 @@ const DriverManagement = () => {
       </div>
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
                 Total Drivers
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
                 {stats.total}
               </p>
             </div>
-            <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-              <User className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+            <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+              <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
                 Active Drivers
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
                 {stats.active}
               </p>
             </div>
-            <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-              <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
+            <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
+              <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
                 Leave
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
                 {stats.onLeave}
               </p>
             </div>
-            <div className="p-3 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
-              <Clock className="h-6 w-6 text-orange-600 dark:text-orange-400" />
+            <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
+              <Clock className="h-5 w-5 text-orange-600 dark:text-orange-400" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
                 Licenses Expiring
               </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+              <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
                 {stats.licensesExpiring}
               </p>
             </div>
-            <div className="p-3 bg-red-100 dark:bg-red-900/30 rounded-lg">
-              <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
+            <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg">
+              <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters and Actions */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 mb-6">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="flex flex-col sm:flex-row gap-4 flex-1">
+      <div className="bg-white dark:bg-gray-800 rounded-lg p-3 shadow-sm border border-gray-200 dark:border-gray-700 mb-3">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex flex-col sm:flex-row gap-3 flex-1">
             {/* Search */}
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <input
                 type="text"
                 placeholder="Search by name, phone, license number..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+                className="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -2061,7 +2062,7 @@ const DriverManagement = () => {
 
             <div className="relative">
               <select
-                className="appearance-none bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 pr-8 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="appearance-none bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1.5 pr-7 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
@@ -2072,17 +2073,16 @@ const DriverManagement = () => {
                 <option value="On Trip">On Trip</option>
                 <option value="Available">Available</option>
               </select>
-
-              <ChevronDown className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 pointer-events-none" />
+              <ChevronDown className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 h-3.5 w-3.5 pointer-events-none" />
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => setShowImportModal(true)}
-              className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
             >
-              <Upload className="h-4 w-4" />
+              <Upload className="h-3.5 w-3.5" />
               Import
             </button>
           </div>
@@ -2090,27 +2090,27 @@ const DriverManagement = () => {
       </div>
 
       {/* Drivers Table */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-600">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Driver Details
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Status & Performance
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Contact & Vehicle
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Documents
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   License Expiry
                 </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th className="px-4 py-2.5 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
@@ -2121,44 +2121,44 @@ const DriverManagement = () => {
                   key={driver.id}
                   className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
                 >
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                        <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-1.5 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                        <User className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                       </div>
                       <div>
-                        <div className="font-semibold text-gray-900 dark:text-white">
+                        <div className="font-semibold text-sm text-gray-900 dark:text-white">
                           {driver.name || "N/A"}
                         </div>
-                        <div className="text-sm text-gray-500 dark:text-gray-400">
+                        <div className="text-xs text-gray-500 dark:text-gray-400">
                           {driver.experience || "N/A"} experience
                         </div>
-                        <div className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                        <div className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
                           Joined: {formatDate(driver.joinedDate)}
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
-                    <div className="space-y-2">
+                  <td className="px-4 py-3">
+                    <div className="space-y-1">
                       {getStatusBadge(driver.status)}
                       <div
-                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${getPerformanceBadge(
+                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium ${getPerformanceBadge(
                           driver.performance
                         )}`}
                       >
-                        <Award className="h-3 w-3" />
+                        <Award className="h-2.5 w-2.5" />
                         {driver.performance || "N/A"}
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
-                    <div className="space-y-1">
+                  <td className="px-4 py-3">
+                    <div className="space-y-0.5">
                       <div className="flex items-center gap-1 text-sm text-gray-900 dark:text-white">
                         <Phone className="h-3 w-3" />
                         {driver.phone ? formatPhone(driver.phone) : "N/A"}
                       </div>
-                      <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+                      <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                         <Car className="h-3 w-3" />
                         {driver.assignedVehicle || "Not Assigned"}
                       </div>
@@ -2168,10 +2168,10 @@ const DriverManagement = () => {
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-4 py-3">
                     {getDocumentIcons(driver.documents)}
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-4 py-3">
                     <div
                       className={`text-sm font-medium ${!driver.licenseExpiry
                         ? "text-gray-500"
@@ -2191,47 +2191,41 @@ const DriverManagement = () => {
                       {driver.licenseNumber || "No license"}
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
+                  <td className="px-4 py-3 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
                       <button
                         onClick={() => setViewDriver(driver)}
                         className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
                         title="View Details"
                       >
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => handleEdit(driver)}
                         className="p-1 text-gray-400 hover:text-blue-600 transition-colors"
                         title="Edit Driver"
                       >
-                        <Edit className="h-4 w-4" />
+                        <Edit className="h-3.5 w-3.5" />
                       </button>
-                      {/* <button
-                        onClick={() => setDeleteConfirm(driver)}
-                        className="p-1 text-gray-400 hover:text-red-600 transition-colors"
-                        title="Delete Driver"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button> */}
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between px-6 py-4 border-t dark:border-gray-700">
-              <p className="text-sm text-gray-500">
+            <div className="flex items-center justify-between px-4 py-2.5 border-t dark:border-gray-700">
+              <p className="text-xs text-gray-500">
                 Page {currentPage} of {totalPages}
               </p>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                   disabled={currentPage === 1}
-                  className="px-3 py-1 text-sm border rounded disabled:opacity-50"
+                  className="px-2.5 py-1 text-xs border rounded disabled:opacity-50"
                 >
                   Previous
                 </button>
@@ -2245,7 +2239,7 @@ const DriverManagement = () => {
                     <button
                       key={page}
                       onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 text-sm border rounded ${currentPage === page
+                      className={`px-2.5 py-1 text-xs border rounded ${currentPage === page
                         ? "bg-blue-600 text-white"
                         : "hover:bg-gray-100 dark:hover:bg-gray-700"
                         }`}
@@ -2259,7 +2253,7 @@ const DriverManagement = () => {
                     setCurrentPage((p) => Math.min(p + 1, totalPages))
                   }
                   disabled={currentPage === totalPages}
-                  className="px-3 py-1 text-sm border rounded disabled:opacity-50"
+                  className="px-2.5 py-1 text-xs border rounded disabled:opacity-50"
                 >
                   Next
                 </button>
@@ -2270,19 +2264,19 @@ const DriverManagement = () => {
 
         {/* Empty State */}
         {filteredDrivers.length === 0 && !loading && (
-          <div className="text-center py-12">
-            <User className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+          <div className="text-center py-8">
+            <User className="h-10 w-10 text-gray-400 mx-auto mb-3" />
+            <h3 className="text-base font-medium text-gray-900 dark:text-white mb-1">
               No drivers found
             </h3>
-            <p className="text-gray-500 dark:text-gray-400 mb-4">
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
               {searchTerm || statusFilter !== "all"
                 ? "Try adjusting your search or filter criteria"
                 : "Add your first driver to get started"}
             </p>
             <button
               onClick={handleAddNew}
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
+              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg transition-colors text-sm"
             >
               <Plus className="h-4 w-4" />
               Add Your First Driver
@@ -2292,30 +2286,14 @@ const DriverManagement = () => {
 
         {/* Loading State */}
         {loading && drivers.length > 0 && (
-          <div className="text-center py-8">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-            <p className="text-gray-500 dark:text-gray-400 mt-2">
+          <div className="text-center py-6">
+            <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5">
               Loading more drivers...
             </p>
           </div>
         )}
       </div>
-
-      {/* Quick Actions Footer */}
-      {/* <div className="mt-6 flex flex-wrap gap-4">
-        <button className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-          <Calendar className="h-4 w-4" />
-          Schedule Training
-        </button>
-        <button className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-          <Shield className="h-4 w-4" />
-          License Renewal
-        </button>
-        <button className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-          <Award className="h-4 w-4" />
-          Performance Report
-        </button>
-      </div> */}
 
       {/* Driver Form Modal */}
       <DriverForm
@@ -2329,34 +2307,34 @@ const DriverManagement = () => {
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg">
-                <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-5 w-full max-w-md">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="p-1.5 bg-red-100 dark:bg-red-900/30 rounded-lg">
+                <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
               </div>
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                 Delete Driver
               </h3>
             </div>
 
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               Are you sure you want to delete driver{" "}
               <strong>{deleteConfirm.name}</strong>? This action cannot be
               undone.
             </p>
 
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-end gap-2">
               <button
                 onClick={() => setDeleteConfirm(null)}
-                className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                className="px-3.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleDeleteDriver(deleteConfirm.id)}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center gap-2"
+                className="px-3.5 py-1.5 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center gap-1.5"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-3.5 w-3.5" />
                 Delete Driver
               </button>
             </div>
@@ -2369,7 +2347,7 @@ const DriverManagement = () => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-gray-800 rounded-xl w-full max-w-4xl shadow-xl">
 
-            {/* ================= HEADER ================= */}
+            {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b dark:border-gray-700">
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                 Driver Details
@@ -2382,20 +2360,20 @@ const DriverManagement = () => {
               </button>
             </div>
 
-            {/* ================= CONTENT ================= */}
-            <div className="p-4 space-y-6">
+            {/* Content */}
+            <div className="p-4 space-y-4">
 
               {/* Avatar + Name */}
-              <div className="flex items-center gap-4 pb-4 border-b dark:border-gray-700">
-                <div className="h-14 w-14 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                  <User className="h-7 w-7 text-blue-600 dark:text-blue-400" />
+              <div className="flex items-center gap-3 pb-3 border-b dark:border-gray-700">
+                <div className="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                  <User className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                 </div>
 
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                     {viewDriver.name}
                   </h3>
-                  <div className="flex items-center gap-2 mt-1">
+                  <div className="flex items-center gap-2 mt-0.5">
                     {getStatusBadge(viewDriver.status)}
                     <span className="text-xs text-gray-500">
                       • {viewDriver.assignedVehicle || "Not Assigned"}
@@ -2404,21 +2382,21 @@ const DriverManagement = () => {
                 </div>
               </div>
 
-              {/* ================= PERSONAL INFO ================= */}
+              {/* Personal Info */}
               <div>
-                <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                   Personal Information
                 </h4>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                  <div className="space-y-2">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                  <div className="space-y-1.5">
                     <Info label="Name" value={viewDriver.name} />
                     <Info label="Phone" value={formatPhone(viewDriver.phone)} />
                     <Info label="Email" value={viewDriver.email || "N/A"} />
                     <Info label="Blood Group" value={viewDriver.bloodGroup || "N/A"} />
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <Info
                       label="Status"
                       value={getStatusBadge(viewDriver.status)}
@@ -2429,7 +2407,7 @@ const DriverManagement = () => {
                     <Info label="Joined" value={formatDate(viewDriver.joinedDate)} />
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <Info label="License No" value={viewDriver.licenseNumber} />
                     <Info
                       label="License Expiry"
@@ -2444,13 +2422,13 @@ const DriverManagement = () => {
                 </div>
               </div>
 
-              {/* ================= CONTACT INFO ================= */}
+              {/* Contact Info */}
               <div>
-                <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                   Contact Details
                 </h4>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                   <Info label="Address" value={viewDriver.address || "N/A"} />
                   <Info
                     label="Emergency Contact"
@@ -2459,18 +2437,18 @@ const DriverManagement = () => {
                 </div>
               </div>
 
-              {/* ================= DOCUMENTS ================= */}
+              {/* Documents */}
               <div>
-                <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                   Documents
                 </h4>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {viewDriver.documents?.length ? (
                     viewDriver.documents.map((doc, i) => (
                       <span
                         key={i}
-                        className="px-2 py-1 text-xs rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-900/30"
+                        className="px-2 py-0.5 text-xs rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-900/30"
                       >
                         {doc}
                       </span>
@@ -2483,14 +2461,14 @@ const DriverManagement = () => {
                 </div>
               </div>
 
-              {/* ================= PERFORMANCE ================= */}
-              <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-900/40">
+              {/* Performance */}
+              <div className="flex items-center justify-between p-2.5 rounded-lg bg-gray-50 dark:bg-gray-900/40">
                 <div
-                  className={`inline-flex items-center gap-2 px-3 py-1 rounded ${getPerformanceBadge(
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-sm ${getPerformanceBadge(
                     viewDriver.performance
                   )}`}
                 >
-                  <Award className="h-4 w-4" />
+                  <Award className="h-3.5 w-3.5" />
                   {viewDriver.performance || "N/A"}
                 </div>
 
@@ -2502,7 +2480,7 @@ const DriverManagement = () => {
               </div>
             </div>
 
-            {/* ================= FOOTER ================= */}
+            {/* Footer */}
             <div className="flex justify-end gap-2 px-4 py-3 border-t dark:border-gray-700">
               <button
                 onClick={() => setViewDriver(null)}
@@ -2527,10 +2505,10 @@ const DriverManagement = () => {
       {showImportModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
 
-          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl w-full max-w-md">
+          <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl w-full max-w-md">
 
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b dark:border-gray-700">
+            <div className="flex items-center justify-between px-5 py-3 border-b dark:border-gray-700">
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                 Upload Files
               </h3>
@@ -2547,14 +2525,14 @@ const DriverManagement = () => {
             </div>
 
             {/* Body */}
-            <div className="px-6 py-8 text-center space-y-4">
+            <div className="px-5 py-6 text-center space-y-3">
 
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Choose a file to upload
               </p>
 
               {/* Upload Button */}
-              <label className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg cursor-pointer transition">
+              <label className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-5 py-1.5 rounded-lg cursor-pointer transition text-sm">
 
                 <Upload className="h-4 w-4" />
 
@@ -2575,7 +2553,7 @@ const DriverManagement = () => {
                 </p>
               )}
 
-              {/* Sample File BELOW Upload */}
+              {/* Sample File */}
               <button
                 onClick={() => {
                   const link = document.createElement("a");
@@ -2585,16 +2563,16 @@ const DriverManagement = () => {
                   link.click();
                   document.body.removeChild(link);
                 }}
-                className="flex items-center justify-center gap-2 mx-auto mt-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-4 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition text-sm"
+                className="flex items-center justify-center gap-1.5 mx-auto mt-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-3.5 py-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition text-sm"
               >
-                <Download className="h-4 w-4" />
+                <Download className="h-3.5 w-3.5" />
                 Sample File
               </button>
 
             </div>
 
             {/* Footer */}
-            <div className="flex justify-between items-center px-6 py-4 border-t dark:border-gray-700">
+            <div className="flex justify-between items-center px-5 py-3 border-t dark:border-gray-700">
 
               <button
                 onClick={() => {
@@ -2608,7 +2586,7 @@ const DriverManagement = () => {
 
               <button
                 onClick={handleExcelUpload}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg text-sm"
+                className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 rounded-lg text-sm"
               >
                 Submit
               </button>

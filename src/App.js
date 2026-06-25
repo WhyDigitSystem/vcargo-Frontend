@@ -40,8 +40,6 @@ import Vendor from "./pages/Vendor";
 import VendorRate from "./pages/VendorRate";
 import { store } from "./store";
 import "./styles/globals.css";
-
-// ADD THIS IMPORT
 import GoogleMapsProvider from "./components/common/GoogleMapsProvider";
 import QuortsListView from "./components/QuortsView/quortsListView";
 import Documents from "./components/Transporter/Documents";
@@ -89,17 +87,28 @@ const PublicRoute = ({ children }) => {
   return !isAuthenticated ? children : <Navigate to="/" />;
 };
 
+// Admin Route Guard - Only allows ADMIN/Sadmin users
+const AdminRoute = ({ children }) => {
+  const { user } = useSelector((state) => state.auth);
+  const isAdmin = user?.userType === "ADMIN";
+
+  if (!isAdmin) {
+    return <Navigate to="/" />;
+  }
+
+  return children;
+};
+
 // User Type Based Route Component
 const UserTypeRoute = () => {
   const { user } = useSelector((state) => state.auth);
 
-  if (user?.type === "Transporter") {
-    return <TransporterDashboard />;
+  if (user?.userType === "ADMIN") {
+    return <Navigate to="/settings/users" />;
   }
 
-  if (user?.type === "Sadmin") {
-    // Fixed typo: retutn -> return
-    return <SuperAdminDashboard />;
+  if (user?.type === "Transporter") {
+    return <TransporterDashboard />;
   }
 
   // Default to Industry dashboard
@@ -109,11 +118,11 @@ const UserTypeRoute = () => {
 const AppContent = () => {
   const { user } = useSelector((state) => state.auth);
   const isTransporter = user?.type === "Transporter";
+  const isAdmin = user?.type === "Sadmin" || user?.type === "ADMIN";
 
   return (
     <>
       <ThemeInitializer />
-      {/* WRAP ROUTER WITH GOOGLE MAPS PROVIDER */}
       <GoogleMapsProvider>
         <Router>
           <Routes>
@@ -137,8 +146,31 @@ const AppContent = () => {
                       {/* Main route based on user type */}
                       <Route path="/" element={<UserTypeRoute />} />
 
-                      {/* Industry routes - only accessible if not transporter */}
-                      {!isTransporter && (
+                      {/* ADMIN ONLY routes - Only User Management and related settings */}
+                      {isAdmin && (
+                        <>
+                          <Route
+                            path="/settings/users"
+                            element={
+                              <AdminRoute>
+                                <UserManagement />
+                              </AdminRoute>
+                            }
+                          />
+                          {/* Block all other routes for ADMIN */}
+                          <Route
+                            path="*"
+                            element={
+                              <AdminRoute>
+                                <Navigate to="/settings/users" />
+                              </AdminRoute>
+                            }
+                          />
+                        </>
+                      )}
+
+                      {/* Industry routes - only accessible if not transporter and not admin */}
+                      {!isTransporter && !isAdmin && (
                         <>
                           <Route path="/dashboard" element={<Dashboard />} />
                           <Route path="/vendor" element={<Vendor />} />
@@ -244,7 +276,6 @@ const AppContent = () => {
                             element={<TripPage />}
                           />
                           <Route path="/invoice" element={<InvoicePage />} />
-
                           <Route
                             path="/maintenance"
                             element={<MaintenancePage />}
@@ -253,18 +284,16 @@ const AppContent = () => {
                             path="fuel-management"
                             element={<FuelManagement />}
                           />
-
                           <Route
                             path="tyre-management"
                             element={<TyreManagementPage />}
                           />
-
                           <Route path="/documents" element={<Documents />} />
                           <Route
                             path="/transporter/settings"
                             element={<SettingsScreen />}
                           />
-                            <Route
+                          <Route
                             path="/settings/users"
                             element={<UserManagement />}
                           />

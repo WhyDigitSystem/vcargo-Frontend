@@ -62,7 +62,6 @@ export const TripList = ({
     setCheckingConsent(true);
 
     try {
-      // Call consent API
       const consentResponse = await apiClient.get(`/api/trip/trip/Consent`, {
         params: { id: tripId },
       });
@@ -71,15 +70,13 @@ export const TripList = ({
         const consentInfo = consentResponse.paramObjectsMap?.message;
         setConsentData(consentInfo);
 
-        // Check if consent is PENDING
         if (consentInfo.consent === "PENDING") {
           setShowConsentModal(true);
         } else if (consentInfo.consent === "ALLOWED") {
-          // If consent is already granted, proceed directly
           await handleStartTrip(tripId);
         } else {
           toast.error(
-            `Cannot start trip. Consent status: ${consentInfo.consent}`,
+            `Cannot start trip. Consent status: ${consentInfo.consent}`
           );
         }
       } else {
@@ -93,7 +90,6 @@ export const TripList = ({
     }
   };
 
-  // Handle proceed without consent
   const handleProceedWithoutConsent = async () => {
     if (selectedTripForConsent) {
       await handleStartTrip(selectedTripForConsent);
@@ -103,14 +99,12 @@ export const TripList = ({
     }
   };
 
-  // Handle cancel start trip
   const handleCancelStartTrip = () => {
     setShowConsentModal(false);
     setConsentData(null);
     setSelectedTripForConsent(null);
   };
 
-  // Handle start trip (actual API call)
   const handleStartTrip = async (tripId) => {
     const success = await updateTripStatus(tripId, "START");
     if (success) {
@@ -118,35 +112,31 @@ export const TripList = ({
     }
   };
 
-  // API function to update trip status
   const updateTripStatus = async (tripId, status) => {
     try {
       setLoadingTripId(tripId);
       setLoadingAction(status === "START" ? "start" : "complete");
 
-      // Include both required parameters from the API spec
       const response = await apiClient.put(
         `/api/trip/trip/${tripId}/status`,
         null,
         {
           params: {
             status,
-            forceProceed: true, // Added missing required parameter
+            forceProceed: true,
           },
-        },
+        }
       );
 
       if (response?.status) {
         toast.success(
           response?.paramObjectsMap?.message ||
-            (status === "START"
-              ? "Trip started successfully"
-              : "Trip completed successfully"),
+          (status === "START"
+            ? "Trip started successfully"
+            : "Trip completed successfully")
         );
 
-        // ✅ THIS IS THE KEY FIX
-        await onRefresh?.(); // refetchTrips immediately
-
+        await onRefresh?.();
         setExpandedId(null);
         return true;
       } else {
@@ -160,7 +150,7 @@ export const TripList = ({
       setLoadingAction(null);
     }
   };
-  // Handle complete trip
+
   const handleCompleteTrip = async (tripId) => {
     const success = await updateTripStatus(tripId, "END");
     if (success) {
@@ -188,15 +178,15 @@ export const TripList = ({
   const getStatusIcon = (status) => {
     switch (status) {
       case "COMPLETED":
-        return <CheckCircle className="h-3 w-3" />;
+        return <CheckCircle className="h-2.5 w-2.5" />;
       case "IN_PROGRESS":
-        return <Clock className="h-3 w-3" />;
+        return <Clock className="h-2.5 w-2.5" />;
       case "SCHEDULED":
-        return <Calendar className="h-3 w-3" />;
+        return <Calendar className="h-2.5 w-2.5" />;
       case "PENDING":
-        return <AlertCircle className="h-3 w-3" />;
+        return <AlertCircle className="h-2.5 w-2.5" />;
       default:
-        return <AlertCircle className="h-3 w-3" />;
+        return <AlertCircle className="h-2.5 w-2.5" />;
     }
   };
 
@@ -237,9 +227,7 @@ export const TripList = ({
     return `${hours}h ${minutes}m`;
   };
 
-  // Check if trip can be started
   const canStartTrip = (trip) => trip.status === "SCHEDULED";
-
   const canCompleteTrip = (trip) => trip.status === "STARTED";
 
   // Consent Modal Component
@@ -247,25 +235,24 @@ export const TripList = ({
     if (!showConsentModal) return null;
 
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-        <div className="bg-white dark:bg-gray-800 rounded-xl max-w-md w-full p-6">
-          <div className="flex items-start gap-3 mb-4">
-            <div className="p-2 bg-amber-100 dark:bg-amber-900/20 rounded-lg">
-              <AlertCircle className="h-6 w-6 text-amber-600 dark:text-amber-400" />
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="bg-white dark:bg-gray-800 rounded-xl max-w-md w-full p-5">
+          <div className="flex items-start gap-2.5 mb-3">
+            <div className="p-1.5 bg-amber-100 dark:bg-amber-900/20 rounded-lg">
+              <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              <h3 className="text-base font-semibold text-gray-900 dark:text-white">
                 Driver Consent Required
               </h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
                 Driver consent is pending for this trip
               </p>
             </div>
           </div>
 
-          {/* Consent Details */}
-          <div className="bg-gray-50 dark:bg-gray-900/30 rounded-lg p-4 mb-4">
-            <div className="grid grid-cols-2 gap-3">
+          <div className="bg-gray-50 dark:bg-gray-900/30 rounded-lg p-3 mb-3">
+            <div className="grid grid-cols-2 gap-2.5">
               <div>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   Status
@@ -293,23 +280,23 @@ export const TripList = ({
             </div>
           </div>
 
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
             Are you sure you want to start this trip without driver's consent?
             This may be against company policy.
           </p>
 
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-end gap-2">
             <button
               onClick={handleCancelStartTrip}
-              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors"
+              className="px-3.5 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleProceedWithoutConsent}
-              className="px-4 py-2 text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors flex items-center gap-2"
+              className="px-3.5 py-1.5 text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors flex items-center gap-1.5"
             >
-              <Play className="h-4 w-4" />
+              <Play className="h-3.5 w-3.5" />
               Proceed Without Consent
             </button>
           </div>
@@ -323,44 +310,39 @@ export const TripList = ({
       <ConsentModal />
 
       {/* Table Header */}
-      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
+      <div className="px-4 py-2.5 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
         <div className="flex items-center justify-between">
-          {/* Left Side - matches body structure */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <input
               type="checkbox"
               checked={
                 trips.length > 0 && selectedTrips.length === trips.length
               }
               onChange={handleSelectAll}
-              className="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
+              className="h-3.5 w-3.5 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
             />
 
-            {/* Trip Info area - empty div to match body spacing */}
-            <div className="flex items-center gap-4">
-              <div className="p-3 rounded-xl opacity-0">
-                <Navigation className="h-5 w-5" />
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl opacity-0">
+                <Navigation className="h-4 w-4" />
               </div>
 
               <div className="min-w-0 flex-1">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
                   Trips ({trips.length})
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Right Side - matches body structure */}
-          <div className="flex items-center">
-            <div className="w-26 text-right text-sm font-medium text-gray-700 dark:text-gray-300">
+          <div className="flex items-center gap-4">
+            <div className="w-20 text-right text-xs font-medium text-gray-700 dark:text-gray-300">
               Distance
             </div>
-
-            <div className="w-28 text-right text-sm font-medium text-gray-700 dark:text-gray-300">
+            <div className="w-24 text-right text-xs font-medium text-gray-700 dark:text-gray-300">
               Revenue
             </div>
-
-            <div className="w-36 text-right text-sm font-medium text-gray-700 dark:text-gray-300">
+            <div className="w-32 text-right text-xs font-medium text-gray-700 dark:text-gray-300">
               Actions
             </div>
           </div>
@@ -370,14 +352,14 @@ export const TripList = ({
       {/* Table Body */}
       <div className="divide-y divide-gray-200 dark:divide-gray-700">
         {trips.length === 0 ? (
-          <div className="px-6 py-12 text-center">
-            <div className="mx-auto w-12 h-12 text-gray-400 dark:text-gray-500 mb-4">
+          <div className="px-4 py-8 text-center">
+            <div className="mx-auto w-10 h-10 text-gray-400 dark:text-gray-500 mb-3">
               <Navigation className="w-full h-full" />
             </div>
-            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+            <h3 className="text-base font-medium text-gray-900 dark:text-white mb-1">
               No trips found
             </h3>
-            <p className="text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               Create your first trip or adjust your filters
             </p>
           </div>
@@ -392,92 +374,90 @@ export const TripList = ({
             return (
               <div
                 key={trip.id}
-                className={`px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-900/30 transition-colors ${
-                  selectedTrips.includes(trip.id)
+                className={`px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-900/30 transition-colors ${selectedTrips.includes(trip.id)
                     ? "bg-blue-50 dark:bg-blue-900/20"
                     : ""
-                }`}
+                  }`}
               >
                 <div className="flex items-center justify-between">
                   {/* Left Side */}
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3">
                     <input
                       type="checkbox"
                       checked={selectedTrips.includes(trip.id)}
                       onChange={() => handleSelectTrip(trip.id)}
-                      className="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
+                      className="h-3.5 w-3.5 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
                     />
 
                     {/* Trip Info */}
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-3">
                       <div
-                        className={`p-3 rounded-xl ${
-                          trip.status === "COMPLETED"
+                        className={`p-2 rounded-lg ${trip.status === "COMPLETED"
                             ? "bg-emerald-100 dark:bg-emerald-900/20"
                             : trip.status === "IN_PROGRESS"
                               ? "bg-blue-100 dark:bg-blue-900/20"
                               : trip.status === "SCHEDULED"
                                 ? "bg-cyan-100 dark:bg-cyan-900/20"
                                 : "bg-amber-100 dark:bg-amber-900/20"
-                        }`}
+                          }`}
                       >
                         <Navigation
-                          className={`h-5 w-5 ${
-                            trip.status === "COMPLETED"
+                          className={`h-4 w-4 ${trip.status === "COMPLETED"
                               ? "text-emerald-600 dark:text-emerald-400"
                               : trip.status === "IN_PROGRESS"
                                 ? "text-blue-600 dark:text-blue-400"
                                 : trip.status === "SCHEDULED"
                                   ? "text-cyan-600 dark:text-cyan-400"
                                   : "text-amber-600 dark:text-amber-400"
-                          }`}
+                            }`}
                         />
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h4 className="font-medium text-gray-900 dark:text-white">
+                        <div className="flex items-center gap-1.5 mb-0.5">
+                          <h4 className="font-medium text-sm text-gray-900 dark:text-white">
                             {trip.tripNumber}
                           </h4>
                           <span
-                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(trip.status)}`}
+                            className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(trip.status)}`}
                           >
                             {getStatusIcon(trip.status)}
                             {trip.status}
                           </span>
                         </div>
 
-                        {/* Route Info - Using AddressDisplay */}
-                        <div className="space-y-2 mb-2 max-w-[300px]">
-                          <AddressDisplay label="From" address={trip.source} />
+                        {/* Route Info */}
+                        <div className="space-y-1.5 mb-1.5 max-w-[280px]">
+                          <AddressDisplay label="From" address={trip.source} className="text-xs" />
                           <AddressDisplay
                             label="To"
                             address={trip.destination}
+                            className="text-xs"
                           />
                         </div>
 
                         {/* Trip Details */}
-                        <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-40 max-w-[300px]">
-                          <span className="flex items-center gap-1">
-                            <User className="h-3 w-3" />
+                        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 max-w-[280px] flex-wrap">
+                          <span className="flex items-center gap-0.5">
+                            <User className="h-2.5 w-2.5" />
                             {trip.driverName}
                           </span>
                           <span>•</span>
-                          <span className="flex items-center gap-1">
-                            <Car className="h-3 w-3" />
+                          <span className="flex items-center gap-0.5">
+                            <Car className="h-2.5 w-2.5" />
                             {trip.vehicleName}
                           </span>
                           <span>•</span>
-                          <span className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3" />
+                          <span className="flex items-center gap-0.5">
+                            <Calendar className="h-2.5 w-2.5" />
                             {formatDate(trip.startDate)}{" "}
                             {formatTime(trip.startTime)}
                           </span>
                           {trip.goodsType && trip.goodsType !== "Empty" && (
                             <>
                               <span>•</span>
-                              <span className="flex items-center gap-1">
-                                <Package className="h-3 w-3" />
+                              <span className="flex items-center gap-0.5">
+                                <Package className="h-2.5 w-2.5" />
                                 {trip.goodsType}
                               </span>
                             </>
@@ -485,8 +465,8 @@ export const TripList = ({
                         </div>
 
                         {/* Progress Bar */}
-                        <div className="mt-3">
-                          <div className="flex items-center justify-between mb-1">
+                        <div className="mt-2">
+                          <div className="flex items-center justify-between mb-0.5">
                             <span className="text-xs text-gray-500 dark:text-gray-400">
                               Trip Progress
                             </span>
@@ -494,15 +474,14 @@ export const TripList = ({
                               {progress}%
                             </span>
                           </div>
-                          <div className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                          <div className="w-full h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                             <div
-                              className={`h-full rounded-full ${
-                                trip.status === "COMPLETED"
+                              className={`h-full rounded-full ${trip.status === "COMPLETED"
                                   ? "bg-emerald-500"
                                   : trip.status === "IN_PROGRESS"
                                     ? "bg-blue-500"
                                     : "bg-cyan-500"
-                              }`}
+                                }`}
                               style={{ width: `${progress}%` }}
                             />
                           </div>
@@ -512,11 +491,11 @@ export const TripList = ({
                   </div>
 
                   {/* Right Side */}
-                  <div className="flex items-start gap-8 pt-1">
+                  <div className="flex items-start gap-4 pt-0.5">
                     {/* Distance */}
                     <div className="hidden md:block">
                       <div className="text-right">
-                        <div className="text-lg font-bold text-gray-900 dark:text-white">
+                        <div className="text-base font-bold text-gray-900 dark:text-white">
                           {trip.distance} km
                         </div>
                         <div className="text-xs text-gray-500 dark:text-gray-400">
@@ -528,8 +507,8 @@ export const TripList = ({
                     {/* Revenue */}
                     <div className="hidden lg:block">
                       <div className="text-right">
-                        <div className="flex items-center gap-1 text-lg font-bold text-gray-900 dark:text-white">
-                          <IndianRupee className="h-4 w-4" />
+                        <div className="flex items-center gap-0.5 text-base font-bold text-gray-900 dark:text-white">
+                          <IndianRupee className="h-3.5 w-3.5" />
                           {trip.revenue?.toLocaleString()}
                         </div>
                         <div className="text-xs text-gray-500 dark:text-gray-400">
@@ -543,11 +522,10 @@ export const TripList = ({
                       <div className="hidden xl:block">
                         <div className="text-right">
                           <div
-                            className={`text-sm font-medium ${
-                              timeRemaining === "Overdue"
+                            className={`text-xs font-medium ${timeRemaining === "Overdue"
                                 ? "text-red-600 dark:text-red-400"
                                 : "text-gray-900 dark:text-white"
-                            }`}
+                              }`}
                           >
                             {timeRemaining}
                           </div>
@@ -561,20 +539,20 @@ export const TripList = ({
                     {/* Actions */}
                     <div className="flex items-center gap-0">
                       {/* Start Trip */}
-                      <div className="w-[20px] flex justify-center">
+                      <div className="w-[18px] flex justify-center">
                         {canStartTrip(trip) && (
                           <button
                             onClick={() => checkAndStartTrip(trip.id)}
                             disabled={isTripLoading || isCheckingConsent}
-                            className="p-2 text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="p-1.5 text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
                             title="Start trip"
                           >
                             {isCheckingConsent ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
                             ) : isTripLoading && loadingAction === "start" ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
                             ) : (
-                              <Play className="h-4 w-4" />
+                              <Play className="h-3.5 w-3.5" />
                             )}
                           </button>
                         )}
@@ -585,51 +563,50 @@ export const TripList = ({
                         <button
                           onClick={() => handleCompleteTrip(trip.id)}
                           disabled={isTripLoading}
-                          className="p-2 text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="p-1.5 text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
                           title="Complete trip"
                         >
                           {isTripLoading && loadingAction === "complete" ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           ) : (
-                            <StopCircle className="h-4 w-4" />
+                            <StopCircle className="h-3.5 w-3.5" />
                           )}
                         </button>
                       )}
 
                       <button
                         onClick={() => onViewMap(trip)}
-                        className="p-2 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg"
+                        className="p-1.5 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg"
                         title="Fast Tag Tracking"
                       >
-                        <Radio className="h-4 w-4" />
+                        <Radio className="h-3.5 w-3.5" />
                       </button>
 
                       <button
                         onClick={() => onViewMapSim(trip)}
-                        className="p-2 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg"
+                        className="p-1.5 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg"
                         title="SIM Based Tracking"
                       >
-                        <Smartphone className="h-4 w-4" />
+                        <Smartphone className="h-3.5 w-3.5" />
                       </button>
 
                       <button
                         onClick={() => onEdit(trip)}
-                        className="p-2 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg"
+                        className="p-1.5 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg"
                         title="Edit trip"
                       >
-                        <Edit className="h-4 w-4" />
+                        <Edit className="h-3.5 w-3.5" />
                       </button>
 
                       <button
                         onClick={() =>
                           setExpandedId(expandedId === trip.id ? null : trip.id)
                         }
-                        className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
+                        className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
                       >
                         <ChevronRight
-                          className={`h-4 w-4 transition-transform ${
-                            expandedId === trip.id ? "rotate-90" : ""
-                          }`}
+                          className={`h-3.5 w-3.5 transition-transform ${expandedId === trip.id ? "rotate-90" : ""
+                            }`}
                         />
                       </button>
                     </div>
@@ -638,16 +615,16 @@ export const TripList = ({
 
                 {/* Expanded Details */}
                 {expandedId === trip.id && (
-                  <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       {/* Customer Details */}
                       <div>
-                        <h5 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                        <h5 className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
                           Customer Details
                         </h5>
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2">
-                            <User className="h-4 w-4 text-gray-400" />
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <User className="h-3.5 w-3.5 text-gray-400" />
                             <span className="text-sm text-gray-900 dark:text-white">
                               {trip.customerName}
                             </span>
@@ -663,10 +640,10 @@ export const TripList = ({
 
                       {/* Trip Details */}
                       <div>
-                        <h5 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                        <h5 className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
                           Trip Details
                         </h5>
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                           <div className="flex items-center justify-between">
                             <span className="text-sm text-gray-600 dark:text-gray-400">
                               Start:
@@ -683,8 +660,8 @@ export const TripList = ({
                             <span className="text-sm font-medium text-gray-900 dark:text-white">
                               {trip.endDate
                                 ? `${formatDate(trip.endDate)} ${formatTime(
-                                    trip.endTime,
-                                  )}`
+                                  trip.endTime,
+                                )}`
                                 : "Ongoing"}
                             </span>
                           </div>
@@ -701,10 +678,10 @@ export const TripList = ({
 
                       {/* Financial Summary */}
                       <div>
-                        <h5 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                        <h5 className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
                           Financial Summary
                         </h5>
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                           <div className="flex items-center justify-between">
                             <span className="text-sm text-gray-600 dark:text-gray-400">
                               Trip Cost:
@@ -735,29 +712,29 @@ export const TripList = ({
 
                     {/* Goods Details */}
                     {trip.goodsType && trip.goodsType !== "Empty" && (
-                      <div className="mt-6">
-                        <h5 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                      <div className="mt-4">
+                        <h5 className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
                           Goods Information
                         </h5>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                          <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                            <div className="text-sm text-gray-600 dark:text-gray-400">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                          <div className="p-2.5 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+                            <div className="text-xs text-gray-600 dark:text-gray-400">
                               Type
                             </div>
                             <div className="text-sm font-medium text-gray-900 dark:text-white">
                               {trip.goodsType}
                             </div>
                           </div>
-                          <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                            <div className="text-sm text-gray-600 dark:text-gray-400">
+                          <div className="p-2.5 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+                            <div className="text-xs text-gray-600 dark:text-gray-400">
                               Weight
                             </div>
                             <div className="text-sm font-medium text-gray-900 dark:text-white">
                               {trip.goodsWeight} tons
                             </div>
                           </div>
-                          <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                            <div className="text-sm text-gray-600 dark:text-gray-400">
+                          <div className="p-2.5 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+                            <div className="text-xs text-gray-600 dark:text-gray-400">
                               Value
                             </div>
                             <div className="text-sm font-medium text-gray-900 dark:text-white">
@@ -769,12 +746,12 @@ export const TripList = ({
                     )}
 
                     {/* Action Buttons */}
-                    <div className="mt-6 flex items-center gap-3">
+                    <div className="mt-4 flex items-center gap-2">
                       <button
                         onClick={() => onViewMap(trip)}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
                       >
-                        <MapPin className="h-4 w-4" />
+                        <MapPin className="h-3.5 w-3.5" />
                         View on Map
                       </button>
 
@@ -782,14 +759,14 @@ export const TripList = ({
                         <button
                           onClick={() => checkAndStartTrip(trip.id)}
                           disabled={isTripLoading || isCheckingConsent}
-                          className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {isCheckingConsent ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           ) : isTripLoading && loadingAction === "start" ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           ) : (
-                            <Play className="h-4 w-4" />
+                            <Play className="h-3.5 w-3.5" />
                           )}
                           Start Trip
                         </button>
@@ -799,12 +776,12 @@ export const TripList = ({
                         <button
                           onClick={() => handleCompleteTrip(trip.id)}
                           disabled={isTripLoading}
-                          className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {isTripLoading && loadingAction === "complete" ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           ) : (
-                            <StopCircle className="h-4 w-4" />
+                            <StopCircle className="h-3.5 w-3.5" />
                           )}
                           Complete Trip
                         </button>
@@ -812,9 +789,9 @@ export const TripList = ({
 
                       <button
                         onClick={() => onEdit(trip)}
-                        className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm"
                       >
-                        <Edit className="h-4 w-4" />
+                        <Edit className="h-3.5 w-3.5" />
                         Edit Details
                       </button>
                     </div>

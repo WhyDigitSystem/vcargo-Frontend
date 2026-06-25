@@ -260,46 +260,43 @@ export const MaintenanceDashboard = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 p-2">
       {/* Error Display */}
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg flex items-center justify-between">
+        <div className="bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded-lg flex items-center justify-between text-sm">
           <span>{error}</span>
-          <button
-            onClick={() => setError(null)}
-            className="text-red-800 hover:text-red-900"
-          >
+          <button onClick={() => setError(null)} className="text-red-800 hover:text-red-900">
             ×
           </button>
         </div>
       )}
 
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white">
             Repair & Maintenance
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-xs text-gray-600 dark:text-gray-400">
             Manage vehicle repairs, maintenance schedules, and service records
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
             onClick={handleRefresh}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2.5 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
             title="Refresh data"
           >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-4 py-2.5 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-3 py-2.5 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed text-sm"
             disabled={loading}
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             New Maintenance
           </button>
         </div>
@@ -308,23 +305,12 @@ export const MaintenanceDashboard = () => {
       {/* Stats Cards */}
       <MaintenanceStats records={maintenanceRecords} />
 
-      {/* Filters */}
-      {/* <MaintenanceFilters
-        filters={filters}
-        setFilters={setFilters}
-        vehicles={vehicles}
-        selectedRecords={selectedRecords}
-        onBulkAction={handleBulkAction}
-        loading={loading}
-        onRefresh={handleRefresh}
-      /> */}
-
       {/* Loading State */}
       {loading && (
-        <div className="flex items-center justify-center py-12">
+        <div className="flex items-center justify-center py-8">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-600 dark:text-gray-400">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
               Loading maintenance records...
             </p>
           </div>
@@ -336,13 +322,13 @@ export const MaintenanceDashboard = () => {
         <>
           {/* Records Count */}
           <div className="flex items-center justify-between">
-            <div className="text-sm text-gray-600 dark:text-gray-400">
+            <div className="text-xs text-gray-600 dark:text-gray-400">
               Showing {filteredRecords.length} records
             </div>
           </div>
 
           {/* Two Column Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
             {/* Maintenance List */}
             <div className="lg:col-span-3">
               <MaintenanceList
@@ -355,14 +341,6 @@ export const MaintenanceDashboard = () => {
                 loading={loading}
               />
             </div>
-
-            {/* Maintenance Schedule */}
-            {/* <div className="lg:col-span-1">
-              <MaintenanceSchedule
-                vehicles={vehicles}
-                records={maintenanceRecords}
-              />
-            </div> */}
           </div>
 
           <MaintenanceSchedule
@@ -375,7 +353,7 @@ export const MaintenanceDashboard = () => {
       {/* Maintenance Form Modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex items-center justify-center min-h-screen p-4">
+          <div className="flex items-center justify-center min-h-screen p-3">
             <div
               className="fixed inset-0 bg-black/50 backdrop-blur-sm"
               onClick={() => {

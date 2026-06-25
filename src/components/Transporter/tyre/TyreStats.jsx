@@ -10,123 +10,47 @@ import {
 } from "lucide-react";
 
 export const TyreStats = ({ stats, loading = false }) => {
-  // Format stats for display
   const statCards = [
     {
       title: "Total Tyres",
       value: stats?.totalTyres || 0,
       icon: Layers,
       color: "blue",
-      trend: "neutral",
     },
     {
       title: "Total Investment",
       value: stats?.totalCost || "₹0",
       icon: DollarSign,
       color: "purple",
-      trend: "neutral",
     },
     {
       title: "Average Cost",
       value: stats?.avgCost || "₹0",
       icon: BarChart3,
       color: "emerald",
-      trend: "neutral",
     },
     {
       title: "Avg Tread Depth",
       value: stats?.avgTreadDepth || "0%",
       icon: Gauge,
       color: "cyan",
-      trend:
-        stats?.avgTreadDepth && parseFloat(stats.avgTreadDepth) > 70
-          ? "up"
-          : stats?.avgTreadDepth && parseFloat(stats.avgTreadDepth) < 50
-          ? "down"
-          : "neutral",
     },
     {
       title: "Needs Attention",
       value: stats?.needsAttention || 0,
       icon: AlertTriangle,
       color: "amber",
-      trend: stats?.needsAttention > 0 ? "down" : "neutral",
       isWarning: true,
     },
     {
       title: "Active Vehicles",
       value: stats?.byPosition
         ? stats.byPosition.front +
-          stats.byPosition.rear +
-          stats.byPosition.spare
+        stats.byPosition.rear +
+        stats.byPosition.spare
         : 0,
       icon: Car,
       color: "indigo",
-      trend: "neutral",
-    },
-  ];
-
-  // Additional status cards for detailed breakdown
-  const statusCards = [
-    {
-      title: "Front Position",
-      value: stats?.byPosition?.front || 0,
-      color: "blue",
-      description: "Front tyres",
-    },
-    {
-      title: "Rear Position",
-      value: stats?.byPosition?.rear || 0,
-      color: "green",
-      description: "Rear tyres",
-    },
-    {
-      title: "Spare Tyres",
-      value: stats?.byPosition?.spare || 0,
-      color: "purple",
-      description: "Spare tyres",
-    },
-    {
-      title: "Good Condition",
-      value: stats?.byCondition?.good || 0,
-      color: "emerald",
-      description: "Tread depth > 70%",
-    },
-    {
-      title: "Fair Condition",
-      value: stats?.byCondition?.fair || 0,
-      color: "yellow",
-      description: "Tread depth 50-70%",
-    },
-    {
-      title: "Poor Condition",
-      value: stats?.byCondition?.poor || 0,
-      color: "orange",
-      description: "Tread depth 30-50%",
-    },
-    {
-      title: "Critical",
-      value: stats?.byCondition?.critical || 0,
-      color: "red",
-      description: "Tread depth < 30%",
-    },
-    {
-      title: "New Tyres",
-      value: stats?.byStatus?.new || 0,
-      color: "blue",
-      description: "Brand new tyres",
-    },
-    {
-      title: "Used Tyres",
-      value: stats?.byStatus?.used || 0,
-      color: "gray",
-      description: "Used tyres",
-    },
-    {
-      title: "Damaged",
-      value: stats?.byStatus?.damaged || 0,
-      color: "red",
-      description: "Damaged tyres",
     },
   ];
 
@@ -173,51 +97,26 @@ export const TyreStats = ({ stats, loading = false }) => {
       text: "text-indigo-600 dark:text-indigo-400",
       border: "border-indigo-200 dark:border-indigo-800",
     },
-    green: {
-      bg: "bg-green-50 dark:bg-green-900/20",
-      iconBg: "bg-green-500",
-      text: "text-green-600 dark:text-green-400",
-      border: "border-green-200 dark:border-green-800",
-    },
-    yellow: {
-      bg: "bg-yellow-50 dark:bg-yellow-900/20",
-      iconBg: "bg-yellow-500",
-      text: "text-yellow-600 dark:text-yellow-400",
-      border: "border-yellow-200 dark:border-yellow-800",
-    },
-    orange: {
-      bg: "bg-orange-50 dark:bg-orange-900/20",
-      iconBg: "bg-orange-500",
-      text: "text-orange-600 dark:text-orange-400",
-      border: "border-orange-200 dark:border-orange-800",
-    },
-    gray: {
-      bg: "bg-gray-50 dark:bg-gray-900/20",
-      iconBg: "bg-gray-500",
-      text: "text-gray-600 dark:text-gray-400",
-      border: "border-gray-200 dark:border-gray-800",
-    },
   };
 
-  // Skeleton loader for when loading
   if (loading) {
     return (
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {[...Array(6)].map((_, idx) => (
           <div
             key={idx}
-            className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 animate-pulse"
+            className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 animate-pulse"
           >
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-2.5 rounded-lg bg-gray-100 dark:bg-gray-700">
-                <div className="p-2 rounded-md bg-gray-200 dark:bg-gray-600">
-                  <div className="h-4 w-4" />
+            <div className="flex items-center justify-between mb-2">
+              <div className="p-2 rounded-lg bg-gray-100 dark:bg-gray-700">
+                <div className="p-1.5 rounded-md bg-gray-200 dark:bg-gray-600">
+                  <div className="h-3.5 w-3.5" />
                 </div>
               </div>
-              <div className="h-6 w-12 bg-gray-100 dark:bg-gray-700 rounded-full" />
+              <div className="h-5 w-10 bg-gray-100 dark:bg-gray-700 rounded-full" />
             </div>
-            <div className="h-8 bg-gray-100 dark:bg-gray-700 rounded mb-2" />
-            <div className="h-4 bg-gray-100 dark:bg-gray-700 rounded" />
+            <div className="h-7 bg-gray-100 dark:bg-gray-700 rounded mb-1.5" />
+            <div className="h-3 bg-gray-100 dark:bg-gray-700 rounded" />
           </div>
         ))}
       </div>
@@ -225,56 +124,31 @@ export const TyreStats = ({ stats, loading = false }) => {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Main Stats Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {statCards.map((stat, idx) => {
           const colors = colorConfig[stat.color];
 
           return (
             <div
               key={idx}
-              className={`bg-white dark:bg-gray-800 rounded-xl border ${
-                colors.border
-              } p-4 hover:shadow-sm transition-shadow ${
-                stat.isWarning
-                  ? "ring-1 ring-amber-200 dark:ring-amber-800"
-                  : ""
-              }`}
+              className={`bg-white dark:bg-gray-800 rounded-lg border ${colors.border} p-3 hover:shadow-sm transition-shadow ${stat.isWarning ? "ring-1 ring-amber-200 dark:ring-amber-800" : ""
+                }`}
             >
-              <div className="flex items-center justify-between mb-3">
-                <div className={`p-2.5 rounded-lg ${colors.bg}`}>
-                  <div className={`p-2 rounded-md ${colors.iconBg}`}>
-                    <stat.icon className="h-4 w-4 text-white" />
+              <div className="flex items-center justify-between mb-2">
+                <div className={`p-2 rounded-lg ${colors.bg}`}>
+                  <div className={`p-1.5 rounded-md ${colors.iconBg}`}>
+                    <stat.icon className="h-3.5 w-3.5 text-white" />
                   </div>
                 </div>
-
-                {stat.trend && stat.trend !== "neutral" && (
-                  <div
-                    className={`text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1 ${
-                      stat.trend === "up"
-                        ? "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300"
-                        : "bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300"
-                    }`}
-                  >
-                    {stat.trend === "up" ? (
-                      <TrendingUp className="h-3 w-3" />
-                    ) : (
-                      <TrendingDown className="h-3 w-3" />
-                    )}
-                  </div>
-                )}
               </div>
 
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-0.5">
                 {stat.value}
               </h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
+              <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
                 {stat.title}
               </p>
-              {/* <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                {stat.description}
-              </p> */}
             </div>
           );
         })}
