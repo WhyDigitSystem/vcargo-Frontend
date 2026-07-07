@@ -8,6 +8,7 @@ import {
   User,
   File,
   X,
+  CircleX,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
@@ -25,11 +26,11 @@ const getStatusChip = (status) => {
           Open
         </span>
       );
-    case "Closed":
+    case "Completed":
       return (
         <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full border border-emerald-300 text-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800">
           <Check size={14} />
-          Closed
+          Completed
         </span>
       );
     case "In Progress":
@@ -37,6 +38,13 @@ const getStatusChip = (status) => {
         <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full border border-blue-300 text-blue-700 bg-blue-50 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800">
           <User size={14} />
           In Progress
+        </span>
+      );
+    case "Rejected":
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full border border-red-300 text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800">
+          <CircleX size={14} />
+          Rejected
         </span>
       );
     default:
@@ -192,7 +200,7 @@ const SupportTickets = () => {
       createdBy: name,
       email: user.email,
     };
-
+    console.log("Payload for ticket submission:", payload);
     try {
       setIsLoading(true);
 
