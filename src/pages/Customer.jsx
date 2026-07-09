@@ -22,7 +22,7 @@ const Customer = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6 transition-all">
+    <div className="max-w-7xl mx-auto px-6 min-h-screen bg-gray-50 dark:bg-gray-900 p-0 transition-all">
       {isListView ? (
         <CustomerListView
           onEdit={handleEditCustomer}

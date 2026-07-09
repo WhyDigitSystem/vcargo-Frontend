@@ -133,7 +133,7 @@ export const FuelStats = ({
   return (
     <div className="mb-4">
       {/* Header */}
-      <div className="flex items-center justify-between mb-3">
+      {/* <div className="flex items-center justify-between mb-3">
 
         <select
           value={localTimeframe}
@@ -147,7 +147,7 @@ export const FuelStats = ({
           <option value="year">Year</option>
           <option value="all">All Time</option>
         </select>
-      </div>
+      </div> */}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">

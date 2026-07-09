@@ -54,6 +54,9 @@ export const TyreFilters = ({
         vehicleId: "all",
         position: "all",
         condition: "all",
+        dateRange: "all",
+        fromDate: "",
+        toDate: "",
       });
     }
   };
@@ -194,40 +197,56 @@ export const TyreFilters = ({
 
             {filters.status !== "all" && (
               <FilterChip
-                label={`Status: ${
-                  statusOptions.find((s) => s.id === filters.status)?.name
-                }`}
+                label={`Status: ${statusOptions.find((s) => s.id === filters.status)?.name
+                  }`}
                 onRemove={() => handleFilterChange("status", "all")}
               />
             )}
 
             {filters.position !== "all" && (
               <FilterChip
-                label={`Position: ${
-                  positionOptions.find((p) => p.id === filters.position)?.name
-                }`}
+                label={`Position: ${positionOptions.find((p) => p.id === filters.position)?.name
+                  }`}
                 onRemove={() => handleFilterChange("position", "all")}
               />
             )}
 
             {filters.condition !== "all" && (
               <FilterChip
-                label={`Condition: ${
-                  conditionOptions.find((c) => c.id === filters.condition)?.name
-                }`}
+                label={`Condition: ${conditionOptions.find((c) => c.id === filters.condition)?.name
+                  }`}
                 onRemove={() => handleFilterChange("condition", "all")}
               />
             )}
 
             {filters.vehicleId !== "all" && (
               <FilterChip
-                label={`Vehicle: ${
-                  vehicleOptions.find((v) => v.id === filters.vehicleId)
-                    ?.registrationNumber || filters.vehicleId
-                }`}
+                label={`Vehicle: ${vehicleOptions.find((v) => v.id === filters.vehicleId)
+                  ?.registrationNumber || filters.vehicleId
+                  }`}
                 onRemove={() => handleFilterChange("vehicleId", "all")}
               />
             )}
+
+            <div>
+              <label className="block text-xs font-medium mb-1">From Date</label>
+              <input
+                type="date"
+                value={filters.fromDate}
+                onChange={(e) => handleFilterChange("fromDate", e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium mb-1">To Date</label>
+              <input
+                type="date"
+                value={filters.toDate}
+                onChange={(e) => handleFilterChange("toDate", e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg"
+              />
+            </div>
 
             <button
               onClick={clearFilters}

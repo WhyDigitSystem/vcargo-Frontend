@@ -245,7 +245,7 @@ const Sidebar = ({ isAdmin, isTransporter, isIndustry }) => {
     <aside
       className={clsx(
         "bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800 transition-all duration-300 h-full",
-        sidebarOpen ? "w-56" : "w-16"
+        sidebarOpen ? "w-56" : "w-20"
       )}
     >
       <nav className="h-full flex flex-col">
@@ -298,7 +298,7 @@ const Sidebar = ({ isAdmin, isTransporter, isIndustry }) => {
                       : `border-transparent hover:border-gray-200 dark:hover:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white`,
                     sidebarOpen
                       ? "px-2 py-1.5 rounded-md"
-                      : "p-1 rounded-full justify-center"
+                      : "p-1 justify-center rounded-xl"
                   )
                 }
               >
@@ -316,18 +316,27 @@ const Sidebar = ({ isAdmin, isTransporter, isIndustry }) => {
                     "rounded-md transition-colors duration-200 relative",
                     sidebarOpen
                       ? `${item.bgColor} p-1.5`
-                      : "group-hover:bg-gray-100 dark:group-hover:bg-gray-800 p-1.5"
+                      : "p-1.5"
                   )}
                 >
-                  <Icon
-                    className={clsx(
-                      "flex-shrink-0 transition-colors duration-200",
-                      sidebarOpen
-                        ? `h-4 w-4 ${item.color}`
-                        : "h-4 w-4 group-hover:text-gray-900 dark:group-hover:text-white"
+                  <div className="flex flex-col items-center justify-center gap-1">
+                    <Icon
+                      className={clsx(
+                        "h-4 w-4 flex-shrink-0 transition-colors duration-200",
+                        sidebarOpen
+                          ? item.color
+                          : item.color
+                      )}
+                    />
+                    {!sidebarOpen && (
+                      <span className="text-xs font-medium text-center leading-tight">
+                        {item.name}
+                      </span>
                     )}
-                  />
+                  </div>
                 </div>
+
+                {/* Only show text label when sidebar is open */}
                 {sidebarOpen && (
                   <div className="ml-2.5 flex-1 min-w-0 flex items-center justify-between">
                     <span className="text-sm font-medium truncate">

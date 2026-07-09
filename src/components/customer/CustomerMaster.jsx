@@ -356,8 +356,10 @@ const CustomerMaster = ({ editingCustomerId, onBackToList }) => {
         createdBy: userName || "",
         customerCode: formData.customerCode || "",
         customerName: formData.customerName || "",
-        customerType: formData.customerType || "",
-        salesPerson: formData.salesPerson || "",
+        customerType: "Customer",
+        // customerType: formData.customerType || "",
+        salesPerson: "",
+        // salesPerson: formData.salesPerson || "",
         email: formData.email || "",
         gstNumber: formData.gstNumber || "",
         orgId: orgId || 0,
@@ -424,7 +426,7 @@ const CustomerMaster = ({ editingCustomerId, onBackToList }) => {
             )}
           </div>
 
-          <div>
+          {/* <div>
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
               Customer Type *
             </label>
@@ -442,7 +444,7 @@ const CustomerMaster = ({ editingCustomerId, onBackToList }) => {
                 </option>
               ))}
             </select>
-          </div>
+          </div> */}
 
           <div>
             <InputField
@@ -501,7 +503,7 @@ const CustomerMaster = ({ editingCustomerId, onBackToList }) => {
             )}
           </div>
 
-          <div>
+          {/* <div>
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
               Sales Person
             </label>
@@ -519,7 +521,7 @@ const CustomerMaster = ({ editingCustomerId, onBackToList }) => {
                 </option>
               ))}
             </select>
-          </div>
+          </div> */}
 
           <div>
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">

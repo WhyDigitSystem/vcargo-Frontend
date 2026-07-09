@@ -141,7 +141,7 @@ const ForgotPassword = ({ onBackToLogin }) => {
               </div>
               <div className="text-left">
                 <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                  Efit Transport
+                  Vcargo
                 </h1>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   Password Recovery

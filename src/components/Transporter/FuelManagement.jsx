@@ -34,11 +34,10 @@ const FuelManagement = () => {
   const [selectedEntries, setSelectedEntries] = useState([]);
   const [filterVehicle, setFilterVehicle] = useState("all");
   const [filterDriver, setFilterDriver] = useState("all");
-  const [filterPeriod, setFilterPeriod] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState("list");
-  const [activeTab, setActiveTab] = useState("entries");
+  // const [activeTab, setActiveTab] = useState("entries");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showFuelModal, setShowFuelModal] = useState(false);
   const [modalMode, setModalMode] = useState("add");
@@ -55,6 +54,10 @@ const FuelManagement = () => {
     efficiencyTrend: "up",
     totalEntries: 0,
   });
+  const [filterPeriod, setFilterPeriod] = useState("all");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [activeTab, setActiveTab] = useState("");
 
   const { user } = useSelector((state) => state.auth);
   const orgId = user.orgId;
@@ -102,6 +105,17 @@ const FuelManagement = () => {
     loadInitialData();
     loadFuel();
   }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [
+    filterVehicle,
+    filterDriver,
+    filterPeriod,
+    searchQuery,
+    fromDate,
+    toDate,
+  ]);
 
   const loadInitialData = async () => {
     try {
@@ -219,6 +233,17 @@ const FuelManagement = () => {
     return `₹${numAmount.toFixed(2)}`;
   };
 
+  const isYesterday = (dateString) => {
+    const date = new Date(dateString);
+    date.setHours(0, 0, 0, 0);
+
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    yesterday.setHours(0, 0, 0, 0);
+
+    return date.getTime() === yesterday.getTime();
+  };
+
   // Calculate statistics
   const calculateStats = (entries) => {
     const totalFuel = entries.reduce(
@@ -299,12 +324,54 @@ const FuelManagement = () => {
         filterDriver === "all" || entry.driverId === filterDriver;
 
       // Period filter
-      const matchesPeriod =
-        filterPeriod === "all" ||
-        (filterPeriod === "today" &&
-          entry.date === new Date().toISOString().split("T")[0]) ||
-        (filterPeriod === "week" && isWithinWeek(entry.date)) ||
-        (filterPeriod === "month" && isWithinMonth(entry.date));
+      let matchesPeriod = true;
+
+      const entryDate = new Date(entry.date);
+      entryDate.setHours(0, 0, 0, 0);
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      switch (filterPeriod) {
+        case "yesterday":
+          matchesPeriod = isYesterday(entry.date);
+          break;
+
+        case "today":
+          matchesPeriod = entryDate.getTime() === today.getTime();
+          break;
+
+        case "week":
+          matchesPeriod = isWithinWeek(entry.date);
+          break;
+
+        case "month":
+          matchesPeriod = isWithinMonth(entry.date);
+          break;
+
+        default:
+          matchesPeriod = true;
+      }
+
+      if (matchesPeriod && (fromDate || toDate)) {
+        if (fromDate) {
+          const from = new Date(fromDate);
+          from.setHours(0, 0, 0, 0);
+
+          if (entryDate < from) {
+            matchesPeriod = false;
+          }
+        }
+
+        if (toDate) {
+          const to = new Date(toDate);
+          to.setHours(23, 59, 59, 999);
+
+          if (entryDate > to) {
+            matchesPeriod = false;
+          }
+        }
+      }
 
       // Search filter
       const matchesSearch =
@@ -319,7 +386,7 @@ const FuelManagement = () => {
     });
 
     setFilteredEntries(filtered);
-  }, [fuelEntries, filterVehicle, filterDriver, filterPeriod, searchQuery]);
+  }, [fuelEntries, filterVehicle, filterDriver, filterPeriod, searchQuery, fromDate, toDate]);
 
   // Helper functions for date filtering
   const isWithinWeek = (dateString) => {
@@ -499,6 +566,11 @@ const FuelManagement = () => {
     }
   };
 
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setFilterPeriod(tab);
+  };
+
   const handleSelectEntry = (id) => {
     if (id === "all") {
       if (selectedEntries.length === filteredEntries.length) {
@@ -579,6 +651,9 @@ const FuelManagement = () => {
     setFilterVehicle("all");
     setFilterDriver("all");
     setFilterPeriod("all");
+    setFromDate("");
+    setToDate("");
+    setActiveTab("");
   };
 
   // Sample data for fallback
@@ -681,18 +756,54 @@ const FuelManagement = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-4">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-3">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                Fuel Management
-              </h1>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
-                Track, analyze, and optimize fuel consumption
-              </p>
+    <div className="max-w-7xl mx-auto min-h-screen bg-gray-50 dark:bg-gray-900 px-6 pt-2">
+      {/* Header */}
+      <div className="mb-2">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-3">
+          <div>
+            <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+              Fuel Management
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 rounded-xl shadow-sm dark:border-gray-600">
+              <button
+                onClick={() => handleTabChange('yesterday')}
+                className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'yesterday'
+                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                  }`}
+              >
+                Yesterday
+              </button>
+              <button
+                onClick={() => handleTabChange('today')}
+                className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'today'
+                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                  }`}
+              >
+                Today
+              </button>
+              <button
+                onClick={() => handleTabChange('week')}
+                className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'week'
+                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                  }`}
+              >
+                This Week
+              </button>
+              <button
+                onClick={() => handleTabChange('month')}
+                className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'month'
+                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                  }`}
+              >
+                This Month
+              </button>
             </div>
             <button
               onClick={handleAddFuelEntry}
@@ -700,124 +811,124 @@ const FuelManagement = () => {
               disabled={loading}
             >
               <Plus className="h-3.5 w-3.5" />
-              <span className="font-medium">Add Fuel Entry</span>
+              <span className="font-medium">Add</span>
             </button>
           </div>
         </div>
-
-        {/* Stats */}
-        <FuelStats stats={stats} loading={loading} />
-
-        {/* Content */}
-        {activeTab === "analytics" ? (
-          <FuelAnalytics
-            vehicles={vehicles}
-            fuelEntries={fuelEntries}
-            drivers={drivers}
-          />
-        ) : activeTab === "reports" ? (
-          <FuelReports fuelEntries={fuelEntries} />
-        ) : (
-          <>
-            {filteredEntries.length === 0 ? (
-              <EmptyState onClearFilters={handleClearFilters} />
-            ) : viewMode === "grid" ? (
-              <FuelEntriesGrid
-                entries={paginatedEntries}
-                selectedEntries={selectedEntries}
-                handleSelectEntry={handleSelectEntry}
-                handleViewDetails={handleViewDetails}
-                handleEdit={handleEdit}
-                handleDeleteClick={handleDeleteClick}
-                fuelTypes={fuelTypes}
-                getFuelTypeColor={getFuelTypeColor}
-                getEfficiencyColor={getEfficiencyColor}
-              />
-            ) : (
-              <FuelEntriesList
-                entries={paginatedEntries}
-                selectedEntries={selectedEntries}
-                handleSelectEntry={handleSelectEntry}
-                handleViewDetails={handleViewDetails}
-                handleEdit={handleEdit}
-                handleDeleteClick={handleDeleteClick}
-                fuelTypes={fuelTypes}
-                getFuelTypeColor={getFuelTypeColor}
-                getEfficiencyColor={getEfficiencyColor}
-              />
-            )}
-
-            {/* Pagination */}
-            {totalPages > 1 && activeTab === "entries" && (
-              <div className="flex items-center justify-between mt-3 px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
-                <span className="text-xs text-gray-600 dark:text-gray-400">
-                  Page {currentPage} of {totalPages}
-                </span>
-
-                <div className="flex items-center gap-0.5">
-                  <button
-                    onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-                    disabled={currentPage === 1}
-                    className="p-1.5 border rounded-lg disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
-                  >
-                    <ChevronLeft className="h-3.5 w-3.5" />
-                  </button>
-
-                  {Array.from({ length: totalPages }, (_, i) => i + 1)
-                    .slice(
-                      Math.max(0, currentPage - 2),
-                      Math.min(totalPages, currentPage + 1)
-                    )
-                    .map((page) => (
-                      <button
-                        key={page}
-                        onClick={() => setCurrentPage(page)}
-                        className={`px-2.5 py-0.5 rounded-lg text-xs border ${currentPage === page
-                            ? "bg-blue-600 text-white"
-                            : "hover:bg-gray-100 dark:hover:bg-gray-700"
-                          }`}
-                      >
-                        {page}
-                      </button>
-                    ))}
-
-                  <button
-                    onClick={() =>
-                      setCurrentPage((p) => Math.min(p + 1, totalPages))
-                    }
-                    disabled={currentPage === totalPages}
-                    className="p-1.5 border rounded-lg disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
-                  >
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            )}
-          </>
-        )}
-
-        {/* Modals */}
-        <DeleteModal
-          show={showDeleteModal}
-          entry={selectedForDelete}
-          onClose={() => setShowDeleteModal(false)}
-          onConfirm={handleDeleteConfirm}
-        />
-
-        <FuelEntryModal
-          show={showFuelModal}
-          mode={modalMode}
-          entry={selectedForEdit}
-          vehicles={vehicles}
-          drivers={drivers}
-          onClose={() => {
-            setShowFuelModal(false);
-            setSelectedForEdit(null);
-          }}
-          onSave={handleSaveFuelEntry}
-          loading={loading}
-        />
       </div>
+
+      {/* Stats */}
+      <FuelStats stats={stats} loading={loading} />
+
+      {/* Content */}
+      {activeTab === "analytics" ? (
+        <FuelAnalytics
+          vehicles={vehicles}
+          fuelEntries={fuelEntries}
+          drivers={drivers}
+        />
+      ) : activeTab === "reports" ? (
+        <FuelReports fuelEntries={fuelEntries} />
+      ) : (
+        <>
+          {filteredEntries.length === 0 ? (
+            <EmptyState onClearFilters={handleClearFilters} />
+          ) : viewMode === "grid" ? (
+            <FuelEntriesGrid
+              entries={paginatedEntries}
+              selectedEntries={selectedEntries}
+              handleSelectEntry={handleSelectEntry}
+              handleViewDetails={handleViewDetails}
+              handleEdit={handleEdit}
+              handleDeleteClick={handleDeleteClick}
+              fuelTypes={fuelTypes}
+              getFuelTypeColor={getFuelTypeColor}
+              getEfficiencyColor={getEfficiencyColor}
+            />
+          ) : (
+            <FuelEntriesList
+              entries={paginatedEntries}
+              selectedEntries={selectedEntries}
+              handleSelectEntry={handleSelectEntry}
+              handleViewDetails={handleViewDetails}
+              handleEdit={handleEdit}
+              handleDeleteClick={handleDeleteClick}
+              fuelTypes={fuelTypes}
+              getFuelTypeColor={getFuelTypeColor}
+              getEfficiencyColor={getEfficiencyColor}
+            />
+          )}
+
+          {/* Pagination */}
+          {totalPages > 1 && activeTab === "entries" && (
+            <div className="flex items-center justify-between mt-3 px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+              <span className="text-xs text-gray-600 dark:text-gray-400">
+                Page {currentPage} of {totalPages}
+              </span>
+
+              <div className="flex items-center gap-0.5">
+                <button
+                  onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                  disabled={currentPage === 1}
+                  className="p-1.5 border rounded-lg disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
+
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .slice(
+                    Math.max(0, currentPage - 2),
+                    Math.min(totalPages, currentPage + 1)
+                  )
+                  .map((page) => (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      className={`px-2.5 py-0.5 rounded-lg text-xs border ${currentPage === page
+                        ? "bg-blue-600 text-white"
+                        : "hover:bg-gray-100 dark:hover:bg-gray-700"
+                        }`}
+                    >
+                      {page}
+                    </button>
+                  ))}
+
+                <button
+                  onClick={() =>
+                    setCurrentPage((p) => Math.min(p + 1, totalPages))
+                  }
+                  disabled={currentPage === totalPages}
+                  className="p-1.5 border rounded-lg disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Modals */}
+      <DeleteModal
+        show={showDeleteModal}
+        entry={selectedForDelete}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDeleteConfirm}
+      />
+
+      <FuelEntryModal
+        show={showFuelModal}
+        mode={modalMode}
+        entry={selectedForEdit}
+        vehicles={vehicles}
+        drivers={drivers}
+        onClose={() => {
+          setShowFuelModal(false);
+          setSelectedForEdit(null);
+        }}
+        onSave={handleSaveFuelEntry}
+        loading={loading}
+      />
     </div>
   );
 };

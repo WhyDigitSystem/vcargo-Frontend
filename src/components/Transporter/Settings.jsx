@@ -583,61 +583,44 @@ const SettingsScreen = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+    <div className="max-w-7xl mx-auto min-h-screen bg-gray-50 dark:bg-gray-900 pl-4 pr-4 pt-3 pb-8">
       {/* Header */}
-      <div className="mb-8">
+      <div className="mb-3">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-              <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                <Settings className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+            <h1 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <div className="p-1.5 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                <Settings className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               </div>
               Settings
             </h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-1">
-              Manage your transport business settings and preferences
-            </p>
           </div>
 
           {/* Save Status */}
           {saveStatus && (
             <div
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg ${saveStatus.type === "success"
-                ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm ${saveStatus.type === "success"
+                  ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                  : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
                 }`}
             >
               {saveStatus.type === "success" ? (
-                <CheckCircle className="h-4 w-4" />
+                <CheckCircle className="h-3.5 w-3.5" />
               ) : (
-                <XCircle className="h-4 w-4" />
+                <XCircle className="h-3.5 w-3.5" />
               )}
-              <span className="text-sm font-medium">{saveStatus.message}</span>
-            </div>
-          )}
-
-          {/* Validation Error Summary */}
-          {Object.keys(validationErrors).length > 0 && (
-            <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-              <p className="text-sm font-medium text-red-700 dark:text-red-300">
-                Please fix the following errors:
-              </p>
-              <ul className="mt-1 text-sm text-red-600 dark:text-red-400 list-disc list-inside">
-                {Object.values(validationErrors).map((error, index) => (
-                  <li key={index}>{error}</li>
-                ))}
-              </ul>
+              <span className="text-xs font-medium">{saveStatus.message}</span>
             </div>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-4 gap-4">
         {/* Sidebar Navigation */}
-        <div className="xl:col-span-1 space-y-3">
+        <div className="xl:col-span-1 space-y-2">
           {[
             { id: "profile", name: "Company Profile", icon: Building },
-            { id: "listOfValues", name: "List Of Values", icon: Building },
+            // { id: "listOfValues", name: "List Of Values", icon: Building },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -650,23 +633,23 @@ const SettingsScreen = () => {
                     setActiveSection(item.id);
                   }
                 }}
-                className={`w-full flex items-center gap-3 p-4 rounded-xl text-left transition-colors ${activeSection === item.id
-                  ? "bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800"
-                  : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                className={`w-full flex items-center gap-2.5 p-2.5 rounded-lg text-left transition-colors ${activeSection === item.id
+                    ? "bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800"
+                    : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50"
                   }`}
               >
                 <div
-                  className={`p-2 rounded-lg ${activeSection === item.id
-                    ? "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
-                    : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+                  className={`p-1.5 rounded-lg ${activeSection === item.id
+                      ? "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
+                      : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
                     }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-3.5 w-3.5" />
                 </div>
                 <span
-                  className={`font-medium ${activeSection === item.id
-                    ? "text-blue-700 dark:text-blue-300"
-                    : "text-gray-700 dark:text-gray-300"
+                  className={`text-sm font-medium ${activeSection === item.id
+                      ? "text-blue-700 dark:text-blue-300"
+                      : "text-gray-700 dark:text-gray-300"
                     }`}
                 >
                   {item.name}
@@ -677,40 +660,37 @@ const SettingsScreen = () => {
         </div>
 
         {/* Main Content */}
-        <div className="xl:col-span-3 space-y-6">
+        <div className="xl:col-span-3 space-y-3">
           {/* Company Profile */}
           {activeSection === "profile" && (
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-3">
-                  <Building className="h-5 w-5 text-blue-600" />
+              <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700">
+                <h2 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                  <Building className="h-4 w-4 text-blue-600" />
                   Company Profile
                 </h2>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                  Manage your company information and contact details
-                </p>
               </div>
 
-              <div className="p-6 space-y-6">
-                {/* Logo Upload */}
-                <div className="flex items-center gap-6">
-                  <div className="w-20 h-20 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+              <div className="px-4 py-3 space-y-3">
+                {/* Logo Upload - Reduced height */}
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
                     {settings.profile.logoPreview ? (
                       <img
                         src={settings.profile.logoPreview}
                         alt="Company Logo"
-                        className="w-16 h-16 rounded-lg object-cover"
+                        className="w-12 h-12 rounded-lg object-cover"
                       />
                     ) : (
-                      <Building className="h-8 w-8 text-gray-400" />
+                      <Building className="h-6 w-6 text-gray-400" />
                     )}
                   </div>
                   <div className="flex-1">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Company Logo (Optional)
                     </label>
-                    <div className="flex gap-3 items-center">
-                      <label className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm cursor-pointer transition-colors">
+                    <div className="flex gap-2 items-center">
+                      <label className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs cursor-pointer transition-colors">
                         Upload Logo
                         <input
                           type="file"
@@ -719,7 +699,6 @@ const SettingsScreen = () => {
                           onChange={(e) => handleLogoUpload(e.target.files[0])}
                         />
                       </label>
-
                       {settings.profile.logoPreview && (
                         <button
                           type="button"
@@ -729,21 +708,22 @@ const SettingsScreen = () => {
                               profile: { ...prev.profile, logoPreview: null, logoFile: null },
                             }))
                           }
-                          className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                          className="px-3 py-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg text-xs hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                         >
                           Remove
                         </button>
                       )}
                     </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
                       Recommended: 200x200px PNG or JPG (Max 2MB)
                     </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Form Fields - Reduced padding and height */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div id="field-ownerName">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Owner Name *
                     </label>
                     <input
@@ -752,7 +732,7 @@ const SettingsScreen = () => {
                       onChange={(e) =>
                         handleChange("profile", "ownerName", e.target.value)
                       }
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.ownerName
+                      className={`w-full px-2.5 py-1.5 text-sm border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.ownerName
                           ? "border-red-500 dark:border-red-500"
                           : "border-gray-300 dark:border-gray-600"
                         }`}
@@ -762,7 +742,7 @@ const SettingsScreen = () => {
                   </div>
 
                   <div id="field-email">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Email Address *
                     </label>
                     <input
@@ -771,7 +751,7 @@ const SettingsScreen = () => {
                       onChange={(e) =>
                         handleChange("profile", "email", e.target.value)
                       }
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.email
+                      className={`w-full px-2.5 py-1.5 text-sm border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.email
                           ? "border-red-500 dark:border-red-500"
                           : "border-gray-300 dark:border-gray-600"
                         }`}
@@ -781,7 +761,7 @@ const SettingsScreen = () => {
                   </div>
 
                   <div id="field-phone">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Phone Number *
                     </label>
                     <input
@@ -790,7 +770,7 @@ const SettingsScreen = () => {
                       onChange={(e) =>
                         handleChange("profile", "phone", e.target.value)
                       }
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.phone
+                      className={`w-full px-2.5 py-1.5 text-sm border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.phone
                           ? "border-red-500 dark:border-red-500"
                           : "border-gray-300 dark:border-gray-600"
                         }`}
@@ -800,7 +780,7 @@ const SettingsScreen = () => {
                   </div>
 
                   <div id="field-gstNumber">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                       GST Number *
                     </label>
                     <input
@@ -809,7 +789,7 @@ const SettingsScreen = () => {
                       onChange={(e) =>
                         handleChange("profile", "gstNumber", e.target.value)
                       }
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.gstNumber
+                      className={`w-full px-2.5 py-1.5 text-sm border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.gstNumber
                           ? "border-red-500 dark:border-red-500"
                           : "border-gray-300 dark:border-gray-600"
                         }`}
@@ -819,7 +799,7 @@ const SettingsScreen = () => {
                   </div>
 
                   <div id="field-panNumber">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                       PAN Number *
                     </label>
                     <input
@@ -828,7 +808,7 @@ const SettingsScreen = () => {
                       onChange={(e) =>
                         handleChange("profile", "panNumber", e.target.value)
                       }
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.panNumber
+                      className={`w-full px-2.5 py-1.5 text-sm border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.panNumber
                           ? "border-red-500 dark:border-red-500"
                           : "border-gray-300 dark:border-gray-600"
                         }`}
@@ -838,30 +818,31 @@ const SettingsScreen = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Company Name
                     </label>
                     <input
                       type="text"
                       value={organizationName}
                       disabled
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                      className="w-full px-2.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"
                       placeholder="Company name"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Addresses - Reduced spacing */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {/* Billing Address */}
                   <div id="field-billingAddresses">
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
                         Billing Addresses *
                       </label>
                       <button
                         type="button"
                         onClick={() => addAddress("billingAddresses")}
-                        className="text-sm font-medium text-blue-600 hover:underline"
+                        className="text-xs font-medium text-blue-600 hover:underline"
                       >
                         + Add Address
                       </button>
@@ -870,21 +851,21 @@ const SettingsScreen = () => {
                     {renderError("billingAddresses")}
                     {renderError("primaryBilling")}
 
-                    <div className="space-y-4 mt-2">
+                    <div className="space-y-2 mt-1.5">
                       {settings.profile.billingAddresses.map((item, index) => (
                         <div
                           key={item.id}
-                          className={`border rounded-lg p-3 ${validationErrors.billingAddresses || validationErrors.primaryBilling
+                          className={`border rounded-lg p-2 ${validationErrors.billingAddresses || validationErrors.primaryBilling
                               ? "border-red-500 dark:border-red-500"
                               : "border-gray-200 dark:border-gray-700"
                             }`}
                         >
-                          <div className="flex items-center justify-between mb-2">
-                            <p className="text-xs font-medium text-gray-500">
+                          <div className="flex items-center justify-between mb-1.5">
+                            <p className="text-[10px] font-medium text-gray-500">
                               Billing Address {index + 1}
                             </p>
 
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -892,9 +873,9 @@ const SettingsScreen = () => {
                                   setPrimaryAddress("billingAddresses", item.id)
                                 }
                                 disabled={item.isPrimary}
-                                className={`px-3 py-1 text-xs font-semibold rounded-full transition ${item.isPrimary
-                                  ? "bg-green-500/10 text-green-700 dark:bg-green-500/20 dark:text-green-300"
-                                  : "text-blue-600 hover:bg-blue-50 hover:text-black dark:border-blue-400 dark:text-blue-400"
+                                className={`px-2 py-0.5 text-[10px] font-semibold rounded-full transition ${item.isPrimary
+                                    ? "bg-green-500/10 text-green-700 dark:bg-green-500/20 dark:text-green-300"
+                                    : "text-blue-600 hover:bg-blue-50 hover:text-black dark:border-blue-400 dark:text-blue-400"
                                   }`}
                               >
                                 {item.isPrimary ? "Primary" : "Set as Primary"}
@@ -906,7 +887,7 @@ const SettingsScreen = () => {
                                   onClick={() =>
                                     removeAddress("billingAddresses", item.id)
                                   }
-                                  className="text-xs text-red-500 hover:underline"
+                                  className="text-[10px] text-red-500 hover:underline"
                                 >
                                   Remove
                                 </button>
@@ -915,7 +896,7 @@ const SettingsScreen = () => {
                           </div>
 
                           <textarea
-                            rows="3"
+                            rows="2"
                             value={item.address}
                             onChange={(e) =>
                               updateAddress(
@@ -924,7 +905,7 @@ const SettingsScreen = () => {
                                 e.target.value,
                               )
                             }
-                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.billingAddresses
+                            className={`w-full px-2.5 py-1.5 text-sm border rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.billingAddresses
                                 ? "border-red-500 dark:border-red-500"
                                 : "border-gray-300 dark:border-gray-600"
                               }`}
@@ -937,14 +918,14 @@ const SettingsScreen = () => {
 
                   {/* Shipping Address */}
                   <div id="field-shippingAddresses">
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
                         Shipping Addresses *
                       </label>
                       <button
                         type="button"
                         onClick={() => addAddress("shippingAddresses")}
-                        className="text-sm font-medium text-blue-600 hover:underline"
+                        className="text-xs font-medium text-blue-600 hover:underline"
                       >
                         + Add Address
                       </button>
@@ -953,21 +934,21 @@ const SettingsScreen = () => {
                     {renderError("shippingAddresses")}
                     {renderError("primaryShipping")}
 
-                    <div className="space-y-4 mt-2">
+                    <div className="space-y-2 mt-1.5">
                       {settings.profile.shippingAddresses.map((item, index) => (
                         <div
                           key={item.id}
-                          className={`border rounded-lg p-3 ${validationErrors.shippingAddresses || validationErrors.primaryShipping
+                          className={`border rounded-lg p-2 ${validationErrors.shippingAddresses || validationErrors.primaryShipping
                               ? "border-red-500 dark:border-red-500"
                               : "border-gray-200 dark:border-gray-700"
                             }`}
                         >
-                          <div className="flex items-center justify-between mb-2">
-                            <p className="text-xs font-medium text-gray-500">
+                          <div className="flex items-center justify-between mb-1.5">
+                            <p className="text-[10px] font-medium text-gray-500">
                               Shipping Address {index + 1}
                             </p>
 
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -978,31 +959,30 @@ const SettingsScreen = () => {
                                   )
                                 }
                                 disabled={item.isPrimary}
-                                className={`px-3 py-1 text-xs font-semibold rounded-full transition ${item.isPrimary
-                                  ? "bg-green-500/10 text-green-700 dark:bg-green-500/20 dark:text-green-300"
-                                  : "text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400"
+                                className={`px-2 py-0.5 text-[10px] font-semibold rounded-full transition ${item.isPrimary
+                                    ? "bg-green-500/10 text-green-700 dark:bg-green-500/20 dark:text-green-300"
+                                    : "text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400"
                                   }`}
                               >
                                 {item.isPrimary ? "Primary" : "Set as Primary"}
                               </button>
 
-                              {settings.profile.shippingAddresses.length >
-                                1 && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      removeAddress("shippingAddresses", item.id)
-                                    }
-                                    className="text-xs text-red-500 hover:underline"
-                                  >
-                                    Remove
-                                  </button>
-                                )}
+                              {settings.profile.shippingAddresses.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    removeAddress("shippingAddresses", item.id)
+                                  }
+                                  className="text-[10px] text-red-500 hover:underline"
+                                >
+                                  Remove
+                                </button>
+                              )}
                             </div>
                           </div>
 
                           <textarea
-                            rows="3"
+                            rows="2"
                             value={item.address}
                             onChange={(e) =>
                               updateAddress(
@@ -1011,7 +991,7 @@ const SettingsScreen = () => {
                                 e.target.value,
                               )
                             }
-                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.shippingAddresses
+                            className={`w-full px-2.5 py-1.5 text-sm border rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white ${validationErrors.shippingAddresses
                                 ? "border-red-500 dark:border-red-500"
                                 : "border-gray-300 dark:border-gray-600"
                               }`}
@@ -1023,15 +1003,16 @@ const SettingsScreen = () => {
                   </div>
                 </div>
 
+                {/* Bank Details - Reduced spacing */}
                 <div id="field-bankDetails">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-md font-semibold text-gray-900 dark:text-white">
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
                       Bank Details *
                     </h3>
                     <button
                       type="button"
                       onClick={addBank}
-                      className="text-sm font-medium text-blue-600 hover:underline"
+                      className="text-xs font-medium text-blue-600 hover:underline"
                     >
                       + Add Bank
                     </button>
@@ -1040,42 +1021,40 @@ const SettingsScreen = () => {
                   {renderError("bankDetails")}
                   {renderError("primaryBank")}
 
-                  <div className="space-y-6 mt-2">
+                  <div className="space-y-3 mt-1.5">
                     {settings.profile.bankDetails.map((bank, index) => (
                       <div
                         key={bank.id}
-                        className={`border rounded-lg p-4 ${validationErrors.bankDetails || validationErrors.primaryBank
+                        className={`border rounded-lg p-3 ${validationErrors.bankDetails || validationErrors.primaryBank
                             ? "border-red-500 dark:border-red-500"
                             : "border-gray-200 dark:border-gray-700"
                           }`}
                       >
-                        <div className="flex items-center justify-between mb-4">
-                          <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                        <div className="flex items-center justify-between mb-2.5">
+                          <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
                             Bank Account {index + 1}
                           </p>
 
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-2">
                             <button
                               type="button"
                               onClick={() =>
                                 !bank.isPrimary && setPrimaryBank(bank.id)
                               }
                               disabled={bank.isPrimary}
-                              className={`px-3 py-1 text-xs font-semibold rounded-full transition ${bank.isPrimary
-                                ? "bg-green-500/10 text-green-700 dark:bg-green-500/20 dark:text-green-300 cursor-default"
-                                : "border border-blue-600 text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-900/20"
+                              className={`px-2 py-0.5 text-[10px] font-semibold rounded-full transition ${bank.isPrimary
+                                  ? "bg-green-500/10 text-green-700 dark:bg-green-500/20 dark:text-green-300 cursor-default"
+                                  : "border border-blue-600 text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-900/20"
                                 }`}
                             >
-                              {bank.isPrimary
-                                ? "Primary Account"
-                                : "Set as Primary"}
+                              {bank.isPrimary ? "Primary Account" : "Set as Primary"}
                             </button>
 
                             {settings.profile.bankDetails.length > 1 && (
                               <button
                                 type="button"
                                 onClick={() => removeBank(bank.id)}
-                                className="text-xs text-red-500 hover:underline"
+                                className="text-[10px] text-red-500 hover:underline"
                               >
                                 Remove
                               </button>
@@ -1083,9 +1062,9 @@ const SettingsScreen = () => {
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                               Account Name *
                             </label>
                             <input
@@ -1098,12 +1077,12 @@ const SettingsScreen = () => {
                                   e.target.value,
                                 )
                               }
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                              className="w-full px-2.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                               Account Number *
                             </label>
                             <input
@@ -1116,12 +1095,12 @@ const SettingsScreen = () => {
                                   e.target.value,
                                 )
                               }
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                              className="w-full px-2.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                               Bank Name *
                             </label>
                             <input
@@ -1130,12 +1109,12 @@ const SettingsScreen = () => {
                               onChange={(e) =>
                                 updateBank(bank.id, "bankName", e.target.value)
                               }
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                              className="w-full px-2.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                               IFSC Code *
                             </label>
                             <input
@@ -1144,12 +1123,12 @@ const SettingsScreen = () => {
                               onChange={(e) =>
                                 updateBank(bank.id, "ifscCode", e.target.value)
                               }
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                              className="w-full px-2.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                               Branch
                             </label>
                             <input
@@ -1158,7 +1137,7 @@ const SettingsScreen = () => {
                               onChange={(e) =>
                                 updateBank(bank.id, "branch", e.target.value)
                               }
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                              className="w-full px-2.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                             />
                           </div>
                         </div>
@@ -1167,8 +1146,9 @@ const SettingsScreen = () => {
                   </div>
                 </div>
 
+                {/* Terms & Conditions */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Terms & Conditions (Optional)
                   </label>
                   <textarea
@@ -1180,15 +1160,16 @@ const SettingsScreen = () => {
                         e.target.value,
                       )
                     }
-                    rows="3"
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                    rows="2"
+                    className="w-full px-2.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                     placeholder="Enter Terms & Conditions"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Website & Established Year */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Website (Optional)
                     </label>
                     <input
@@ -1197,13 +1178,13 @@ const SettingsScreen = () => {
                       onChange={(e) =>
                         handleChange("profile", "website", e.target.value)
                       }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                      className="w-full px-2.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                       placeholder="www.example.com"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Established Year (Optional)
                     </label>
                     <input
@@ -1216,7 +1197,7 @@ const SettingsScreen = () => {
                           e.target.value,
                         )
                       }
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                      className="w-full px-2.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                       placeholder="2015"
                       min="1900"
                       max="2024"
@@ -1225,22 +1206,23 @@ const SettingsScreen = () => {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
+              {/* Footer Buttons - Reduced padding */}
+              <div className="flex justify-end gap-2.5 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
                 <button
                   onClick={() => {
                     setValidationErrors({});
                     loadCompanyProfile();
                   }}
-                  className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                  className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                 >
                   Reset Changes
                 </button>
                 <button
                   onClick={handleSaveProfile}
                   disabled={saving}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center gap-2 disabled:opacity-50"
+                  className="px-3 py-1.5 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center gap-1.5 disabled:opacity-50"
                 >
-                  <Save className="h-4 w-4" />
+                  <Save className="h-3.5 w-3.5" />
                   {saving ? "Saving..." : "Save Profile"}
                 </button>
               </div>

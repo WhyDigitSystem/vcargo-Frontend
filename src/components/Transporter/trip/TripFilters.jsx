@@ -7,7 +7,8 @@ export const TripFilters = ({
   drivers = [],
   customers = [],
   selectedTrips,
-  onBulkAction
+  onBulkAction,
+  setActiveTab
 }) => {
   const statusOptions = [
     { id: "all", name: "ALL STATUS" },
@@ -19,7 +20,7 @@ export const TripFilters = ({
   ];
 
   const dateRangeOptions = [
-    { id: "all", name: "All Time" },
+    { id: "yesterday", name: "Yesterday" },
     { id: "today", name: "Today" },
     { id: "week", name: "This Week" },
     { id: "month", name: "This Month" },
@@ -27,7 +28,14 @@ export const TripFilters = ({
   ];
 
   const handleFilterChange = (key, value) => {
-    setFilters(prev => ({ ...prev, [key]: value }));
+    setFilters((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+
+    if (key === "dateRange") {
+      setActiveTab(value);
+    }
   };
 
   const clearFilters = () => {
@@ -38,6 +46,8 @@ export const TripFilters = ({
       driverId: "all",
       customerId: "all",
       dateRange: "all",
+      fromDate: "",
+      toDate: "",
     });
   };
 
@@ -47,9 +57,9 @@ export const TripFilters = ({
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-3">
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-3 items-center">
+      <div className="flex items-center gap-2">
         {/* Search */}
-        <div className="w-full">
+        <div className="w-[300px] flex-shrink-0">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-gray-400 dark:text-gray-500" />
             <input
@@ -71,7 +81,7 @@ export const TripFilters = ({
         </div>
 
         {/* Filter Controls */}
-        <div className="flex items-center gap-2 justify-end flex-wrap">
+        <div className="flex items-center gap-2 flex-nowrap overflow-x-auto">
           <FilterSelect
             value={filters.status}
             onChange={(value) => handleFilterChange("status", value)}
@@ -99,21 +109,23 @@ export const TripFilters = ({
             label="All Customers"
             useName={true}
           />
-        </div>
-      </div>
-
-      {/* Additional Filters */}
-      <div className="mt-3 flex items-center gap-2">
-        <FilterSelect
-          value={filters.dateRange}
-          onChange={(value) => handleFilterChange("dateRange", value)}
-          options={dateRangeOptions}
-          label="Date Range"
-        />
-        <button className="flex items-center gap-1.5 px-3 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 text-sm">
+          <input
+            type="date"
+            value={filters.fromDate}
+            onChange={(e) => handleFilterChange("fromDate", e.target.value)}
+            className="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl px-3 py-2 text-xs w-[150px] focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <input
+            type="date"
+            value={filters.toDate}
+            onChange={(e) => handleFilterChange("toDate", e.target.value)}
+            className="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl px-3 py-2 text-xs w-[150px] focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {/* <button className="flex items-center gap-1.5 px-3 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 text-sm">
           <Filter className="h-3.5 w-3.5" />
           More Filters
-        </button>
+        </button> */}
+        </div>
       </div>
 
       {/* Active Filters */}
@@ -221,7 +233,7 @@ const FilterSelect = ({ value, onChange, options, label, useName = false, useReg
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="appearance-none bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-xl px-2.5 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs min-w-[120px] hover:border-gray-400 dark:hover:border-gray-500"
+      className="appearance-none bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-xl px-2 py-2 pr-7 focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs w-[140px] hover:border-gray-400 dark:hover:border-gray-500"
     >
       <option value="all" className="text-gray-500 dark:text-gray-400">{label}</option>
       {options?.map((option) => (

@@ -149,16 +149,16 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
   ];
 
   return (
-    <div className="relative w-full max-w-2xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
+    <div className="relative w-full max-w-7xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-cyan-600 p-6">
+      <div className="bg-gradient-to-r from-blue-600 to-cyan-600 p-2">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 ml-4">
             <div className="p-2 bg-white/20 backdrop-blur-sm rounded-xl">
-              <Settings className="h-6 w-6 text-white" />
+              <Settings className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white">
+              <h2 className="text-lg font-bold text-white">
                 {tyre ? "Edit Tyre" : "Add New Tyre"}
               </h2>
               <p className="text-blue-100 text-sm">
@@ -176,15 +176,15 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="p-6">
-        <div className="space-y-6 max-h-[calc(100vh-300px)] overflow-y-auto pr-2">
+      <form onSubmit={handleSubmit} className="pl-6 pr-4 pt-4 pb-4">
+        <div className="space-y-2 max-h-[calc(100vh-300px)] overflow-y-auto pr-2">
           {/* Basic Information */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <Settings className="h-5 w-5" />
+            <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+              <Settings className="h-4 w-4" />
               Basic Information
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Serial Number *
@@ -194,7 +194,7 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
                   name="serialNumber"
                   value={formData.serialNumber}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.serialNumber
+                  className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.serialNumber
                     ? "border-red-500"
                     : "border-gray-300 dark:border-gray-700"
                     }`}
@@ -217,7 +217,7 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
                   name="brand"
                   value={formData.brand}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.brand
+                  className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.brand
                     ? "border-red-500"
                     : "border-gray-300 dark:border-gray-700"
                     }`}
@@ -234,7 +234,7 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
                   name="model"
                   value={formData.model}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="Zapper, Steelmax"
                 />
               </div>
@@ -248,7 +248,7 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
                   name="size"
                   value={formData.size}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.size
+                  className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.size
                     ? "border-red-500"
                     : "border-gray-300 dark:border-gray-700"
                     }`}
@@ -260,11 +260,11 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
 
           {/* Vehicle & Position */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <MapPin className="h-5 w-5" />
+            <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+              <MapPin className="h-4 w-4" />
               Installation Details
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Vehicle *
@@ -273,7 +273,7 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
                   name="vehicleId"
                   value={formData.vehicleId}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.vehicleId
+                  className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.vehicleId
                     ? "border-red-500"
                     : "border-gray-300 dark:border-gray-700"
                     }`}
@@ -301,7 +301,7 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
                   name="position"
                   value={formData.position}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   {positions.map((pos) => (
                     <option
@@ -314,16 +314,30 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
                   ))}
                 </select>
               </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Odometer Reading (km)
+                </label>
+                <input
+                  type="number"
+                  name="odometerReading"
+                  value={formData.odometerReading}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="15000"
+                />
+              </div>
             </div>
           </div>
 
           {/* Purchase Details */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <IndianRupee className="h-5 w-5" />
+            <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+              <IndianRupee className="h-4 w-4" />
               Purchase Details
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Purchase Date *
@@ -333,7 +347,7 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
                   name="purchaseDate"
                   value={formData.purchaseDate}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.purchaseDate
+                  className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.purchaseDate
                     ? "border-red-500"
                     : "border-gray-300 dark:border-gray-700"
                     }`}
@@ -351,7 +365,7 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
                     name="purchaseCost"
                     value={formData.purchaseCost}
                     onChange={handleChange}
-                    className={`w-full px-4 py-3 pl-10 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.purchaseCost
+                    className={`w-full px-4 py-2 pl-10 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.purchaseCost
                       ? "border-red-500"
                       : "border-gray-300 dark:border-gray-700"
                       }`}
@@ -365,11 +379,11 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
 
           {/* Technical Specifications */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <Gauge className="h-5 w-5" />
+            <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+              <Gauge className="h-4 w-4" />
               Technical Specifications
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Tread Depth (mm) *
@@ -380,7 +394,7 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
                   value={formData.treadDepth}
                   onChange={handleChange}
                   step="0.1"
-                  className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.treadDepth
+                  className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.treadDepth
                     ? "border-red-500"
                     : "border-gray-300 dark:border-gray-700"
                     }`}
@@ -397,7 +411,7 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
                   name="recommendedPressure"
                   value={formData.recommendedPressure}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="35"
                 />
               </div>
@@ -411,7 +425,7 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
                   name="pressure"
                   value={formData.pressure}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="32"
                 />
               </div>
@@ -420,7 +434,7 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
 
           {/* Status */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Status
             </label>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
@@ -431,7 +445,7 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
                   onClick={() =>
                     setFormData((prev) => ({ ...prev, status: status.id }))
                   }
-                  className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all ${formData.status === status.id
+                  className={`flex flex-col items-center justify-center p-2 rounded-xl border-2 transition-all ${formData.status === status.id
                     ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
                     : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
                     }`}
@@ -456,21 +470,6 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
             </div>
           </div>
 
-          {/* Additional Information */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Odometer Reading (km)
-            </label>
-            <input
-              type="number"
-              name="odometerReading"
-              value={formData.odometerReading}
-              onChange={handleChange}
-              className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="15000"
-            />
-          </div>
-
           {/* Notes */}
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -480,28 +479,28 @@ export const TyreForm = ({ tyre = null, vehicles = [], onSave, onCancel }) => {
               name="notes"
               value={formData.notes}
               onChange={handleChange}
-              rows="3"
-              className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              rows="2"
+              className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
               placeholder="Any additional notes about this tyre..."
             />
           </div>
         </div>
 
         {/* Form Actions */}
-        <div className="flex items-center justify-end gap-3 pt-6 mt-6 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-end gap-3 pt-2 mt-2 border-t border-gray-200 dark:border-gray-700">
           <button
             type="button"
             onClick={onCancel}
-            className="px-6 py-3 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium"
+            className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-6 py-3 rounded-xl hover:opacity-90 transition-opacity font-medium"
+            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-4 py-2 rounded-xl hover:opacity-90 transition-opacity font-medium"
           >
             <Save className="h-4 w-4" />
-            {tyre ? "Update Tyre" : "Save Tyre"}
+            {tyre ? "Update" : "Save"}
           </button>
         </div>
       </form>

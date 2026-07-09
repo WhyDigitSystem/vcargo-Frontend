@@ -24,6 +24,7 @@ export const TripDashboard = () => {
   const [filterCustomers, setFilterCustomers] = useState([]);
   const [filterDrivers, setFilterDrivers] = useState([]);
   const [filterVehicles, setFilterVehicles] = useState([]);
+  const [activeTab, setActiveTab] = useState('');
   const [filters, setFilters] = useState({
     search: "",
     status: "all",
@@ -31,6 +32,8 @@ export const TripDashboard = () => {
     driverId: "all",
     customerId: "all",
     dateRange: "all",
+    fromDate: "",
+    toDate: "",
   });
 
   const { user } = useSelector((state) => state.auth);
@@ -221,6 +224,15 @@ export const TripDashboard = () => {
     }
   };
 
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+
+    setFilters((prev) => ({
+      ...prev,
+      dateRange: tab,
+    }));
+  };
+
   const handleDeleteTrip = async (id) => {
     setTrips(trips.filter((t) => t.id !== id));
   };
@@ -365,27 +377,71 @@ export const TripDashboard = () => {
       trip.customerId.toString() === filters.customerId.toString();
 
     let matchesDate = true;
+
+    const tripDate = new Date(trip.startDate);
+    tripDate.setHours(0, 0, 0, 0);
+
+    // Quick filters
     if (filters.dateRange !== "all") {
-      const tripDate = new Date(trip.startDate);
       const today = new Date();
+      today.setHours(0, 0, 0, 0);
 
       switch (filters.dateRange) {
-        case "today":
-          matchesDate = tripDate.toDateString() === today.toDateString();
+        case "yesterday": {
+          const yesterday = new Date(today);
+          yesterday.setDate(yesterday.getDate() - 1);
+
+          matchesDate = tripDate.getTime() === yesterday.getTime();
           break;
-        case "week":
+        }
+
+        case "today":
+          matchesDate = tripDate.getTime() === today.getTime();
+          break;
+
+        case "week": {
           const weekAgo = new Date(today);
           weekAgo.setDate(weekAgo.getDate() - 7);
-          matchesDate = tripDate >= weekAgo;
+
+          matchesDate = tripDate >= weekAgo && tripDate <= today;
           break;
-        case "month":
+        }
+
+        case "month": {
           const monthAgo = new Date(today);
           monthAgo.setMonth(monthAgo.getMonth() - 1);
-          matchesDate = tripDate >= monthAgo;
+
+          matchesDate = tripDate >= monthAgo && tripDate <= today;
           break;
+        }
+
         case "upcoming":
-          matchesDate = tripDate >= today && trip.status === "scheduled";
+          matchesDate = tripDate >= today && trip.status === "SCHEDULED";
           break;
+
+        default:
+          break;
+      }
+    }
+
+    // Custom From / To filter
+    if (matchesDate && (filters.fromDate || filters.toDate)) {
+      if (filters.fromDate) {
+        const from = new Date(filters.fromDate);
+        from.setHours(0, 0, 0, 0);
+
+        if (tripDate < from) {
+          matchesDate = false;
+        }
+      }
+
+      if (filters.toDate) {
+        const to = new Date(filters.toDate);
+        to.setHours(23, 59, 59, 999);
+
+        if (tripDate > to) {
+          matchesDate = false;
+        }
       }
     }
 
@@ -447,35 +503,74 @@ export const TripDashboard = () => {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-7xl mx-auto px-6 space-y-2">
+
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white">
             Trip Management
           </h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
-            Plan, track, and manage your transport trips efficiently
-          </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
+          {/* Tabs */}
+          <div className="flex items-center gap-1 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 rounded-xl shadow-sm dark:border-gray-600">
+            <button
+              onClick={() => handleTabChange('yesterday')}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'yesterday'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              Yesterday
+            </button>
+            <button
+              onClick={() => handleTabChange('today')}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'today'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              Today
+            </button>
+            <button
+              onClick={() => handleTabChange('week')}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'week'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              This Week
+            </button>
+            <button
+              onClick={() => handleTabChange('month')}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'month'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              This Month
+            </button>
+          </div>
+
           <button
             onClick={() => setShowForm(true)}
             className="flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-3.5 py-2 rounded-xl hover:opacity-90 transition-opacity text-sm"
           >
             <Plus className="h-3.5 w-3.5" />
-            New Trip
+            New
           </button>
         </div>
       </div>
 
       {/* Stats Cards */}
-      <TripStats trips={trips} />
+      <TripStats trips={filteredTrips} />
 
       {/* Filters */}
       <TripFilters
         filters={filters}
         setFilters={setFilters}
+        activeTab={activeTab}
         vehicles={filterVehicles}
         drivers={filterDrivers}
         customers={filterCustomers}
@@ -501,7 +596,7 @@ export const TripDashboard = () => {
         {/* Trip Timeline */}
         <div className="lg:col-span-1">
           <TripTimeline
-            trips={trips}
+            trips={filteredTrips}
             onRefresh={fetchTrips}
           />
         </div>

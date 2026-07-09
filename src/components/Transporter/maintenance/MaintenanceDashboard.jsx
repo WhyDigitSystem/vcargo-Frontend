@@ -19,6 +19,7 @@ export const MaintenanceDashboard = () => {
 
   const [vehicles, setVehicles] = useState(false);
   const [error, setError] = useState(null);
+  const [activeTab, setActiveTab] = useState('all');
 
   const [filters, setFilters] = useState({
     search: "",
@@ -26,6 +27,9 @@ export const MaintenanceDashboard = () => {
     vehicleId: "all",
     type: "all",
     priority: "all",
+    dateRange: "all",
+    fromDate: "",
+    toDate: "",
   });
 
   // Organization ID - should come from auth context or props
@@ -156,6 +160,69 @@ export const MaintenanceDashboard = () => {
     setShowForm(true);
   };
 
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+
+    setFilters((prev) => ({
+      ...prev,
+      dateRange: tab,
+      fromDate: "",
+      toDate: "",
+    }));
+  };
+
+  // Update these functions with proper date handling
+  const isYesterday = (date) => {
+    if (!date) return false;
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    yesterday.setHours(0, 0, 0, 0);
+
+    return d.getTime() === yesterday.getTime();
+  };
+
+  const isToday = (date) => {
+    if (!date) return false;
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return d.getTime() === today.getTime();
+  };
+
+  const isWithinWeek = (date) => {
+    if (!date) return false;
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const weekAgo = new Date(today);
+    weekAgo.setDate(weekAgo.getDate() - 7);
+
+    return d >= weekAgo && d <= today;
+  };
+
+  const isWithinMonth = (date) => {
+    if (!date) return false;
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const monthAgo = new Date(today);
+    monthAgo.setMonth(monthAgo.getMonth() - 1);
+
+    return d >= monthAgo && d <= today;
+  };
+
   const handleStatusChange = async (id, status) => {
     try {
       // TODO: Implement status update API call
@@ -227,40 +294,107 @@ export const MaintenanceDashboard = () => {
   };
 
   // Apply local filters
+  // Apply local filters
   const filteredRecords = maintenanceRecords.filter((record) => {
     const matchesSearch =
       !filters.search ||
-      record.title.toLowerCase().includes(filters.search.toLowerCase()) ||
-      record.vehicleName.toLowerCase().includes(filters.search.toLowerCase()) ||
-      (record.serviceCenter || "")
-        .toLowerCase()
-        .includes(filters.search.toLowerCase()) ||
-      (record.description || "")
-        .toLowerCase()
-        .includes(filters.search.toLowerCase()) ||
-      (record.mechanic || "")
-        .toLowerCase()
-        .includes(filters.search.toLowerCase());
+      record.title?.toLowerCase().includes(filters.search.toLowerCase()) ||
+      record.vehicleName?.toLowerCase().includes(filters.search.toLowerCase()) ||
+      (record.serviceCenter || "").toLowerCase().includes(filters.search.toLowerCase()) ||
+      (record.description || "").toLowerCase().includes(filters.search.toLowerCase()) ||
+      (record.mechanic || "").toLowerCase().includes(filters.search.toLowerCase());
 
     const matchesStatus =
       filters.status === "all" || record.status === filters.status;
+
     const matchesVehicle =
       filters.vehicleId === "all" || record.vehicleId === filters.vehicleId;
-    const matchesType = filters.type === "all" || record.type === filters.type;
+
+    const matchesType =
+      filters.type === "all" || record.type === filters.type;
+
     const matchesPriority =
       filters.priority === "all" || record.priority === filters.priority;
+
+    // Get date from record - try multiple possible date fields
+    const dateStr = record.serviceDate || record.date || record.scheduledDate || record.completedDate || record.createdAt;
+
+    // If no date exists and date filter is active, exclude the record
+    if (!dateStr && filters.dateRange !== "all") {
+      return false;
+    }
+
+    let matchesDate = true;
+
+    if (dateStr) {
+      const recordDate = new Date(dateStr);
+      recordDate.setHours(0, 0, 0, 0);
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      switch (filters.dateRange) {
+        case "yesterday": {
+          const yesterday = new Date(today);
+          yesterday.setDate(yesterday.getDate() - 1);
+          yesterday.setHours(0, 0, 0, 0);
+          matchesDate = recordDate.getTime() === yesterday.getTime();
+          break;
+        }
+        case "today": {
+          matchesDate = recordDate.getTime() === today.getTime();
+          break;
+        }
+        case "week": {
+          const weekAgo = new Date(today);
+          weekAgo.setDate(weekAgo.getDate() - 7);
+          weekAgo.setHours(0, 0, 0, 0);
+          matchesDate = recordDate >= weekAgo && recordDate <= today;
+          break;
+        }
+        case "month": {
+          const monthAgo = new Date(today);
+          monthAgo.setMonth(monthAgo.getMonth() - 1);
+          monthAgo.setHours(0, 0, 0, 0);
+          matchesDate = recordDate >= monthAgo && recordDate <= today;
+          break;
+        }
+        default:
+          matchesDate = true;
+      }
+
+      // Apply custom date range if provided and date matches so far
+      if (matchesDate && (filters.fromDate || filters.toDate)) {
+        if (filters.fromDate) {
+          const from = new Date(filters.fromDate);
+          from.setHours(0, 0, 0, 0);
+          if (recordDate < from) {
+            matchesDate = false;
+          }
+        }
+
+        if (filters.toDate) {
+          const to = new Date(filters.toDate);
+          to.setHours(23, 59, 59, 999);
+          if (recordDate > to) {
+            matchesDate = false;
+          }
+        }
+      }
+    }
 
     return (
       matchesSearch &&
       matchesStatus &&
       matchesVehicle &&
       matchesType &&
-      matchesPriority
+      matchesPriority &&
+      matchesDate
     );
   });
 
   return (
-    <div className="space-y-3 p-2">
+    <div className="max-w-7xl mx-auto px-6 space-y-4">
       {/* Error Display */}
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded-lg flex items-center justify-between text-sm">
@@ -277,27 +411,54 @@ export const MaintenanceDashboard = () => {
           <h1 className="text-xl font-bold text-gray-900 dark:text-white">
             Repair & Maintenance
           </h1>
-          <p className="text-xs text-gray-600 dark:text-gray-400">
-            Manage vehicle repairs, maintenance schedules, and service records
-          </p>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleRefresh}
-            disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
-            title="Refresh data"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </button>
+        <div className="flex items-center gap-3">
+          {/* Tabs */}
+          <div className="flex items-center gap-1 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 rounded-xl shadow-sm dark:border-gray-600">
+            <button
+              onClick={() => handleTabChange('yesterday')}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'yesterday'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              Yesterday
+            </button>
+            <button
+              onClick={() => handleTabChange('today')}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'today'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              Today
+            </button>
+            <button
+              onClick={() => handleTabChange('week')}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'week'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              This Week
+            </button>
+            <button
+              onClick={() => handleTabChange('month')}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'month'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              This Month
+            </button>
+          </div>
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-3 py-2.5 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+            className="flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-3 py-1.5 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed text-sm"
             disabled={loading}
           >
             <Plus className="h-3.5 w-3.5" />
-            New Maintenance
+            Add
           </button>
         </div>
       </div>
@@ -320,13 +481,6 @@ export const MaintenanceDashboard = () => {
       {/* Main Content */}
       {!loading && (
         <>
-          {/* Records Count */}
-          <div className="flex items-center justify-between">
-            <div className="text-xs text-gray-600 dark:text-gray-400">
-              Showing {filteredRecords.length} records
-            </div>
-          </div>
-
           {/* Two Column Layout */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
             {/* Maintenance List */}

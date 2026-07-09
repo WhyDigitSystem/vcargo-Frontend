@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { dashboardAPI } from "../../../api/dashboardAPI";
 
-const DashboardHighlights = () => {
+const DashboardHighlights = ({ filterType }) => {
   const { user } = useSelector((state) => state.auth);
   const orgId = user?.orgId;
 
@@ -13,9 +13,13 @@ const DashboardHighlights = () => {
     maintenance: 0,
   });
 
+  useEffect(() => {
+    getVehicleStatus();
+  }, [filterType]);
+
   const getVehicleStatus = async () => {
     try {
-      const response = await dashboardAPI.getVehicleStatus({ orgId });
+      const response = await dashboardAPI.getVehicleStatus({ orgId, type: filterType });
 
       if (response?.status) {
         const vehicles = response?.paramObjectsMap?.vehicles || {};

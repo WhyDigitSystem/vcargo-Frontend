@@ -405,12 +405,12 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
           onChange={(e) => setInputValue(e.target.value)}
           onKeyPress={onKeyPress}
           placeholder={placeholder}
-          className={`w-full px-4 py-3 rounded-xl
-          bg-white dark:bg-gray-800
-          text-gray-900 dark:text-gray-100
-          border border-gray-300 dark:border-gray-700
-          focus:outline-none focus:ring-2 focus:ring-blue-500
-          ${className}`}
+          className={`w-full px-3 py-2 rounded-lg
+        bg-white dark:bg-gray-800
+        text-gray-900 dark:text-gray-100 text-sm
+        border border-gray-300 dark:border-gray-700
+        focus:outline-none focus:ring-2 focus:ring-blue-500
+        ${className}`}
         />
       );
     }
@@ -460,12 +460,12 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
           onChange={(e) => setInputValue(e.target.value)}
           onKeyPress={onKeyPress}
           placeholder={placeholder}
-          className={`w-full px-4 py-3 rounded-xl
-          bg-white dark:bg-gray-800
-          text-gray-900 dark:text-gray-100
-          border border-gray-300 dark:border-gray-700
-          focus:outline-none focus:ring-2 focus:ring-blue-500
-          ${className}`}
+          className={`w-full px-3 py-2 rounded-lg text-sm
+        bg-white dark:bg-gray-800
+        text-gray-900 dark:text-gray-100
+        border border-gray-300 dark:border-gray-700
+        focus:outline-none focus:ring-2 focus:ring-blue-500
+        ${className}`}
         />
       </Autocomplete>
     );
@@ -530,9 +530,6 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
               <h2 className="text-lg font-bold text-white">
                 {trip ? "Edit Trip" : "Create New Trip"}
               </h2>
-              <p className="text-blue-100 text-xs">
-                {trip ? "Update trip details" : "Plan a new transport trip"}
-              </p>
             </div>
           </div>
           <button
@@ -545,29 +542,25 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="p-6">
-        <div className="space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto pr-2">
+      <form onSubmit={handleSubmit} className="pl-6 pr-2 pt-2 pb-4">
+        <div className="space-y-3 max-h-[calc(100vh-200px)] overflow-y-auto pr-2">
           {/* Basic Information */}
-          <div className="space-y-6">
+          <div className="space-y-3">
             {/* ================= ROW 1 ================= */}
-            <div className="space-y-6">
+            <div className="space-y-2">
               {/* ===== Header Row ===== */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 {/* -------- Customer -------- */}
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                    <Car className="h-5 w-5" />
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
+                    <Car className="h-4 w-4" />
                     Customer
                   </h3>
-
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Customer *
-                  </label>
                   <select
                     name="customer"
                     value={formData.customer}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-xl bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 dark:text-gray-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   >
                     <option value="">Select Customer</option>
                     {customers.map((c) => (
@@ -579,20 +572,16 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                 </div>
 
                 {/* -------- Vehicle -------- */}
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                    <Car className="h-5 w-5" />
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
+                    <Car className="h-4 w-4" />
                     Vehicle
                   </h3>
-
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Vehicle *
-                  </label>
                   <select
                     name="vehicleId"
                     value={formData.vehicleId}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-xl bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 dark:text-gray-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   >
                     <option value="">Select Vehicle</option>
                     {vehicles.map((v) => (
@@ -604,20 +593,16 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                 </div>
 
                 {/* -------- Driver -------- */}
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                    <User className="h-5 w-5" />
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
+                    <User className="h-4 w-4" />
                     Driver
                   </h3>
-
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Driver *
-                  </label>
                   <select
                     name="driverId"
                     value={formData.driverId}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-xl bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 dark:text-gray-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   >
                     <option value="">Select Driver</option>
                     {drivers.map((d) => (
@@ -630,13 +615,14 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
               </div>
             </div>
 
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                <Navigation className="h-5 w-5" />
+            {/* Trip Type */}
+            <div className="space-y-1.5">
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
+                <Navigation className="h-4 w-4" />
                 Trip Type
               </h3>
 
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
                 {tripTypeOptions.map((type) => (
                   <button
                     key={type.id}
@@ -644,15 +630,15 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                     onClick={() =>
                       setFormData((prev) => ({ ...prev, tripType: type.id }))
                     }
-                    className={`p-4 rounded-xl border-2 flex flex-col items-center justify-center dark:text-gray-300 transition-all
-                      ${formData.tripType === type.id
+                    className={`p-2 rounded-lg border-2 flex flex-col items-center justify-center dark:text-gray-300 transition-all text-sm
+                ${formData.tripType === type.id
                         ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
                         : "border-gray-200 dark:border-gray-700 hover:border-gray-400"
                       }
-                    `}
+              `}
                   >
-                    <span className="text-xl mb-2">{type.icon}</span>
-                    <span className="text-sm font-medium">{type.name}</span>
+                    <span className="text-base mb-0.5">{type.icon}</span>
+                    <span className="text-xs font-medium">{type.name}</span>
                   </button>
                 ))}
               </div>
@@ -660,15 +646,15 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
           </div>
 
           {/* Route Details */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <MapPin className="h-5 w-5" />
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
+              <MapPin className="h-4 w-4" />
               Route Details
             </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Source *
                 </label>
                 <LocationAutocomplete
@@ -683,7 +669,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                       sourceLng: val.lng,
                     }))
                   }
-                  className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.source
+                  className={`${errors.source
                     ? "border-red-500"
                     : "border-gray-300 dark:border-gray-700"
                     }`}
@@ -691,7 +677,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Destination *
                 </label>
                 <LocationAutocomplete
@@ -706,7 +692,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                       destinationLng: val.lng,
                     }))
                   }
-                  className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.destination
+                  className={`${errors.destination
                     ? "border-red-500"
                     : "border-gray-300 dark:border-gray-700"
                     }`}
@@ -714,7 +700,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Distance (km) *
                 </label>
                 <input
@@ -724,7 +710,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                   onChange={handleChange}
                   step="0.1"
                   min="0"
-                  className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.distance
+                  className={`w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.distance
                     ? "border-red-500"
                     : "border-gray-300 dark:border-gray-700"
                     }`}
@@ -735,21 +721,21 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
 
             {/* Waypoints */}
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
                   Waypoints (Optional)
                 </label>
                 <button
                   type="button"
                   onClick={addWaypoint}
-                  className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-sm"
+                  className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-xs"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-3.5 w-3.5" />
                   Add Waypoint
                 </button>
               </div>
 
-              <div className="mb-3 space-y-3">
+              <div className="mb-2">
                 <LocationAutocomplete
                   value={newWaypoint?.address || ""}
                   placeholder="Search waypoint..."
@@ -758,14 +744,14 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
               </div>
 
               {formData.waypoints.length > 0 && (
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {formData.waypoints.map((waypoint, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg"
+                      className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800/50 rounded-lg text-sm"
                     >
-                      <div className="flex items-center gap-2">
-                        <Hash className="h-4 w-4 text-gray-400" />
+                      <div className="flex items-center gap-1.5">
+                        <Hash className="h-3.5 w-3.5 text-gray-400" />
                         <span className="text-gray-900 dark:text-white">
                           {waypoint.location}
                         </span>
@@ -775,7 +761,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                         onClick={() => removeWaypoint(index)}
                         className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   ))}
@@ -785,15 +771,15 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
           </div>
 
           {/* Schedule */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <Calendar className="h-5 w-5" />
+          <div className="space-y-2">
+            <h4 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
+              <Calendar className="h-4 w-4" />
               Schedule
-            </h3>
+            </h4>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Start Date *
                 </label>
                 <input
@@ -801,7 +787,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                   name="startDate"
                   value={formData.startDate}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.startDate
+                  className={`w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.startDate
                     ? "border-red-500"
                     : "border-gray-300 dark:border-gray-700"
                     }`}
@@ -809,7 +795,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Start Time *
                 </label>
                 <input
@@ -817,7 +803,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                   name="startTime"
                   value={formData.startTime}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.startTime
+                  className={`w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.startTime
                     ? "border-red-500"
                     : "border-gray-300 dark:border-gray-700"
                     }`}
@@ -825,7 +811,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Estimated Duration *
                 </label>
                 <input
@@ -833,23 +819,23 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                   name="estimatedDuration"
                   value={formData.estimatedDuration}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.estimatedDuration
+                  className={`w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.estimatedDuration
                     ? "border-red-500"
                     : "border-gray-300 dark:border-gray-700"
                     }`}
-                  placeholder="e.g., 3 hours, 4 hours 30 mins"
+                  placeholder="e.g., 3h 30m"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Status
                 </label>
                 <select
                   name="status"
                   value={formData.status}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="scheduled">Scheduled</option>
                   <option value="pending">Pending</option>
@@ -863,22 +849,22 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
 
           {/* Goods Information */}
           {formData.tripType === "freight" && (
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                <Package className="h-5 w-5" />
+            <div className="space-y-2">
+              <h4 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
+                <Package className="h-4 w-4" />
                 Goods Information
-              </h3>
+              </h4>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Goods Type
                   </label>
                   <select
                     name="goodsType"
                     value={formData.goodsType}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="">Select Goods Type</option>
                     {goodsTypeOptions.map((type) => (
@@ -890,7 +876,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Weight (tons)
                   </label>
                   <input
@@ -900,17 +886,17 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                     onChange={handleChange}
                     step="0.1"
                     min="0"
-                    className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="2.5"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Goods Value (₹)
                   </label>
                   <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                    <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                     <input
                       type="number"
                       name="goodsValue"
@@ -918,7 +904,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                       onChange={handleChange}
                       step="0.01"
                       min="0"
-                      className="w-full pl-10 pr-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full pl-9 pr-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder="500000"
                     />
                   </div>
@@ -928,19 +914,19 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
           )}
 
           {/* Financial Details */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <IndianRupee className="h-5 w-5" />
+          <div className="space-y-2">
+            <h4 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
+              <IndianRupee className="h-4 w-4" />
               Financial Details
-            </h3>
+            </h4>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Revenue (₹)
                 </label>
                 <div className="relative">
-                  <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                  <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                   <input
                     type="number"
                     name="revenue"
@@ -948,18 +934,18 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                     onChange={handleChange}
                     step="0.01"
                     min="0"
-                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full pl-9 pr-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="35000"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Trip Cost (₹)
                 </label>
                 <div className="relative">
-                  <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                  <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                   <input
                     type="number"
                     name="tripCost"
@@ -967,18 +953,18 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                     onChange={handleChange}
                     step="0.01"
                     min="0"
-                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full pl-9 pr-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="25000"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Fuel Cost (₹)
                 </label>
                 <div className="relative">
-                  <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                  <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                   <input
                     type="number"
                     name="fuelCost"
@@ -986,7 +972,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                     onChange={handleChange}
                     step="0.01"
                     min="0"
-                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full pl-9 pr-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="5000"
                   />
                 </div>
@@ -994,13 +980,13 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
             </div>
 
             {/* Expense Breakdown */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Toll Charges (₹)
                 </label>
                 <div className="relative">
-                  <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                  <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                   <input
                     type="number"
                     name="tollCharges"
@@ -1008,18 +994,18 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                     onChange={handleChange}
                     step="0.01"
                     min="0"
-                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full pl-9 pr-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="1500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Other Expenses (₹)
                 </label>
                 <div className="relative">
-                  <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                  <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                   <input
                     type="number"
                     name="otherExpenses"
@@ -1027,138 +1013,62 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                     onChange={handleChange}
                     step="0.01"
                     min="0"
-                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full pl-9 pr-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="2000"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Profit (₹)
                 </label>
                 <div className="relative">
-                  <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                  <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                   <input
                     type="number"
                     name="profit"
                     disabled
                     value={formData.profit}
                     readOnly
-                    className="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl"
+                    className="w-full pl-9 pr-3 py-2 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border border-gray-300 dark:border-gray-700"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Documents */}
-          {/* <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                <FileText className="h-5 w-5" />
-                Documents
-              </h3>
-              <button
-                type="button"
-                onClick={addDocument}
-                className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-sm"
-              >
-                <Plus className="h-4 w-4" />
-                Add Document
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Document Name
-                </label>
-                <input
-                  type="text"
-                  value={newDocument.name}
-                  onChange={(e) => setNewDocument({ ...newDocument, name: e.target.value })}
-                  className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="e.g., Delivery Challan, E-Way Bill"
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addDocument())}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Document Type
-                </label>
-                <select
-                  value={newDocument.type}
-                  onChange={(e) => setNewDocument({ ...newDocument, type: e.target.value })}
-                  className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  {documentTypes.map(type => (
-                    <option key={type} value={type}>{type.toUpperCase()}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {formData.documents.length > 0 && (
-              <div className="space-y-2">
-                {formData.documents.map((doc, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <FileText className="h-4 w-4 text-gray-400" />
-                      <div>
-                        <div className="text-sm font-medium text-gray-900 dark:text-white">
-                          {doc.name}
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400">
-                          {doc.type.toUpperCase()}
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => removeDocument(index)}
-                      className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div> */}
-
           {/* Notes */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
               Notes
             </label>
             <textarea
               name="notes"
               value={formData.notes}
               onChange={handleChange}
-              rows="3"
-              className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              rows="2"
+              className="w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
               placeholder="Additional notes, special instructions, or requirements..."
             />
           </div>
         </div>
 
         {/* Form Actions */}
-        <div className="flex items-center justify-end gap-3 pt-6 mt-6 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-end gap-3 pt-3 mt-3 border-t border-gray-200 dark:border-gray-700">
           <button
             type="button"
             onClick={onCancel}
-            className="px-6 py-3 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium"
+            className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-6 py-3 rounded-xl hover:opacity-90 transition-opacity font-medium"
+            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-4 py-2.5 rounded-lg hover:opacity-90 transition-opacity font-medium text-sm"
           >
             <Save className="h-4 w-4" />
-            {trip ? "Update Trip" : "Create Trip"}
+            {trip ? "Update" : "Save"}
           </button>
         </div>
       </form>

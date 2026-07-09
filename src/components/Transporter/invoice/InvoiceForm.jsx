@@ -409,21 +409,16 @@ export const InvoiceForm = ({
   return (
     <div className="relative w-full max-w-6xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-cyan-600 p-4 pl-6">
+      <div className="bg-gradient-to-r from-blue-600 to-cyan-600 p-2 pl-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/20 backdrop-blur-sm rounded-xl">
-              <FileText className="h-6 w-6 text-white" />
+            <div className="p-2 bg-white/20 backdrop-blur-sm rounded-lg">
+              <FileText className="h-4 w-4 text-white" />
             </div>
             <div>
               <h2 className="text-lg font-bold text-white">
                 {invoice ? "Edit Invoice" : "Create New Invoice"}
               </h2>
-              <p className="text-blue-100 text-xs">
-                {invoice
-                  ? "Update invoice details"
-                  : "Create a new invoice for transport services"}
-              </p>
             </div>
           </div>
           <button
@@ -436,13 +431,13 @@ export const InvoiceForm = ({
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="p-6">
-        <div className="space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto pr-2">
+      <form onSubmit={handleSubmit} className="pl-6 pr-6 pt-4 pb-4">
+        <div className="space-y-4 max-h-[calc(100vh-200px)] overflow-y-auto pr-2">
           {/* Customer & Vehicle Details */}
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* LEFT: Trip Selection */}
-            <div className="space-y-6">
+            <div className="space-y-2">
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                 <Truck className="h-5 w-5 text-blue-600" />
                 Select Trip
@@ -455,7 +450,7 @@ export const InvoiceForm = ({
                   value={formData.tripId}
                   onChange={(e) => handleTripSelect(e.target.value)}
                   disabled={loading}
-                  className={`w-full px-4 py-3 rounded-xl border bg-white dark:bg-gray-800
+                  className={`w-full px-4 py-2 rounded-xl border bg-white dark:bg-gray-800
           focus:ring-2 focus:ring-blue-500 focus:outline-none
           ${errors.tripDetails ? "border-red-500" : "border-gray-300 dark:border-gray-700"}
         `}
@@ -523,7 +518,7 @@ export const InvoiceForm = ({
             </div>
 
             {/* RIGHT: Auto-filled Transport Info */}
-            <div className="space-y-6">
+            <div className="space-y-2">
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                 <Car className="h-5 w-5 text-indigo-600" />
                 Transport Info
@@ -538,7 +533,7 @@ export const InvoiceForm = ({
                   value={formData.vehicleId}
                   onChange={handleChange}
                   disabled={!selectedTrip}
-                  className="w-full px-4 py-3 rounded-xl border bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-700 disabled:opacity-60"
+                  className="w-full px-4 py-2 rounded-xl border bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-700 disabled:opacity-60"
                 >
                   <option value="">Auto-selected from trip</option>
                   {tripVehicles.map((v) => (
@@ -558,7 +553,7 @@ export const InvoiceForm = ({
                   value={formData.customerId}
                   onChange={handleChange}
                   disabled={!selectedTrip}
-                  className="w-full px-4 py-3 rounded-xl border bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-700 disabled:opacity-60"
+                  className="w-full px-4 py-2 rounded-xl border bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-700 disabled:opacity-60"
                 >
                   <option value="">Auto-selected from trip</option>
                   {tripCustomers.map((c) => (
@@ -572,7 +567,7 @@ export const InvoiceForm = ({
           </div>
 
           {/* Invoice Details */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 <span className="flex items-center gap-2">
@@ -585,7 +580,7 @@ export const InvoiceForm = ({
                 name="issueDate"
                 value={formData.issueDate}
                 onChange={handleChange}
-                className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.issueDate
+                className={`w-full px-4 py-1.5 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.issueDate
                   ? "border-red-500"
                   : "border-gray-300 dark:border-gray-700"
                   }`}
@@ -604,7 +599,7 @@ export const InvoiceForm = ({
                 name="dueDate"
                 value={formData.dueDate}
                 onChange={handleChange}
-                className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.dueDate
+                className={`w-full px-4 py-1.5 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.dueDate
                   ? "border-red-500"
                   : "border-gray-300 dark:border-gray-700"
                   }`}
@@ -619,7 +614,7 @@ export const InvoiceForm = ({
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 {statusOptions.map((status) => (
                   <option
@@ -641,7 +636,7 @@ export const InvoiceForm = ({
                 name="paymentMethod"
                 value={formData.paymentMethod}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 {paymentMethods.map((method) => (
                   <option
@@ -658,7 +653,7 @@ export const InvoiceForm = ({
 
           {/* Items Table */}
           <div>
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                 Items & Services
               </h3>
@@ -702,7 +697,7 @@ export const InvoiceForm = ({
                       key={item.id}
                       className="border-b border-gray-200 dark:border-gray-700"
                     >
-                      <td className="py-3">
+                      <td className="py-2.5">
                         <input
                           type="text"
                           value={item.description}
@@ -713,7 +708,7 @@ export const InvoiceForm = ({
                               e.target.value,
                             )
                           }
-                          className={`w-full px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors[`item_${index}_description`]
+                          className={`w-full px-3 py-1.5 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors[`item_${index}_description`]
                             ? "border-red-500"
                             : "border-gray-300 dark:border-gray-700"
                             }`}
@@ -725,7 +720,7 @@ export const InvoiceForm = ({
                           </p>
                         )}
                       </td>
-                      <td className="py-3">
+                      <td className="py-2.5">
                         <div className="flex justify-center">
                           <input
                             type="number"
@@ -738,18 +733,18 @@ export const InvoiceForm = ({
                               )
                             }
                             min="1"
-                            className="w-20 px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-center"
+                            className="w-20 px-3 py-1.5 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-center"
                           />
                         </div>
                       </td>
-                      <td className="py-3">
+                      <td className="py-2.5">
                         <div className="flex justify-center">
                           <select
                             value={item.unit}
                             onChange={(e) =>
                               handleItemChange(index, "unit", e.target.value)
                             }
-                            className="w-24 px-2 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-24 px-2 py-1.5 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                           >
                             {unitOptions.map((unit) => (
                               <option key={unit} value={unit}>
@@ -759,7 +754,7 @@ export const InvoiceForm = ({
                           </select>
                         </div>
                       </td>
-                      <td className="py-3">
+                      <td className="py-2.5">
                         <div className="flex justify-end">
                           <div className="relative">
                             <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-3 w-3 text-gray-500 dark:text-gray-400" />
@@ -770,7 +765,7 @@ export const InvoiceForm = ({
                                 handleItemChange(index, "rate", e.target.value)
                               }
                               step="0.01"
-                              className={`w-32 pl-8 pr-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors[`item_${index}_rate`]
+                              className={`w-32 pl-8 pr-3 py-1.5 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors[`item_${index}_rate`]
                                 ? "border-red-500"
                                 : "border-gray-300 dark:border-gray-700"
                                 }`}
@@ -784,14 +779,14 @@ export const InvoiceForm = ({
                           </p>
                         )}
                       </td>
-                      <td className="py-3">
+                      <td className="py-2.5">
                         <div className="flex justify-end">
                           <span className="text-lg font-medium text-gray-900 dark:text-white">
                             ₹{item.amount.toLocaleString()}
                           </span>
                         </div>
                       </td>
-                      <td className="py-3">
+                      <td className="py-2.5">
                         <div className="flex justify-center">
                           <button
                             type="button"
@@ -813,7 +808,7 @@ export const InvoiceForm = ({
           {/* Totals Section */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Tax & Discount */}
-            <div className="space-y-4">
+            <div className="space-y-2">
               <h4 className="text-lg font-semibold text-gray-900 dark:text-white">
                 Tax & Discount
               </h4>
@@ -832,7 +827,7 @@ export const InvoiceForm = ({
                   onChange={handleChange}
                   step="0.01"
                   min="0"
-                  className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -850,13 +845,13 @@ export const InvoiceForm = ({
                   onChange={handleChange}
                   step="0.01"
                   min="0"
-                  className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
 
             {/* Payment Details */}
-            <div className="space-y-4">
+            <div className="space-y-2">
               <h4 className="text-lg font-semibold text-gray-900 dark:text-white">
                 Payment Details
               </h4>
@@ -875,7 +870,7 @@ export const InvoiceForm = ({
                     step="0.01"
                     min="0"
                     max={formData.totalAmount}
-                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full pl-10 pr-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -890,19 +885,19 @@ export const InvoiceForm = ({
                     name="paymentDate"
                     value={formData.paymentDate}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               )}
             </div>
 
             {/* Summary */}
-            <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-6">
-              <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl pl-6 pr-6 pt-3 pb-3">
+              <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
                 Summary
               </h4>
 
-              <div className="space-y-3">
+              <div className="space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="text-gray-600 dark:text-gray-400">
                     Subtotal:
@@ -930,7 +925,7 @@ export const InvoiceForm = ({
                   </span>
                 </div>
 
-                <div className="pt-3 border-t border-gray-200 dark:border-gray-700">
+                <div className="pt-1 border-t border-gray-200 dark:border-gray-700">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-lg font-semibold text-gray-900 dark:text-white">
                       Total:
@@ -945,12 +940,11 @@ export const InvoiceForm = ({
                       Amount Paid:
                     </span>
                     <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                      {/* ₹{formData.amountPaid.toLocaleString()} */}₹
-                      {(formData.amountPaid ?? 0).toLocaleString()}
+                      ₹{(formData.amountPaid ?? 0).toLocaleString()}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center justify-between mt-1 pt-1 border-t border-gray-200 dark:border-gray-700">
                     <span className="text-lg font-semibold text-gray-900 dark:text-white">
                       Balance Due:
                     </span>
@@ -977,28 +971,28 @@ export const InvoiceForm = ({
               name="notes"
               value={formData.notes}
               onChange={handleChange}
-              rows="3"
-              className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              rows="2"
+              className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
               placeholder="Additional notes, terms, or special instructions..."
             />
           </div>
         </div>
 
         {/* Form Actions */}
-        <div className="flex items-center justify-end gap-3 pt-6 mt-6 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-end gap-3 pt-4 mt-4 border-t border-gray-200 dark:border-gray-700">
           <button
             type="button"
             onClick={onCancel}
-            className="px-6 py-3 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium"
+            className="px-6 py-2 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-6 py-3 rounded-xl hover:opacity-90 transition-opacity font-medium"
+            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-6 py-2 rounded-xl hover:opacity-90 transition-opacity font-medium"
           >
             <Save className="h-4 w-4" />
-            {invoice ? "Update Invoice" : "Create Invoice"}
+            {invoice ? "Update" : "Save"}
           </button>
         </div>
       </form>

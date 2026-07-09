@@ -30,7 +30,7 @@ const useUserManagement = () => {
       const response = await settingsAPI.getUser();
 
       if (response.status && response.paramObjectsMap?.userVO) {
-        setUsers(response.paramObjectsMap.userVO);
+        setUsers(response.paramObjectsMap.userVO.reverse());
       }
     } catch (error) {
       console.error(error);
@@ -224,9 +224,6 @@ const UserManagement = () => {
             <h1 className="text-xl font-bold text-gray-900 dark:text-white">
               User Management
             </h1>
-            <p className="text-gray-500 dark:text-gray-400 text-xs">
-              Manage user access and permissions
-            </p>
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -338,15 +335,6 @@ const UserManagement = () => {
                 <option value="PENDING">Pending</option>
                 <option value="APPROVED">Approved</option>
                 <option value="REJECTED">Rejected</option>
-              </select>
-              <select
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
-                className="px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-1 focus:ring-blue-500 focus:border-transparent outline-none text-sm text-gray-900 dark:text-white"
-              >
-                <option value="all">All Types</option>
-                <option value="Transporter">Transporter</option>
-                <option value="Industry">Industry</option>
               </select>
             </div>
           </div>
@@ -548,13 +536,6 @@ const UserManagement = () => {
             </div>
           </div>
         )}
-
-        {/* Footer */}
-        <div className="text-center pt-4">
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            © 2025 Efit Transport · User Management
-          </p>
-        </div>
       </div>
     </div>
   );

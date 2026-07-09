@@ -41,8 +41,8 @@ export const MaintenanceForm = ({
   const [loading, setLoading] = useState(false);
 
   // Organization ID - should come from context
-    const { user } = useSelector((state) => state.auth);
-    const orgId = user.orgId;
+  const { user } = useSelector((state) => state.auth);
+  const orgId = user.orgId;
   const branchCode = "BLR";
   const branchName = "Bangalore";
   const createdBy = "Justin"; // Should come from user context
@@ -68,10 +68,10 @@ export const MaintenanceForm = ({
         parts:
           record.parts && record.parts.length > 0
             ? record.parts.map((part) => ({
-                name: part.name || "",
-                quantity: part.quantity || 1,
-                cost: part.cost || "",
-              }))
+              name: part.name || "",
+              quantity: part.quantity || 1,
+              cost: part.cost || "",
+            }))
             : [{ name: "", quantity: 1, cost: "" }],
       });
     }
@@ -330,23 +330,18 @@ export const MaintenanceForm = ({
   const selectedVehicle = "";
 
   return (
-    <div className="relative w-full max-w-4xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
+    <div className="relative w-full max-w-7xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-cyan-600 p-6">
-        <div className="flex items-center justify-between">
+      <div className="bg-gradient-to-r from-blue-600 to-cyan-600 p-2">
+        <div className="flex items-center justify-between ml-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-white/20 backdrop-blur-sm rounded-xl">
-              <Wrench className="h-6 w-6 text-white" />
+              <Wrench className="h-4 w-4 text-white" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white">
+              <h2 className="text-lg font-bold text-white">
                 {record ? "Edit Maintenance Record" : "New Maintenance Record"}
               </h2>
-              <p className="text-blue-100 text-sm">
-                {record
-                  ? "Update maintenance details"
-                  : "Create a new maintenance record"}
-              </p>
             </div>
           </div>
           <button
@@ -360,10 +355,10 @@ export const MaintenanceForm = ({
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="p-6">
-        <div className="space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto pr-2">
+      <form onSubmit={handleSubmit} className="pl-6 pr-6 pt-4 pb-4">
+        <div className="space-y-4 max-h-[calc(100vh-200px)] overflow-y-auto pr-2">
           {/* Basic Information */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Title *
@@ -374,11 +369,10 @@ export const MaintenanceForm = ({
                 value={formData.title}
                 onChange={handleChange}
                 disabled={loading}
-                className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 ${
-                  errors.title
-                    ? "border-red-500"
-                    : "border-gray-300 dark:border-gray-700"
-                }`}
+                className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 ${errors.title
+                  ? "border-red-500"
+                  : "border-gray-300 dark:border-gray-700"
+                  }`}
                 placeholder="e.g., Engine Oil Change"
               />
               {errors.title && (
@@ -402,11 +396,10 @@ export const MaintenanceForm = ({
                 value={formData.vehicleId}
                 onChange={handleChange}
                 disabled={loading}
-                className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 ${
-                  errors.vehicleId
-                    ? "border-red-500"
-                    : "border-gray-300 dark:border-gray-700"
-                }`}
+                className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 ${errors.vehicleId
+                  ? "border-red-500"
+                  : "border-gray-300 dark:border-gray-700"
+                  }`}
               >
                 <option value="" className="text-gray-500 dark:text-gray-400">
                   Select Vehicle
@@ -428,15 +421,30 @@ export const MaintenanceForm = ({
                 </p>
               )}
             </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Service Center
+              </label>
+              <input
+                type="text"
+                name="serviceCenter"
+                value={formData.serviceCenter}
+                onChange={handleChange}
+                disabled={loading}
+                className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                placeholder="AutoCare Service Center"
+              />
+            </div>
           </div>
 
           {/* Type, Status & Priority */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Maintenance Type *
               </label>
-              <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
                 {typeOptions.map((type) => (
                   <button
                     key={type.id}
@@ -445,14 +453,13 @@ export const MaintenanceForm = ({
                       setFormData((prev) => ({ ...prev, type: type.id }))
                     }
                     disabled={loading}
-                    className={`flex items-center gap-3 w-full p-3 rounded-xl border transition-all disabled:opacity-50 ${
-                      formData.type === type.id
-                        ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                        : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
-                    }`}
+                    className={`flex items-center gap-2 p-1.5 rounded-xl border transition-all disabled:opacity-50 ${formData.type === type.id
+                      ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+                      : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
+                      }`}
                   >
-                    <span className="text-lg">{type.icon}</span>
-                    <span className={`font-medium ${type.color}`}>
+                    <span className="text-base">{type.icon}</span>
+                    <span className={`text-sm font-medium ${type.color}`}>
                       {type.name}
                     </span>
                   </button>
@@ -466,10 +473,10 @@ export const MaintenanceForm = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Status *
               </label>
-              <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
                 {statusOptions.map((status) => (
                   <button
                     key={status.id}
@@ -478,26 +485,24 @@ export const MaintenanceForm = ({
                       setFormData((prev) => ({ ...prev, status: status.id }))
                     }
                     disabled={loading}
-                    className={`flex items-center gap-3 w-full p-3 rounded-xl border transition-all disabled:opacity-50 ${
-                      formData.status === status.id
-                        ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                        : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
-                    }`}
+                    className={`flex items-center gap-2 p-2 rounded-xl border transition-all disabled:opacity-50 ${formData.status === status.id
+                      ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+                      : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
+                      }`}
                   >
                     <div
-                      className={`w-3 h-3 rounded-full ${
-                        status.id === "completed"
-                          ? "bg-emerald-500"
-                          : status.id === "in_progress"
+                      className={`w-2.5 h-2.5 rounded-full ${status.id === "completed"
+                        ? "bg-emerald-500"
+                        : status.id === "in_progress"
                           ? "bg-blue-500"
                           : status.id === "pending"
-                          ? "bg-amber-500"
-                          : status.id === "scheduled"
-                          ? "bg-cyan-500"
-                          : "bg-gray-500"
-                      }`}
+                            ? "bg-amber-500"
+                            : status.id === "scheduled"
+                              ? "bg-cyan-500"
+                              : "bg-gray-500"
+                        }`}
                     />
-                    <span className={`font-medium ${status.color}`}>
+                    <span className={`text-sm font-medium ${status.color}`}>
                       {status.name}
                     </span>
                   </button>
@@ -511,10 +516,10 @@ export const MaintenanceForm = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Priority *
               </label>
-              <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
                 {priorityOptions.map((priority) => (
                   <button
                     key={priority.id}
@@ -526,24 +531,22 @@ export const MaintenanceForm = ({
                       }))
                     }
                     disabled={loading}
-                    className={`flex items-center gap-3 w-full p-3 rounded-xl border transition-all disabled:opacity-50 ${
-                      formData.priority === priority.id
-                        ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                        : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
-                    }`}
+                    className={`flex items-center gap-2 p-2 rounded-xl border transition-all disabled:opacity-50 ${formData.priority === priority.id
+                      ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+                      : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
+                      }`}
                   >
                     <div
-                      className={`w-3 h-3 rounded-full ${
-                        priority.id === "urgent"
-                          ? "bg-red-500"
-                          : priority.id === "high"
+                      className={`w-2.5 h-2.5 rounded-full ${priority.id === "urgent"
+                        ? "bg-red-500"
+                        : priority.id === "high"
                           ? "bg-orange-500"
                           : priority.id === "medium"
-                          ? "bg-amber-500"
-                          : "bg-blue-500"
-                      }`}
+                            ? "bg-amber-500"
+                            : "bg-blue-500"
+                        }`}
                     />
-                    <span className={`font-medium ${priority.color}`}>
+                    <span className={`text-sm font-medium ${priority.color}`}>
                       {priority.name}
                     </span>
                   </button>
@@ -558,7 +561,7 @@ export const MaintenanceForm = ({
           </div>
 
           {/* Dates & Odometer */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 <span className="flex items-center gap-2">
@@ -572,11 +575,10 @@ export const MaintenanceForm = ({
                 value={formData.scheduledDate}
                 onChange={handleChange}
                 disabled={loading}
-                className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 ${
-                  errors.scheduledDate
-                    ? "border-red-500"
-                    : "border-gray-300 dark:border-gray-700"
-                }`}
+                className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 ${errors.scheduledDate
+                  ? "border-red-500"
+                  : "border-gray-300 dark:border-gray-700"
+                  }`}
               />
               {errors.scheduledDate && (
                 <p className="mt-2 text-sm text-red-600 dark:text-red-400">
@@ -598,7 +600,7 @@ export const MaintenanceForm = ({
                 value={formData.completedDate}
                 onChange={handleChange}
                 disabled={loading || formData.status !== "completed"}
-                className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
               />
               {formData.status === "completed" && !formData.completedDate && (
                 <p className="mt-2 text-sm text-amber-600 dark:text-amber-400">
@@ -617,7 +619,7 @@ export const MaintenanceForm = ({
                 value={formData.odometerReading}
                 onChange={handleChange}
                 disabled={loading}
-                className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
                 placeholder="e.g., 15000"
                 min="0"
                 step="1"
@@ -625,23 +627,8 @@ export const MaintenanceForm = ({
             </div>
           </div>
 
-          {/* Service Details */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Service Center
-              </label>
-              <input
-                type="text"
-                name="serviceCenter"
-                value={formData.serviceCenter}
-                onChange={handleChange}
-                disabled={loading}
-                className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
-                placeholder="AutoCare Service Center"
-              />
-            </div>
-
+          {/* Service Details & Estimated Cost */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Mechanic / Technician
@@ -652,68 +639,62 @@ export const MaintenanceForm = ({
                 value={formData.mechanic}
                 onChange={handleChange}
                 disabled={loading}
-                className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
                 placeholder="Rajesh Kumar"
               />
             </div>
-          </div>
 
-          {/* Estimated Cost */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Estimated Cost (₹)
-            </label>
-            <div className="relative">
-              <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400" />
-              <input
-                type="number"
-                name="estimatedCost"
-                value={formData.estimatedCost}
-                onChange={handleChange}
-                disabled={loading}
-                className="w-full px-4 py-3 pl-10 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
-                placeholder="0.00"
-                min="0"
-                step="0.01"
-              />
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Estimated Cost (₹)
+              </label>
+              <div className="relative">
+                <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                <input
+                  type="number"
+                  name="estimatedCost"
+                  value={formData.estimatedCost}
+                  onChange={handleChange}
+                  disabled={loading}
+                  className="w-full px-4 py-2 pl-10 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                  placeholder="0.00"
+                  min="0"
+                  step="0.01"
+                />
+              </div>
             </div>
-          </div>
 
-          {/* Description */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Description *
-            </label>
-            <textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              rows="3"
-              disabled={loading}
-              className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none disabled:opacity-50 ${
-                errors.description
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Description *
+              </label>
+              <textarea
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                rows="1"
+                disabled={loading}
+                className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none disabled:opacity-50 ${errors.description
                   ? "border-red-500"
                   : "border-gray-300 dark:border-gray-700"
-              }`}
-              placeholder="Detailed description of the maintenance work..."
-            />
-            {errors.description && (
-              <p className="mt-2 text-sm text-red-600 dark:text-red-400">
-                {errors.description}
-              </p>
-            )}
+                  }`}
+                placeholder="Detailed description of the maintenance work..."
+              />
+              {errors.description && (
+                <p className="mt-2 text-sm text-red-600 dark:text-red-400">
+                  {errors.description}
+                </p>
+              )}
+            </div>
           </div>
 
           {/* Parts & Cost */}
           <div>
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-0">
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                   Parts & Cost Breakdown
                 </h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Add individual parts with their costs
-                </p>
               </div>
               <button
                 type="button"
@@ -726,14 +707,14 @@ export const MaintenanceForm = ({
               </button>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-2">
               {formData.parts.map((part, index) => (
                 <div
                   key={index}
-                  className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
+                  className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
                 >
                   <div className="md:col-span-5">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                       Part Name
                     </label>
                     <input
@@ -743,12 +724,12 @@ export const MaintenanceForm = ({
                         handlePartChange(index, "name", e.target.value)
                       }
                       disabled={loading}
-                      className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                      className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
                       placeholder="e.g., Engine Oil, Brake Pads"
                     />
                   </div>
                   <div className="md:col-span-3">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                       Quantity
                     </label>
                     <input
@@ -759,11 +740,11 @@ export const MaintenanceForm = ({
                       }
                       min="1"
                       disabled={loading}
-                      className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                      className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
                     />
                   </div>
                   <div className="md:col-span-3">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                       Cost (₹) *
                     </label>
                     <div className="relative">
@@ -775,11 +756,10 @@ export const MaintenanceForm = ({
                           handlePartChange(index, "cost", e.target.value)
                         }
                         disabled={loading}
-                        className={`w-full px-4 py-3 pl-10 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 ${
-                          errors[`part_${index}_cost`]
-                            ? "border-red-500"
-                            : "border-gray-300 dark:border-gray-700"
-                        }`}
+                        className={`w-full px-4 py-2 pl-10 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 ${errors[`part_${index}_cost`]
+                          ? "border-red-500"
+                          : "border-gray-300 dark:border-gray-700"
+                          }`}
                         placeholder="0.00"
                         min="0"
                         step="0.01"
@@ -796,7 +776,7 @@ export const MaintenanceForm = ({
                       type="button"
                       onClick={() => removePart(index)}
                       disabled={loading || formData.parts.length === 1}
-                      className="w-full p-3 text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full p-2.5 text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -806,7 +786,7 @@ export const MaintenanceForm = ({
             </div>
 
             {/* Total Cost */}
-            <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+            <div className="mt-4 pt-2 border-t border-gray-200 dark:border-gray-700">
               <div className="flex justify-between items-center">
                 <div>
                   <span className="text-lg font-semibold text-gray-900 dark:text-white">
@@ -832,28 +812,28 @@ export const MaintenanceForm = ({
               name="notes"
               value={formData.notes}
               onChange={handleChange}
-              rows="3"
+              rows="2"
               disabled={loading}
-              className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none disabled:opacity-50"
+              className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none disabled:opacity-50"
               placeholder="Any additional notes, observations, or recommendations..."
             />
           </div>
         </div>
 
         {/* Form Actions */}
-        <div className="flex items-center justify-end gap-3 pt-6 mt-6 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-end gap-3 pt-2 mt-2 border-t border-gray-200 dark:border-gray-700">
           <button
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="px-6 py-3 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium disabled:opacity-50"
+            className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-6 py-3 rounded-xl hover:opacity-90 transition-opacity font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-4 py-2 rounded-xl hover:opacity-90 transition-opacity font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>
@@ -863,7 +843,7 @@ export const MaintenanceForm = ({
             ) : (
               <>
                 <Save className="h-4 w-4" />
-                {record ? "Update Record" : "Save Record"}
+                {record ? "Update" : "Save"}
               </>
             )}
           </button>

@@ -29,7 +29,6 @@ export const TripStats = ({ trips }) => {
       value: stats.totalTrips,
       icon: Navigation,
       color: "blue",
-      change: "+15%",
       trend: "up",
     },
     {
@@ -37,7 +36,6 @@ export const TripStats = ({ trips }) => {
       value: stats.inProgress,
       icon: Clock,
       color: "orange",
-      change: "3",
       trend: "neutral",
     },
     {
@@ -45,7 +43,6 @@ export const TripStats = ({ trips }) => {
       value: stats.completed,
       icon: CheckCircle,
       color: "emerald",
-      change: "+8",
       trend: "up",
     },
     {
@@ -53,7 +50,6 @@ export const TripStats = ({ trips }) => {
       value: stats.scheduled,
       icon: Calendar,
       color: "cyan",
-      change: "5",
       trend: "neutral",
     },
     {
@@ -61,7 +57,6 @@ export const TripStats = ({ trips }) => {
       value: `${stats.totalDistance} km`,
       icon: MapPin,
       color: "purple",
-      change: "+250km",
       trend: "up",
     },
     {
@@ -69,7 +64,6 @@ export const TripStats = ({ trips }) => {
       value: `₹${stats.totalRevenue.toLocaleString()}`,
       icon: IndianRupee,
       color: "green",
-      change: "+22%",
       trend: "up",
     },
   ];

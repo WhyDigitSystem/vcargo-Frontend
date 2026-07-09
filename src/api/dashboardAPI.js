@@ -1,15 +1,15 @@
 import apiClient from "./apiClient";
 
 export const dashboardAPI = {
-  getAllRecentActivities: async ({ orgId }) => {
+  getAllRecentActivities: async ({ orgId, type }) => {
     return await apiClient.get("/api/dashboard/getAllRecentActivities", {
-      params: { orgId },
+      params: { orgId, type },
     });
   },
 
-  getVehicleStatus: async ({ orgId }) => {
+  getVehicleStatus: async ({ orgId, type }) => {
     return await apiClient.get("/api/dashboard/getAllDashBoardVehicleDetails", {
-      params: { orgId },
+      params: { orgId, type },
     });
   },
 };

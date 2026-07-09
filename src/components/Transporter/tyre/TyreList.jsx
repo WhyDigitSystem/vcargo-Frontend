@@ -143,11 +143,14 @@ export const TyreList = ({
   const clearFilters = () => {
     setSearchTerm("");
     setFilters({
-      status: "",
-      condition: "",
-      vehicle: "",
-      minTread: "",
-      maxTread: "",
+      search: "",
+      status: "all",
+      vehicleId: "all",
+      position: "all",
+      condition: "all",
+      dateRange: "all",
+      fromDate: "",
+      toDate: "",
     });
   };
 
@@ -185,6 +188,13 @@ export const TyreList = ({
         ))}
     </button>
   );
+
+  const handleFilterChange = (key, value) => {
+    setFilters((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
 
   if (isLoading) {
     return (

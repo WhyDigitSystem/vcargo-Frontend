@@ -335,10 +335,10 @@ export const MaintenanceList = ({
   return (
     <>
       <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-visible">
-        {/* Header with Actions */}
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
+        {/* Header with Actions - Reduced padding */}
+        <div className="px-4 py-2.5 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3 flex-1">
+            <div className="flex items-center gap-2 flex-1">
               <input
                 type="checkbox"
                 checked={
@@ -346,39 +346,38 @@ export const MaintenanceList = ({
                   paginatedRecords.every((r) => selectedRecords.includes(r.id))
                 }
                 onChange={handleSelectAll}
-                className="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
+                className="h-3.5 w-3.5 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
               />
-              <div className="flex items-center gap-4 flex-1">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  {sortedRecords.length} maintenance record
-                  {sortedRecords.length !== 1 ? "s" : ""}
+              <div className="flex items-center gap-3 flex-1">
+                <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                  {sortedRecords.length} record{sortedRecords.length !== 1 ? "s" : ""}
                   {selectedRecords.length > 0 &&
                     ` (${selectedRecords.length} selected)`}
                 </span>
 
-                {/* Quick Sort Buttons */}
+                {/* Quick Sort Buttons - Smaller */}
                 <div className="hidden md:flex items-center gap-1 ml-auto">
                   <button
                     onClick={() => handleSort("scheduledDate")}
-                    className={`flex items-center gap-1 px-3 py-1.5 text-sm rounded-lg ${sortConfig.key === "scheduledDate"
-                      ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
-                      : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className={`flex items-center gap-1 px-2 py-1 text-xs rounded-lg ${sortConfig.key === "scheduledDate"
+                        ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
+                        : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                       }`}
                   >
                     <Calendar className="h-3 w-3" />
                     <SortAsc
                       className={`h-3 w-3 transition-transform ${sortConfig.key === "scheduledDate" &&
-                        sortConfig.direction === "desc"
-                        ? "rotate-180"
-                        : ""
+                          sortConfig.direction === "desc"
+                          ? "rotate-180"
+                          : ""
                         }`}
                     />
                   </button>
                   <button
                     onClick={() => handleSort("priority")}
-                    className={`flex items-center gap-1 px-3 py-1.5 text-sm rounded-lg ${sortConfig.key === "priority"
-                      ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
-                      : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className={`flex items-center gap-1 px-2 py-1 text-xs rounded-lg ${sortConfig.key === "priority"
+                        ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
+                        : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                       }`}
                   >
                     <AlertCircle className="h-3 w-3" />
@@ -386,9 +385,9 @@ export const MaintenanceList = ({
                   </button>
                   <button
                     onClick={() => handleSort("cost")}
-                    className={`flex items-center gap-1 px-3 py-1.5 text-sm rounded-lg ${sortConfig.key === "cost"
-                      ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
-                      : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className={`flex items-center gap-1 px-2 py-1 text-xs rounded-lg ${sortConfig.key === "cost"
+                        ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
+                        : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                       }`}
                   >
                     <IndianRupee className="h-3 w-3" />
@@ -397,37 +396,20 @@ export const MaintenanceList = ({
                 </div>
               </div>
             </div>
-
-            {/* Header Actions */}
-            <div className="flex items-center gap-2">
-              {selectedRecords.length > 0 && (
-                <div className="hidden md:flex items-center gap-2">
-                  <button className="px-3 py-1.5 text-sm bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/40">
-                    Export
-                  </button>
-                  <button className="px-3 py-1.5 text-sm bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/40">
-                    Bulk Delete
-                  </button>
-                </div>
-              )}
-              <button className="p-2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
-                <Filter className="h-4 w-4" />
-              </button>
-            </div>
           </div>
         </div>
 
         {/* Records List */}
         <div className="divide-y divide-gray-200 dark:divide-gray-700">
           {sortedRecords.length === 0 ? (
-            <div className="px-6 py-12 text-center">
-              <div className="mx-auto w-12 h-12 text-gray-400 dark:text-gray-500 mb-4">
+            <div className="px-4 py-8 text-center">
+              <div className="mx-auto w-10 h-10 text-gray-400 dark:text-gray-500 mb-3">
                 <Wrench className="w-full h-full" />
               </div>
-              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+              <h3 className="text-base font-medium text-gray-900 dark:text-white mb-1">
                 No maintenance records found
               </h3>
-              <p className="text-gray-500 dark:text-gray-400">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 Add your first maintenance record or adjust your filters
               </p>
             </div>
@@ -443,42 +425,42 @@ export const MaintenanceList = ({
               return (
                 <div
                   key={record.id}
-                  className={`px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-900/20 transition-colors ${selectedRecords.includes(record.id)
-                    ? "bg-blue-50 dark:bg-blue-900/10"
-                    : ""
+                  className={`px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-900/20 transition-colors ${selectedRecords.includes(record.id)
+                      ? "bg-blue-50 dark:bg-blue-900/10"
+                      : ""
                     } ${overdue ? "border-l-4 border-red-500" : ""}`}
                 >
-                  {/* Compact Row */}
-                  <div className="flex items-start gap-4">
-                    {/* Selection & Type */}
-                    <div className="flex items-start gap-2 pt-1">
+                  {/* Compact Row - Reduced spacing */}
+                  <div className="flex items-start gap-3">
+                    {/* Selection & Type - Smaller */}
+                    <div className="flex items-start gap-2 pt-0.5">
                       <input
                         type="checkbox"
                         checked={selectedRecords.includes(record.id)}
                         onChange={() => handleSelectRecord(record.id)}
-                        className="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
+                        className="h-3.5 w-3.5 rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 mt-1"
                       />
-                      <div className={`p-2 rounded-lg ${typeConfig.color}`}>
-                        <span className="text-sm">{typeConfig.icon}</span>
+                      <div className={`p-1.5 rounded-lg ${typeConfig.color}`}>
+                        <span className="text-xs">{typeConfig.icon}</span>
                       </div>
                     </div>
 
-                    {/* Main Content */}
+                    {/* Main Content - Compact */}
                     <div className="flex-1 min-w-0 z-0">
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="flex items-center gap-3">
+                      <div className="flex items-start justify-between mb-1">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <button
                             onClick={() => setViewRecord(record)}
                             className="text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400"
                           >
-                            <h4 className="font-medium text-lg truncate">
+                            <h4 className="font-medium text-sm truncate max-w-[200px]">
                               {record.title}
                             </h4>
                           </button>
                           <PriorityBadge priority={record.priority} />
                           {overdue && (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300">
-                              <Clock className="h-3 w-3" />
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300">
+                              <Clock className="h-2.5 w-2.5" />
                               Overdue
                             </span>
                           )}
@@ -486,71 +468,72 @@ export const MaintenanceList = ({
                             daysUntilDue <= 3 &&
                             daysUntilDue >= 0 &&
                             !overdue && (
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300">
-                                <Clock className="h-3 w-3" />
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300">
+                                <Clock className="h-2.5 w-2.5" />
                                 {daysUntilDue === 0
                                   ? "Due today"
                                   : `${daysUntilDue}d left`}
                               </span>
                             )}
                         </div>
-                        <div className="hidden md:flex items-center gap-4">
+                        <div className="hidden md:flex items-center gap-3">
                           {/* Status Badge - Desktop */}
                           <StatusBadge status={record.status} />
 
                           {/* Cost - Desktop */}
                           <div className="text-right">
                             <div
-                              className={`text-sm font-medium ${costDisplay.color}`}
+                              className={`text-xs font-medium ${costDisplay.color}`}
                             >
                               {costDisplay.amount}
                             </div>
-                            <div className="text-xs text-gray-500 dark:text-gray-400">
+                            <div className="text-[10px] text-gray-500 dark:text-gray-400">
                               {costDisplay.label}
                             </div>
                           </div>
                         </div>
                       </div>
 
-                      {/* Description & Meta */}
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">
+                      {/* Description - Single line with ellipsis */}
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-1.5 truncate">
                         {record.description}
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-                        <span className="flex items-center gap-2">
-                          <Car className="h-4 w-4" />
-                          <span className="truncate max-w-[120px]">
+                      {/* Meta info - Compact */}
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                        <span className="flex items-center gap-1.5">
+                          <Car className="h-3 w-3" />
+                          <span className="truncate max-w-[100px]">
                             {record.vehicleName}
                           </span>
                         </span>
-                        <span className="flex items-center gap-2">
-                          <Calendar className="h-4 w-4" />
+                        <span className="flex items-center gap-1.5">
+                          <Calendar className="h-3 w-3" />
                           {formatDateRelative(record.scheduledDate)}
                         </span>
-                        <span className="flex items-center gap-2">
-                          <Gauge className="h-4 w-4" />
+                        <span className="flex items-center gap-1.5">
+                          <Gauge className="h-3 w-3" />
                           {record.odometerReading?.toLocaleString()} km
                         </span>
-                        <span className="flex items-center gap-2">
-                          <FileText className="h-4 w-4" />
+                        <span className="flex items-center gap-1.5">
+                          <FileText className="h-3 w-3" />
                           {typeConfig.label}
                         </span>
                       </div>
 
                       {/* Mobile Status & Cost */}
-                      <div className="flex items-center gap-4 mt-3 md:hidden">
+                      <div className="flex items-center gap-3 mt-1.5 md:hidden">
                         <StatusBadge status={record.status} />
                         <div
-                          className={`text-sm font-medium ${costDisplay.color}`}
+                          className={`text-xs font-medium ${costDisplay.color}`}
                         >
                           {costDisplay.amount}
                         </div>
                       </div>
                     </div>
 
-                    {/* Actions Column */}
-                    <div className="flex flex-col items-end gap-3">
+                    {/* Actions Column - Compact */}
+                    <div className="flex flex-col items-end gap-1.5">
                       {/* Expand/Collapse Button */}
                       <button
                         onClick={() =>
@@ -558,38 +541,34 @@ export const MaintenanceList = ({
                             expandedId === record.id ? null : record.id
                           )
                         }
-                        className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+                        className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
                       >
                         <ChevronRight
-                          className={`h-4 w-4 transition-transform ${expandedId === record.id ? "rotate-90" : ""
+                          className={`h-3.5 w-3.5 transition-transform ${expandedId === record.id ? "rotate-90" : ""
                             }`}
                         />
                       </button>
 
                       {/* Quick Actions Menu */}
-                      <div className="relative" ref={menuRef}>
+                      {/* <div className="relative" ref={menuRef}>
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             setShowActionsMenu(showActionsMenu === record.id ? null : record.id);
                           }}
-                          className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+                          className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
                         >
-                          <MoreVertical className="h-4 w-4" />
+                          <MoreVertical className="h-3.5 w-3.5" />
                         </button>
 
                         {showActionsMenu === record.id && (
-                          <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-[9999]">
+                          <div className="absolute right-0 top-full mt-1 w-44 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-[9999]">
                             <div className="py-1">
                               <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setViewRecord(record);
-                                  setShowActionsMenu(null);
-                                }}
-                                className="flex items-center gap-3 w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                                onClick={() => setViewRecord(record)}
+                                className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                               >
-                                <Eye className="h-4 w-4" />
+                                <Eye className="h-3.5 w-3.5" />
                                 View Details
                               </button>
                               <button
@@ -598,9 +577,9 @@ export const MaintenanceList = ({
                                   onEdit(record);
                                   setShowActionsMenu(null);
                                 }}
-                                className="flex items-center gap-3 w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                                className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                               >
-                                <Edit className="h-4 w-4" />
+                                <Edit className="h-3.5 w-3.5" />
                                 Edit Record
                               </button>
                               {record.status !== "completed" && (
@@ -610,50 +589,50 @@ export const MaintenanceList = ({
                                     handleQuickStatusChange(record.id, "completed");
                                     setShowActionsMenu(null);
                                   }}
-                                  className="flex items-center gap-3 w-full px-4 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+                                  className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
                                 >
-                                  <CheckCircle className="h-4 w-4" />
+                                  <CheckCircle className="h-3.5 w-3.5" />
                                   Mark Complete
                                 </button>
                               )}
                             </div>
                           </div>
                         )}
-                      </div>
+                      </div> */}
                     </div>
                   </div>
 
-                  {/* Expanded Details */}
+                  {/* Expanded Details - Compact */}
                   {expandedId === record.id && (
-                    <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="mt-2.5 pt-2.5 border-t border-gray-200 dark:border-gray-700">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Service Details */}
                         <div>
-                          <h5 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-3 uppercase tracking-wider">
+                          <h5 className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wider">
                             Service Details
                           </h5>
-                          <div className="space-y-3">
+                          <div className="space-y-1.5">
                             <div className="flex justify-between items-center">
-                              <span className="text-sm text-gray-500 dark:text-gray-400">
+                              <span className="text-xs text-gray-500 dark:text-gray-400">
                                 Service Center:
                               </span>
-                              <span className="text-sm font-medium text-gray-900 dark:text-white">
+                              <span className="text-xs font-medium text-gray-900 dark:text-white">
                                 {record.serviceCenter || "N/A"}
                               </span>
                             </div>
                             <div className="flex justify-between items-center">
-                              <span className="text-sm text-gray-500 dark:text-gray-400">
+                              <span className="text-xs text-gray-500 dark:text-gray-400">
                                 Mechanic:
                               </span>
-                              <span className="text-sm font-medium text-gray-900 dark:text-white">
+                              <span className="text-xs font-medium text-gray-900 dark:text-white">
                                 {record.mechanic || "N/A"}
                               </span>
                             </div>
                             <div className="flex justify-between items-center">
-                              <span className="text-sm text-gray-500 dark:text-gray-400">
+                              <span className="text-xs text-gray-500 dark:text-gray-400">
                                 Completed Date:
                               </span>
-                              <span className="text-sm font-medium text-gray-900 dark:text-white">
+                              <span className="text-xs font-medium text-gray-900 dark:text-white">
                                 {formatDate(record.completedDate) || "Pending"}
                               </span>
                             </div>
@@ -662,15 +641,15 @@ export const MaintenanceList = ({
 
                         {/* Parts & Cost */}
                         <div>
-                          <h5 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-3 uppercase tracking-wider">
+                          <h5 className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wider">
                             Cost Breakdown
                           </h5>
                           {record.parts && record.parts.length > 0 ? (
-                            <div className="space-y-2">
-                              {record.parts.map((part, idx) => (
+                            <div className="space-y-1.5">
+                              {record.parts.slice(0, 3).map((part, idx) => (
                                 <div
                                   key={idx}
-                                  className="flex justify-between items-center text-sm"
+                                  className="flex justify-between items-center text-xs"
                                 >
                                   <span className="text-gray-600 dark:text-gray-400">
                                     {part.name} × {part.quantity}
@@ -680,11 +659,16 @@ export const MaintenanceList = ({
                                   </span>
                                 </div>
                               ))}
-                              <div className="pt-3 mt-2 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center font-medium">
-                                <span className="text-sm text-gray-900 dark:text-white">
+                              {record.parts.length > 3 && (
+                                <div className="text-[10px] text-gray-400 dark:text-gray-500">
+                                  +{record.parts.length - 3} more items
+                                </div>
+                              )}
+                              <div className="pt-1.5 mt-1.5 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center font-medium">
+                                <span className="text-xs text-gray-900 dark:text-white">
                                   Total Cost
                                 </span>
-                                <span className="text-sm text-gray-900 dark:text-white">
+                                <span className="text-xs text-gray-900 dark:text-white">
                                   ₹
                                   {record.parts
                                     .reduce(
@@ -696,40 +680,40 @@ export const MaintenanceList = ({
                               </div>
                             </div>
                           ) : (
-                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                            <p className="text-xs text-gray-500 dark:text-gray-400">
                               No parts listed
                             </p>
                           )}
                         </div>
                       </div>
 
-                      {/* Notes */}
+                      {/* Notes - Compact */}
                       {record.notes && (
-                        <div className="mt-4">
-                          <h5 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wider">
+                        <div className="mt-2.5">
+                          <h5 className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">
                             Notes
                           </h5>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/50 p-3 rounded-lg">
+                          <p className="text-xs text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/50 p-2 rounded-lg line-clamp-2">
                             {record.notes}
                           </p>
                         </div>
                       )}
 
-                      {/* Quick Actions Footer */}
-                      <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                        <div className="flex items-center gap-2">
+                      {/* Quick Actions Footer - Compact */}
+                      <div className="flex items-center justify-between mt-2.5 pt-2.5 border-t border-gray-200 dark:border-gray-700">
+                        <div className="flex items-center gap-1.5">
                           <button
                             onClick={() => setViewRecord(record)}
-                            className="flex items-center gap-2 px-4 py-2 text-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600"
+                            className="flex items-center gap-1.5 px-2.5 py-1 text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600"
                           >
-                            <Eye className="h-4 w-4" />
-                            View Full Details
+                            <Eye className="h-3 w-3" />
+                            View Full
                           </button>
                           <button
                             onClick={() => onEdit(record)}
-                            className="flex items-center gap-2 px-4 py-2 text-sm bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                            className="flex items-center gap-1.5 px-2.5 py-1 text-xs bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30"
                           >
-                            <Edit className="h-4 w-4" />
+                            <Edit className="h-3 w-3" />
                             Edit
                           </button>
                           {record.status !== "completed" &&
@@ -738,10 +722,10 @@ export const MaintenanceList = ({
                                 onClick={() =>
                                   handleQuickStatusChange(record.id, "completed")
                                 }
-                                className="flex items-center gap-2 px-4 py-2 text-sm bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/30"
+                                className="flex items-center gap-1.5 px-2.5 py-1 text-xs bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/30"
                               >
-                                <CheckCircle className="h-4 w-4" />
-                                Mark Complete
+                                <CheckCircle className="h-3 w-3" />
+                                Complete
                               </button>
                             )}
                         </div>
@@ -754,18 +738,18 @@ export const MaintenanceList = ({
           )}
         </div>
 
-        {/* Pagination */}
+        {/* Pagination - Compact */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
-            <span className="text-sm text-gray-600 dark:text-gray-400">
+          <div className="flex items-center justify-between px-4 py-2.5 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
+            <span className="text-xs text-gray-600 dark:text-gray-400">
               Page {currentPage} of {totalPages}
             </span>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-2 border rounded-lg disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="px-2.5 py-1.5 text-sm border rounded-lg disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
               >
                 ‹
               </button>
@@ -779,9 +763,9 @@ export const MaintenanceList = ({
                   <button
                     key={page}
                     onClick={() => setCurrentPage(page)}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium border ${currentPage === page
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : "border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${currentPage === page
+                        ? "bg-blue-600 text-white border-blue-600"
+                        : "border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
                       }`}
                   >
                     {page}
@@ -793,7 +777,7 @@ export const MaintenanceList = ({
                   setCurrentPage((p) => Math.min(p + 1, totalPages))
                 }
                 disabled={currentPage === totalPages}
-                className="px-3 py-2 border rounded-lg disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="px-2.5 py-1.5 text-sm border rounded-lg disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
               >
                 ›
               </button>

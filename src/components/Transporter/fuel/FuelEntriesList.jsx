@@ -207,7 +207,7 @@ export const FuelEntriesList = ({
                 }`}
             >
               <Filter className="h-3.5 w-3.5" />
-              Filters
+              Filters 
               {hasActiveFilters && (
                 <span className="ml-0.5 px-1.5 py-0.5 bg-blue-600 text-white rounded-full text-[10px]">
                   {Object.values(filters).filter(v => v !== "" && v !== null && v !== undefined).length + (searchTerm ? 1 : 0)}

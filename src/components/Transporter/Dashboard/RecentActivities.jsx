@@ -15,7 +15,7 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { dashboardAPI } from "../../../api/dashboardAPI";
 
-const RecentActivities = () => {
+const RecentActivities = ({ filterType }) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("trips");
   const [loading, setLoading] = useState(true);
@@ -57,13 +57,17 @@ const RecentActivities = () => {
     },
   ];
 
+  useEffect(() => {
+    fetchDashboardData();
+  }, [filterType]);
+
   // Fetch data from API
   const fetchDashboardData = async () => {
     setLoading(true);
     setError(null);
 
     try {
-      const response = await dashboardAPI.getAllRecentActivities({ orgId });
+      const response = await dashboardAPI.getAllRecentActivities({ orgId, type: filterType });
 
       if (response.status) {
         const dashboardData = response.paramObjectsMap.dashboard;
@@ -73,7 +77,7 @@ const RecentActivities = () => {
           trips: transformTrips(dashboardData.trips || []),
           maintenance: transformMaintenance(dashboardData.maintenance || []),
           fuel: transformFuel(dashboardData.fuel || []),
-          invoices: [], // No invoices in API response, using empty array
+          invoices: transformInvoices(dashboardData.invoices || []),
           tyres: transformTyres(dashboardData.tyres || []),
         };
 
@@ -156,6 +160,21 @@ const RecentActivities = () => {
     });
   };
 
+  const transformInvoices = (apiInvoices) => {
+    return apiInvoices.slice(0, 5).map((invoice) => ({
+      id: invoice.invoiceId,
+      vehicle: invoice.vehicleNo || "N/A",
+      customer: invoice.customerName || "Unknown",
+      driver: invoice.driverName || "Unknown",
+      route: invoice.tripDetails || "-",
+      total: `₹${Number(invoice.totalAmount || 0).toLocaleString("en-IN")}`,
+      balance: `₹${Number(invoice.balanceDue || 0).toLocaleString("en-IN")}`,
+      status: (invoice.status || "pending").toLowerCase(),
+      statusText: invoice.status || "Pending",
+      time: formatTime(invoice.issueDate),
+    }));
+  };
+
   // Format time function
   const formatTime = (dateString) => {
     if (!dateString) return "Just now";
@@ -204,6 +223,13 @@ const RecentActivities = () => {
         good: "border-l-emerald-500",
         warning: "border-l-amber-500",
         critical: "border-l-red-500",
+        default: "border-l-gray-400",
+      },
+      invoices: {
+        paid: "border-l-emerald-500",
+        pending: "border-l-amber-500",
+        overdue: "border-l-red-500",
+        cancelled: "border-l-gray-500",
         default: "border-l-gray-400",
       },
       default: {
@@ -255,15 +281,17 @@ const RecentActivities = () => {
               {type === "maintenance" && `${item.type} • ${item.cost}`}
               {type === "fuel" && `${item.quantity} • ${item.total}`}
               {type === "tyres" && `${item.position} • ${item.depth}`}
+              {type === "invoices" && `${item.customer} • ${item.total}`}
             </p>
             <span
-              className={`text-xs px-2 py-0.5 rounded-full ml-2 ${
-                item.status === "completed" || item.status === "good"
-                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300"
-                  : item.status === "warning" || item.status === "pending"
+              className={`text-xs px-2 py-0.5 rounded-full ml-2 ${item.status === "completed" ||
+                item.status === "good" ||
+                item.status === "paid"
+                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300"
+                : item.status === "warning" || item.status === "pending"
                   ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
                   : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
-              }`}
+                }`}
             >
               {item.statusText}
             </span>
@@ -285,9 +313,9 @@ const RecentActivities = () => {
               <h3 className="font-semibold text-gray-900 dark:text-white">
                 Recent Activities
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              {/* <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                 Latest updates across your fleet
-              </p>
+              </p> */}
             </div>
 
             {/* Mobile: Show More button */}
@@ -310,21 +338,19 @@ const RecentActivities = () => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    isActive
-                      ? `bg-${tab.color}-100 text-${tab.color}-700 dark:bg-${tab.color}-900/30 dark:text-${tab.color}-300`
-                      : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
-                  }`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${isActive
+                    ? `bg-${tab.color}-100 text-${tab.color}-700 dark:bg-${tab.color}-900/30 dark:text-${tab.color}-300`
+                    : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    }`}
                 >
                   <Icon className="h-3 w-3" />
                   <span>{tab.label}</span>
                   {count > 0 && (
                     <span
-                      className={`text-xs px-1.5 py-0.5 rounded-full ${
-                        isActive
-                          ? `bg-${tab.color}-200 text-${tab.color}-800 dark:bg-${tab.color}-800/50`
-                          : "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
-                      }`}
+                      className={`text-xs px-1.5 py-0.5 rounded-full ${isActive
+                        ? `bg-${tab.color}-200 dark:bg-${tab.color}-800/50`
+                        : "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
+                        }`}
                     >
                       {count}
                     </span>
@@ -347,11 +373,10 @@ const RecentActivities = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
-                isActive
-                  ? `bg-${tab.color}-100 text-${tab.color}-700 dark:bg-${tab.color}-900/30 dark:text-${tab.color}-300`
-                  : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
-              }`}
+              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${isActive
+                ? `bg-${tab.color}-100 text-${tab.color}-700 dark:bg-${tab.color}-900/30 dark:text-${tab.color}-300`
+                : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+                }`}
             >
               <Icon className="h-3 w-3" />
               <span>{tab.label}</span>
@@ -394,11 +419,9 @@ const RecentActivities = () => {
         ) : (
           <div className="text-center py-8 px-4">
             <div
-              className={`inline-flex p-3 rounded-lg bg-${
-                tabs.find((t) => t.id === activeTab)?.color
-              }-50 dark:bg-${
-                tabs.find((t) => t.id === activeTab)?.color
-              }-900/20 mb-3`}
+              className={`inline-flex p-3 rounded-lg bg-${tabs.find((t) => t.id === activeTab)?.color
+                }-50 dark:bg-${tabs.find((t) => t.id === activeTab)?.color
+                }-900/20 mb-3`}
             >
               {(() => {
                 const activeTabData = tabs.find((t) => t.id === activeTab);

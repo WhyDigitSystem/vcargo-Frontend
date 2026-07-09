@@ -522,18 +522,24 @@ export const InvoicePreview = ({ invoice, onClose, onPrint }) => {
               </div>
             </div>
             <div className="space-y-1.5 text-gray-600 text-sm">
+              <div>
               <p className="flex items-center gap-2">
                 <MapPin className="h-3.5 w-3.5 text-gray-500" />
                 {getBillingAddress()}
               </p>
+              </div>
+              <div>
               <p className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 text-gray-500" />
+                <Phone className="h-3.5 w-3.5 text-gray-500 mt-1" />
                 {companyProfile?.phoneNo || "+91 98765 43210"}
               </p>
+              </div>
+              <div>
               <p className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-gray-500" />
                 {companyProfile?.emailAddress || "accounts@transportsolutions.com"}
               </p>
+              </div>
               <p className="text-gray-500 text-xs mt-2 tracking-wide">
                 GSTIN: {companyProfile?.gstNo || "27ABCDE1234F1Z5"} | PAN: {companyProfile?.panNo || "ABCDE1234F"}
               </p>

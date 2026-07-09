@@ -259,7 +259,7 @@ export const FuelForm = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div className="flex items-center justify-center min-h-screen p-4">
+      <div className="flex items-center justify-center min-h-screen pl-4 pr-4">
         {/* Backdrop with blur */}
         <div
           className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
@@ -269,21 +269,16 @@ export const FuelForm = ({
         {/* Modal Container */}
         <div className="relative w-full max-w-2xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
           {/* Header with gradient */}
-          <div className="bg-gradient-to-r from-blue-600 to-cyan-600 p-6">
+          <div className="bg-gradient-to-r from-blue-600 to-cyan-600 p-2">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-white/20 backdrop-blur-sm rounded-xl">
-                  <Fuel className="h-6 w-6 text-white" />
+              <div className="flex items-center gap-3 ml-4">
+                <div className="p-2 bg-white/20 backdrop-blur-sm rounded-lg">
+                  <Fuel className="h-4 w-4 text-white" />
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-white">
                     {isEditing ? "Edit Fuel Entry" : "New Fuel Entry"}
                   </h2>
-                  <p className="text-blue-100 text-sm">
-                    {selectedVehicle
-                      ? `${selectedVehicle.vehicleNumber} • ${selectedVehicle.year} ${selectedVehicle.model}`
-                      : "Select a vehicle to continue"}
-                  </p>
                 </div>
               </div>
               <button
@@ -297,19 +292,19 @@ export const FuelForm = ({
 
           {/* Quick Stats Bar */}
           <div className="grid grid-cols-3 divide-x divide-gray-800 bg-gray-900 dark:bg-gray-800">
-            <div className="p-3 text-center">
+            <div className="p-2 text-center">
               <div className="text-xs text-gray-400">Cost/L</div>
               <div className="text-lg font-semibold text-white">
                 ₹{calculations.costPerUnit}
               </div>
             </div>
-            <div className="p-3 text-center">
+            <div className="p-2 text-center">
               <div className="text-xs text-gray-400">Efficiency</div>
               <div className="text-lg font-semibold text-white">
                 {calculations.fuelEfficiency} km/L
               </div>
             </div>
-            <div className="p-3 text-center">
+            <div className="p-2 text-center">
               <div className="text-xs text-gray-400">Total Cost</div>
               <div className="text-lg font-semibold text-white">
                 ₹{calculations.totalCost}
@@ -339,11 +334,11 @@ export const FuelForm = ({
           </div>
 
           {/* Form Content */}
-          <form onSubmit={handleSubmit} className="p-6">
-            <div className="space-y-6">
+          <form onSubmit={handleSubmit} className="pl-6 pr-6 pt-4 pb-4">
+            <div className="space-y-2">
               {/* Basic Info Section */}
               {(expandedSection === "basic" || !expandedSection) && (
-                <div className="space-y-4">
+                <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -356,7 +351,7 @@ export const FuelForm = ({
                         name="vehicleId"
                         value={formData.vehicleId}
                         onChange={handleVehicleChange}
-                        className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                           errors.vehicleId
                             ? "border-red-500"
                             : "border-gray-300 dark:border-gray-700"
@@ -398,7 +393,7 @@ export const FuelForm = ({
                         name="driverId"
                         value={formData.driverId}
                         onChange={handleChange}
-                        className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                           errors.driverId
                             ? "border-red-500"
                             : "border-gray-300 dark:border-gray-700"
@@ -445,7 +440,7 @@ export const FuelForm = ({
                               fuelType: type.id,
                             }))
                           }
-                          className={`relative overflow-hidden p-4 rounded-xl border-2 transition-all ${
+                          className={`relative overflow-hidden p-2 rounded-xl border-2 transition-all ${
                             formData.fuelType === type.id
                               ? `border-blue-500 bg-gradient-to-br ${type.color} bg-opacity-10`
                               : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
@@ -453,7 +448,7 @@ export const FuelForm = ({
                         >
                           <div className="flex flex-col items-center gap-2">
                             <div
-                              className={`p-2 rounded-lg ${
+                              className={`p-1 rounded-lg ${
                                 formData.fuelType === type.id
                                   ? "bg-white/20"
                                   : "bg-gray-100 dark:bg-gray-800"
@@ -483,7 +478,7 @@ export const FuelForm = ({
 
               {/* Fuel Details Section */}
               {expandedSection === "details" && (
-                <div className="space-y-6">
+                <div className="space-y-4">
                   {/* Quantity & Cost */}
                   <div className="grid grid-cols-2 gap-6">
                     <div>
@@ -501,7 +496,7 @@ export const FuelForm = ({
                           onChange={handleChange}
                           step="0.01"
                           min="0"
-                          className={`w-full px-4 py-3 pl-12 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                          className={`w-full px-4 py-2 pl-12 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                             errors.quantity
                               ? "border-red-500"
                               : "border-gray-300 dark:border-gray-700"
@@ -538,7 +533,7 @@ export const FuelForm = ({
                           onChange={handleChange}
                           step="0.01"
                           min="0"
-                          className={`w-full px-4 py-3 pl-12 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                          className={`w-full px-4 py-2 pl-12 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                             errors.cost
                               ? "border-red-500"
                               : "border-gray-300 dark:border-gray-700"
@@ -558,7 +553,7 @@ export const FuelForm = ({
 
                   {/* Odometer Readings */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Odometer Readings
                     </label>
                     <div className="grid grid-cols-2 gap-4">
@@ -571,7 +566,7 @@ export const FuelForm = ({
                           name="previousOdometer"
                           value={formData.previousOdometer}
                           onChange={handleChange}
-                          className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                           placeholder="0"
                         />
                       </div>
@@ -584,7 +579,7 @@ export const FuelForm = ({
                           name="odometerReading"
                           value={formData.odometerReading}
                           onChange={handleChange}
-                          className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                          className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                             errors.odometerReading
                               ? "border-red-500"
                               : "border-gray-300 dark:border-gray-700"
@@ -605,7 +600,7 @@ export const FuelForm = ({
 
               {/* Additional Info Section */}
               {expandedSection === "additional" && (
-                <div className="space-y-6">
+                <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -619,7 +614,7 @@ export const FuelForm = ({
                         name="date"
                         value={formData.date}
                         onChange={handleChange}
-                        className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                           errors.date
                             ? "border-red-500"
                             : "border-gray-300 dark:border-gray-700"
@@ -639,7 +634,7 @@ export const FuelForm = ({
                         name="time"
                         value={formData.time}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                   </div>
@@ -656,7 +651,7 @@ export const FuelForm = ({
                         name="station"
                         value={formData.station}
                         onChange={handleChange}
-                        className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                           errors.station
                             ? "border-red-500"
                             : "border-gray-300 dark:border-gray-700"
@@ -677,7 +672,7 @@ export const FuelForm = ({
                         name="receiptNumber"
                         value={formData.receiptNumber}
                         onChange={handleChange}
-                        className={`w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                           errors.receiptNumber
                             ? "border-red-500"
                             : "border-gray-300 dark:border-gray-700"
@@ -695,8 +690,8 @@ export const FuelForm = ({
                       name="notes"
                       value={formData.notes}
                       onChange={handleChange}
-                      rows="3"
-                      className="w-full px-4 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                      rows="2"
+                      className="w-full px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                       placeholder="Any additional notes about this fuel purchase..."
                     />
                   </div>
@@ -741,7 +736,7 @@ export const FuelForm = ({
                   ) : (
                     <>
                       <Save className="h-4 w-4" />
-                      {isEditing ? "Update Entry" : "Save Entry"}
+                      {isEditing ? "Update" : "Save"}
                     </>
                   )}
                 </button>

@@ -167,11 +167,6 @@ const Header = () => {
                     {user?.branch || "Head Office"}
                   </div> */}
                 </div>
-                <ChevronDown
-                  className={`h-4 w-4 text-gray-400 transition-transform ${
-                    showOrgDropdown ? "rotate-180" : ""
-                  }`}
-                />
               </button>
             </div>
 
@@ -280,37 +275,6 @@ const Header = () => {
                   {/* Menu Items */}
                   <div className="p-2">
                     <div className="space-y-1">
-                      <button
-                        onClick={() => {
-                          setShowProfileDropdown(false);
-                          navigate("/settings/profile");
-                        }}
-                        className="w-full flex items-center justify-between px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200 group"
-                      >
-                        <div className="flex items-center space-x-3">
-                          <div className="p-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg group-hover:bg-blue-100 dark:group-hover:bg-blue-900/50 transition-colors">
-                            <User className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                          </div>
-                          <span className="font-medium">My Profile</span>
-                        </div>
-                        <ChevronRight className="h-4 w-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </button>
-
-                      <button
-                        onClick={() => {
-                          setShowProfileDropdown(false);
-                          navigate("/settings");
-                        }}
-                        className="w-full flex items-center justify-between px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200 group"
-                      >
-                        <div className="flex items-center space-x-3">
-                          <div className="p-2 bg-green-50 dark:bg-green-900/30 rounded-lg group-hover:bg-green-100 dark:group-hover:bg-green-900/50 transition-colors">
-                            <Settings className="h-4 w-4 text-green-600 dark:text-green-400" />
-                          </div>
-                          <span className="font-medium">Account Settings</span>
-                        </div>
-                        <ChevronRight className="h-4 w-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </button>
 
                       {user?.type === "Transporter" && (
                         <button
@@ -322,10 +286,10 @@ const Header = () => {
                         >
                           <div className="flex items-center space-x-3">
                             <div className="p-2 bg-orange-50 dark:bg-orange-900/30 rounded-lg group-hover:bg-orange-100 dark:group-hover:bg-orange-900/50 transition-colors">
-                              <Truck className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                              <Settings className="h-4 w-4 text-orange-600 dark:text-orange-400" />
                             </div>
                             <span className="font-medium">
-                              Transport Settings
+                              Settings
                             </span>
                           </div>
                           <ChevronRight className="h-4 w-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />

@@ -553,7 +553,7 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
       <div className="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between p-2 ml-4 border-b border-gray-200 dark:border-gray-700">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
             {driver ? "Edit Driver" : "Add New Driver"}
           </h2>
@@ -568,7 +568,7 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
 
         <form onSubmit={handleSubmit} className="p-4">
           {/* Tabs Navigation */}
-          <div className="border-b border-gray-200 dark:border-gray-700 mb-6">
+          <div className="border-b border-gray-200 dark:border-gray-700 mb-2">
             <div className="flex space-x-4">
               <button
                 type="button"
@@ -946,30 +946,29 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
 
           {/* Documents Tab */}
           {activeTab === "documents" && (
-            <div className="space-y-4 max-h-[calc(100vh-250px)] overflow-y-auto pr-2">
-              <div className="mb-4">
-                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+            <div className="space-y-4">
+              <div className="mb-3">
+                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">
                   Upload Driver Documents
                 </h3>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Max 5MB per file (JPG, PNG, PDF). Required documents are
-                  marked with *
+                  Max 5MB per file (JPG, PNG, PDF). Required documents are marked with *
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {/* Driver License */}
-                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors">
+                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors">
                   <div className="flex flex-col h-full">
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-xl">📋</span>
+                        <span className="text-lg">📋</span>
                         <div>
                           <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">
                             Driver License *
                             <span className="text-red-500 ml-1">*</span>
                           </h4>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
                             {files.driverLicense?.length || 0} file(s)
                           </p>
                         </div>
@@ -978,63 +977,60 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
 
                     <div className="flex-1">
                       {files.driverLicense && files.driverLicense.length > 0 ? (
-                        <div className="space-y-2 max-h-32 overflow-y-auto pr-1">
+                        <div className="space-y-1 max-h-24 overflow-y-auto pr-1">
                           {files.driverLicense.map((file) => (
                             <div
                               key={file.id}
-                              className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700/50 rounded"
+                              className="flex items-center justify-between p-1.5 bg-gray-50 dark:bg-gray-700/50 rounded text-xs"
                             >
-                              <div className="flex items-center gap-2 flex-1 min-w-0">
-                                <FileText className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                                <FileText className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
                                 <div className="min-w-0">
-                                  <p className="text-sm text-gray-700 dark:text-gray-300 truncate">
+                                  <p className="text-xs text-gray-700 dark:text-gray-300 truncate">
                                     {file.name}
                                   </p>
-                                  <p className="text-xs text-gray-500">
+                                  <p className="text-[10px] text-gray-500">
                                     {formatFileSize(file.size)}
                                   </p>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-1 flex-shrink-0">
+                              <div className="flex items-center gap-0.5 flex-shrink-0">
                                 <a
                                   href={file.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
+                                  className="p-0.5 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
                                   title="Preview"
                                 >
-                                  <Eye className="h-4 w-4 text-gray-500" />
+                                  <Eye className="h-3.5 w-3.5 text-gray-500" />
                                 </a>
                                 <button
                                   type="button"
                                   onClick={() =>
                                     removeFile("driverLicense", file.id)
                                   }
-                                  className="p-1 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-500"
+                                  className="p-0.5 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-500"
                                   disabled={isSubmitting}
                                   title="Remove"
                                 >
-                                  <Trash2 className="h-4 w-4" />
+                                  <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <div className="text-center py-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg h-full flex flex-col justify-center items-center">
-                          <File className="h-10 w-10 text-gray-400 mb-3" />
-                          <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                        <div className="text-center py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
+                          <File className="h-8 w-8 text-gray-400 mx-auto mb-1" />
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
                             No files uploaded
-                          </p>
-                          <p className="text-xs text-gray-400 dark:text-gray-500">
-                            Click below to upload
                           </p>
                         </div>
                       )}
                     </div>
 
-                    <label className="mt-4 text-sm px-3 py-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors font-medium text-center">
-                      <Plus className="h-4 w-4 inline mr-2" />
+                    <label className="mt-2 text-xs px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors font-medium text-center">
+                      <Plus className="h-3 w-3 inline mr-1" />
                       Add File
                       <input
                         type="file"
@@ -1046,7 +1042,7 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
                       />
                     </label>
                     {errors.driverLicense && (
-                      <p className="text-xs text-red-500 mt-2 text-center">
+                      <p className="text-[10px] text-red-500 mt-1 text-center">
                         {errors.driverLicense}
                       </p>
                     )}
@@ -1054,17 +1050,17 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
                 </div>
 
                 {/* Aadhar Card */}
-                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors">
+                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors">
                   <div className="flex flex-col h-full">
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-xl">🆔</span>
+                        <span className="text-lg">🆔</span>
                         <div>
                           <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">
                             Aadhar Card *
                             <span className="text-red-500 ml-1">*</span>
                           </h4>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
                             {files.aadharCard?.length || 0} file(s)
                           </p>
                         </div>
@@ -1073,63 +1069,60 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
 
                     <div className="flex-1">
                       {files.aadharCard && files.aadharCard.length > 0 ? (
-                        <div className="space-y-2 max-h-32 overflow-y-auto pr-1">
+                        <div className="space-y-1 max-h-24 overflow-y-auto pr-1">
                           {files.aadharCard.map((file) => (
                             <div
                               key={file.id}
-                              className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700/50 rounded"
+                              className="flex items-center justify-between p-1.5 bg-gray-50 dark:bg-gray-700/50 rounded text-xs"
                             >
-                              <div className="flex items-center gap-2 flex-1 min-w-0">
-                                <FileText className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                                <FileText className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
                                 <div className="min-w-0">
-                                  <p className="text-sm text-gray-700 dark:text-gray-300 truncate">
+                                  <p className="text-xs text-gray-700 dark:text-gray-300 truncate">
                                     {file.name}
                                   </p>
-                                  <p className="text-xs text-gray-500">
+                                  <p className="text-[10px] text-gray-500">
                                     {formatFileSize(file.size)}
                                   </p>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-1 flex-shrink-0">
+                              <div className="flex items-center gap-0.5 flex-shrink-0">
                                 <a
                                   href={file.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
+                                  className="p-0.5 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
                                   title="Preview"
                                 >
-                                  <Eye className="h-4 w-4 text-gray-500" />
+                                  <Eye className="h-3.5 w-3.5 text-gray-500" />
                                 </a>
                                 <button
                                   type="button"
                                   onClick={() =>
                                     removeFile("aadharCard", file.id)
                                   }
-                                  className="p-1 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-500"
+                                  className="p-0.5 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-500"
                                   disabled={isSubmitting}
                                   title="Remove"
                                 >
-                                  <Trash2 className="h-4 w-4" />
+                                  <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <div className="text-center py-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg h-full flex flex-col justify-center items-center">
-                          <File className="h-10 w-10 text-gray-400 mb-3" />
-                          <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                        <div className="text-center py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
+                          <File className="h-8 w-8 text-gray-400 mx-auto mb-1" />
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
                             No files uploaded
-                          </p>
-                          <p className="text-xs text-gray-400 dark:text-gray-500">
-                            Click below to upload
                           </p>
                         </div>
                       )}
                     </div>
 
-                    <label className="mt-4 text-sm px-3 py-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors font-medium text-center">
-                      <Plus className="h-4 w-4 inline mr-2" />
+                    <label className="mt-2 text-xs px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors font-medium text-center">
+                      <Plus className="h-3 w-3 inline mr-1" />
                       Add File
                       <input
                         type="file"
@@ -1141,7 +1134,7 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
                       />
                     </label>
                     {errors.aadharCard && (
-                      <p className="text-xs text-red-500 mt-2 text-center">
+                      <p className="text-[10px] text-red-500 mt-1 text-center">
                         {errors.aadharCard}
                       </p>
                     )}
@@ -1149,17 +1142,17 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
                 </div>
 
                 {/* Passport Photo */}
-                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors">
+                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors">
                   <div className="flex flex-col h-full">
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-xl">📸</span>
+                        <span className="text-lg">📸</span>
                         <div>
                           <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">
                             Passport Photo *
                             <span className="text-red-500 ml-1">*</span>
                           </h4>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
                             {files.passportPhoto?.length || 0} file(s)
                           </p>
                         </div>
@@ -1168,63 +1161,60 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
 
                     <div className="flex-1">
                       {files.passportPhoto && files.passportPhoto.length > 0 ? (
-                        <div className="space-y-2 max-h-32 overflow-y-auto pr-1">
+                        <div className="space-y-1 max-h-24 overflow-y-auto pr-1">
                           {files.passportPhoto.map((file) => (
                             <div
                               key={file.id}
-                              className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700/50 rounded"
+                              className="flex items-center justify-between p-1.5 bg-gray-50 dark:bg-gray-700/50 rounded text-xs"
                             >
-                              <div className="flex items-center gap-2 flex-1 min-w-0">
-                                <FileText className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                                <FileText className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
                                 <div className="min-w-0">
-                                  <p className="text-sm text-gray-700 dark:text-gray-300 truncate">
+                                  <p className="text-xs text-gray-700 dark:text-gray-300 truncate">
                                     {file.name}
                                   </p>
-                                  <p className="text-xs text-gray-500">
+                                  <p className="text-[10px] text-gray-500">
                                     {formatFileSize(file.size)}
                                   </p>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-1 flex-shrink-0">
+                              <div className="flex items-center gap-0.5 flex-shrink-0">
                                 <a
                                   href={file.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
+                                  className="p-0.5 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
                                   title="Preview"
                                 >
-                                  <Eye className="h-4 w-4 text-gray-500" />
+                                  <Eye className="h-3.5 w-3.5 text-gray-500" />
                                 </a>
                                 <button
                                   type="button"
                                   onClick={() =>
                                     removeFile("passportPhoto", file.id)
                                   }
-                                  className="p-1 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-500"
+                                  className="p-0.5 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-500"
                                   disabled={isSubmitting}
                                   title="Remove"
                                 >
-                                  <Trash2 className="h-4 w-4" />
+                                  <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <div className="text-center py-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg h-full flex flex-col justify-center items-center">
-                          <File className="h-10 w-10 text-gray-400 mb-3" />
-                          <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                        <div className="text-center py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
+                          <File className="h-8 w-8 text-gray-400 mx-auto mb-1" />
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
                             No files uploaded
-                          </p>
-                          <p className="text-xs text-gray-400 dark:text-gray-500">
-                            Click below to upload
                           </p>
                         </div>
                       )}
                     </div>
 
-                    <label className="mt-4 text-sm px-3 py-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors font-medium text-center">
-                      <Plus className="h-4 w-4 inline mr-2" />
+                    <label className="mt-2 text-xs px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors font-medium text-center">
+                      <Plus className="h-3 w-3 inline mr-1" />
                       Add File
                       <input
                         type="file"
@@ -1235,7 +1225,7 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
                       />
                     </label>
                     {errors.passportPhoto && (
-                      <p className="text-xs text-red-500 mt-2 text-center">
+                      <p className="text-[10px] text-red-500 mt-1 text-center">
                         {errors.passportPhoto}
                       </p>
                     )}
@@ -1243,16 +1233,16 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
                 </div>
 
                 {/* panCard Card */}
-                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors">
+                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors">
                   <div className="flex flex-col h-full">
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-xl">💳</span>
+                        <span className="text-lg">💳</span>
                         <div>
                           <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                            panCard Card
+                            PAN Card
                           </h4>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
                             {files.panCard?.length || 0} file(s)
                           </p>
                         </div>
@@ -1261,61 +1251,58 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
 
                     <div className="flex-1">
                       {files.panCard && files.panCard.length > 0 ? (
-                        <div className="space-y-2 max-h-32 overflow-y-auto pr-1">
+                        <div className="space-y-1 max-h-24 overflow-y-auto pr-1">
                           {files.panCard.map((file) => (
                             <div
                               key={file.id}
-                              className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700/50 rounded"
+                              className="flex items-center justify-between p-1.5 bg-gray-50 dark:bg-gray-700/50 rounded text-xs"
                             >
-                              <div className="flex items-center gap-2 flex-1 min-w-0">
-                                <FileText className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                                <FileText className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
                                 <div className="min-w-0">
-                                  <p className="text-sm text-gray-700 dark:text-gray-300 truncate">
+                                  <p className="text-xs text-gray-700 dark:text-gray-300 truncate">
                                     {file.name}
                                   </p>
-                                  <p className="text-xs text-gray-500">
+                                  <p className="text-[10px] text-gray-500">
                                     {formatFileSize(file.size)}
                                   </p>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-1 flex-shrink-0">
+                              <div className="flex items-center gap-0.5 flex-shrink-0">
                                 <a
                                   href={file.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
+                                  className="p-0.5 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
                                   title="Preview"
                                 >
-                                  <Eye className="h-4 w-4 text-gray-500" />
+                                  <Eye className="h-3.5 w-3.5 text-gray-500" />
                                 </a>
                                 <button
                                   type="button"
                                   onClick={() => removeFile("panCard", file.id)}
-                                  className="p-1 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-500"
+                                  className="p-0.5 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-500"
                                   disabled={isSubmitting}
                                   title="Remove"
                                 >
-                                  <Trash2 className="h-4 w-4" />
+                                  <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <div className="text-center py-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg h-full flex flex-col justify-center items-center">
-                          <File className="h-10 w-10 text-gray-400 mb-3" />
-                          <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                        <div className="text-center py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
+                          <File className="h-8 w-8 text-gray-400 mx-auto mb-1" />
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
                             No files uploaded
-                          </p>
-                          <p className="text-xs text-gray-400 dark:text-gray-500">
-                            Click below to upload
                           </p>
                         </div>
                       )}
                     </div>
 
-                    <label className="mt-4 text-sm px-3 py-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors font-medium text-center">
-                      <Plus className="h-4 w-4 inline mr-2" />
+                    <label className="mt-2 text-xs px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors font-medium text-center">
+                      <Plus className="h-3 w-3 inline mr-1" />
                       Add File
                       <input
                         type="file"
@@ -1330,16 +1317,16 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
                 </div>
 
                 {/* Experience Certificate */}
-                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors">
+                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors">
                   <div className="flex flex-col h-full">
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-xl">📜</span>
+                        <span className="text-lg">📜</span>
                         <div>
                           <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">
                             Experience Certificate
                           </h4>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
                             {files.experienceCertificate?.length || 0} file(s)
                           </p>
                         </div>
@@ -1349,63 +1336,60 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
                     <div className="flex-1">
                       {files.experienceCertificate &&
                         files.experienceCertificate.length > 0 ? (
-                        <div className="space-y-2 max-h-32 overflow-y-auto pr-1">
+                        <div className="space-y-1 max-h-24 overflow-y-auto pr-1">
                           {files.experienceCertificate.map((file) => (
                             <div
                               key={file.id}
-                              className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700/50 rounded"
+                              className="flex items-center justify-between p-1.5 bg-gray-50 dark:bg-gray-700/50 rounded text-xs"
                             >
-                              <div className="flex items-center gap-2 flex-1 min-w-0">
-                                <FileText className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                                <FileText className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
                                 <div className="min-w-0">
-                                  <p className="text-sm text-gray-700 dark:text-gray-300 truncate">
+                                  <p className="text-xs text-gray-700 dark:text-gray-300 truncate">
                                     {file.name}
                                   </p>
-                                  <p className="text-xs text-gray-500">
+                                  <p className="text-[10px] text-gray-500">
                                     {formatFileSize(file.size)}
                                   </p>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-1 flex-shrink-0">
+                              <div className="flex items-center gap-0.5 flex-shrink-0">
                                 <a
                                   href={file.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
+                                  className="p-0.5 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
                                   title="Preview"
                                 >
-                                  <Eye className="h-4 w-4 text-gray-500" />
+                                  <Eye className="h-3.5 w-3.5 text-gray-500" />
                                 </a>
                                 <button
                                   type="button"
                                   onClick={() =>
                                     removeFile("experienceCertificate", file.id)
                                   }
-                                  className="p-1 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-500"
+                                  className="p-0.5 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-500"
                                   disabled={isSubmitting}
                                   title="Remove"
                                 >
-                                  <Trash2 className="h-4 w-4" />
+                                  <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <div className="text-center py-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg h-full flex flex-col justify-center items-center">
-                          <File className="h-10 w-10 text-gray-400 mb-3" />
-                          <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                        <div className="text-center py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
+                          <File className="h-8 w-8 text-gray-400 mx-auto mb-1" />
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
                             No files uploaded
-                          </p>
-                          <p className="text-xs text-gray-400 dark:text-gray-500">
-                            Click below to upload
                           </p>
                         </div>
                       )}
                     </div>
 
-                    <label className="mt-4 text-sm px-3 py-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors font-medium text-center">
-                      <Plus className="h-4 w-4 inline mr-2" />
+                    <label className="mt-2 text-xs px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors font-medium text-center">
+                      <Plus className="h-3 w-3 inline mr-1" />
                       Add File
                       <input
                         type="file"
@@ -1422,16 +1406,16 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
                 </div>
 
                 {/* Medical Certificate */}
-                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors">
+                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors">
                   <div className="flex flex-col h-full">
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-xl">🏥</span>
+                        <span className="text-lg">🏥</span>
                         <div>
                           <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">
                             Medical Certificate
                           </h4>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
                             {files.medicalCertificate?.length || 0} file(s)
                           </p>
                         </div>
@@ -1441,63 +1425,60 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
                     <div className="flex-1">
                       {files.medicalCertificate &&
                         files.medicalCertificate.length > 0 ? (
-                        <div className="space-y-2 max-h-32 overflow-y-auto pr-1">
+                        <div className="space-y-1 max-h-24 overflow-y-auto pr-1">
                           {files.medicalCertificate.map((file) => (
                             <div
                               key={file.id}
-                              className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700/50 rounded"
+                              className="flex items-center justify-between p-1.5 bg-gray-50 dark:bg-gray-700/50 rounded text-xs"
                             >
-                              <div className="flex items-center gap-2 flex-1 min-w-0">
-                                <FileText className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                                <FileText className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
                                 <div className="min-w-0">
-                                  <p className="text-sm text-gray-700 dark:text-gray-300 truncate">
+                                  <p className="text-xs text-gray-700 dark:text-gray-300 truncate">
                                     {file.name}
                                   </p>
-                                  <p className="text-xs text-gray-500">
+                                  <p className="text-[10px] text-gray-500">
                                     {formatFileSize(file.size)}
                                   </p>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-1 flex-shrink-0">
+                              <div className="flex items-center gap-0.5 flex-shrink-0">
                                 <a
                                   href={file.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
+                                  className="p-0.5 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"
                                   title="Preview"
                                 >
-                                  <Eye className="h-4 w-4 text-gray-500" />
+                                  <Eye className="h-3.5 w-3.5 text-gray-500" />
                                 </a>
                                 <button
                                   type="button"
                                   onClick={() =>
                                     removeFile("medicalCertificate", file.id)
                                   }
-                                  className="p-1 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-500"
+                                  className="p-0.5 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-red-500"
                                   disabled={isSubmitting}
                                   title="Remove"
                                 >
-                                  <Trash2 className="h-4 w-4" />
+                                  <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <div className="text-center py-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg h-full flex flex-col justify-center items-center">
-                          <File className="h-10 w-10 text-gray-400 mb-3" />
-                          <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                        <div className="text-center py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
+                          <File className="h-8 w-8 text-gray-400 mx-auto mb-1" />
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
                             No files uploaded
-                          </p>
-                          <p className="text-xs text-gray-400 dark:text-gray-500">
-                            Click below to upload
                           </p>
                         </div>
                       )}
                     </div>
 
-                    <label className="mt-4 text-sm px-3 py-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors font-medium text-center">
-                      <Plus className="h-4 w-4 inline mr-2" />
+                    <label className="mt-2 text-xs px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors font-medium text-center">
+                      <Plus className="h-3 w-3 inline mr-1" />
                       Add File
                       <input
                         type="file"
@@ -1517,7 +1498,7 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
           )}
 
           {/* Form Actions */}
-          <div className="flex justify-between items-center pt-4 mt-6 border-t border-gray-200 dark:border-gray-700">
+          <div className="flex justify-between items-center pt-2 mt-4 border-t border-gray-200 dark:border-gray-700">
             <div className="flex gap-2">
               <button
                 type="button"
@@ -1571,7 +1552,7 @@ const DriverForm = ({ driver, onSave, onCancel, isOpen, showNotification }) => {
                 ) : (
                   <>
                     <Save className="h-4 w-4" />
-                    {driver ? "Update Driver" : "Add Driver"}
+                    {driver ? "Update" : "Save"}
                   </>
                 )}
               </button>
@@ -1939,664 +1920,662 @@ const DriverManagement = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
-      {/* Notification */}
-      {notification.message && (
-        <div
-          className={`fixed top-4 right-4 z-50 px-4 py-2 rounded-lg shadow-lg ${notification.type === "error"
-            ? "bg-red-100 text-red-800 border border-red-200"
-            : notification.type === "success"
-              ? "bg-green-100 text-green-800 border border-green-200"
-              : "bg-blue-100 text-blue-800 border border-blue-200"
-            }`}
-        >
-          {notification.message}
-        </div>
-      )}
-
-      {/* Header Section */}
-      <div className="mb-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <div className="p-1.5 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-              </div>
-              Driver Management
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400 text-sm mt-0.5">
-              Manage drivers, assignments, and performance tracking
-            </p>
-          </div>
-          <button
-            onClick={handleAddNew}
-            className="mt-3 sm:mt-0 inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2.5 rounded-lg transition-colors text-sm"
+      <div className="max-w-7xl mx-auto px-4">
+        {/* Notification */}
+        {notification.message && (
+          <div
+            className={`fixed top-4 right-4 z-50 px-4 py-2 rounded-lg shadow-lg ${notification.type === "error"
+              ? "bg-red-100 text-red-800 border border-red-200"
+              : notification.type === "success"
+                ? "bg-green-100 text-green-800 border border-green-200"
+                : "bg-blue-100 text-blue-800 border border-blue-200"
+              }`}
           >
-            <Plus className="h-4 w-4" />
-            Add New Driver
-          </button>
-        </div>
-      </div>
+            {notification.message}
+          </div>
+        )}
 
-      {/* Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between">
+        {/* Header Section */}
+        <div className="mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                Total Drivers
-              </p>
-              <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
-                {stats.total}
-              </p>
+              <h1 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <div className="p-1.5 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                  <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                </div>
+                Driver Management
+              </h1>
             </div>
-            <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-              <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                Active Drivers
-              </p>
-              <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
-                {stats.active}
-              </p>
-            </div>
-            <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
-              <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                Leave
-              </p>
-              <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
-                {stats.onLeave}
-              </p>
-            </div>
-            <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
-              <Clock className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                Licenses Expiring
-              </p>
-              <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
-                {stats.licensesExpiring}
-              </p>
-            </div>
-            <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg">
-              <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Filters and Actions */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg p-3 shadow-sm border border-gray-200 dark:border-gray-700 mb-3">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div className="flex flex-col sm:flex-row gap-3 flex-1">
-            {/* Search */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-              <input
-                type="text"
-                placeholder="Search by name, phone, license number..."
-                className="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-
-            <div className="relative">
-              <select
-                className="appearance-none bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1.5 pr-7 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-              >
-                <option value="all">All Status</option>
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-                <option value="On Duty">On Duty</option>
-                <option value="On Trip">On Trip</option>
-                <option value="Available">Available</option>
-              </select>
-              <ChevronDown className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 h-3.5 w-3.5 pointer-events-none" />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
             <button
-              onClick={() => setShowImportModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+              onClick={handleAddNew}
+              className="mt-2 sm:mt-0 inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg transition-colors text-sm"
             >
-              <Upload className="h-3.5 w-3.5" />
-              Import
+              <Plus className="h-4 w-4" />
+              Add
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Drivers Table */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-600">
-              <tr>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Driver Details
-                </th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Status & Performance
-                </th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Contact & Vehicle
-                </th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Documents
-                </th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  License Expiry
-                </th>
-                <th className="px-4 py-2.5 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-              {paginatedDrivers.map((driver) => (
-                <tr
-                  key={driver.id}
-                  className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-                >
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="p-1.5 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                        <User className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                      </div>
-                      <div>
-                        <div className="font-semibold text-sm text-gray-900 dark:text-white">
-                          {driver.name || "N/A"}
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400">
-                          {driver.experience || "N/A"} experience
-                        </div>
-                        <div className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-                          Joined: {formatDate(driver.joinedDate)}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="space-y-1">
-                      {getStatusBadge(driver.status)}
-                      <div
-                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium ${getPerformanceBadge(
-                          driver.performance
-                        )}`}
-                      >
-                        <Award className="h-2.5 w-2.5" />
-                        {driver.performance || "N/A"}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-1 text-sm text-gray-900 dark:text-white">
-                        <Phone className="h-3 w-3" />
-                        {driver.phone ? formatPhone(driver.phone) : "N/A"}
-                      </div>
-                      <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-                        <Car className="h-3 w-3" />
-                        {driver.assignedVehicle || "Not Assigned"}
-                      </div>
-                      <div className="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500">
-                        <MapPin className="h-3 w-3" />
-                        {driver.currentLocation || "N/A"}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    {getDocumentIcons(driver.documents)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div
-                      className={`text-sm font-medium ${!driver.licenseExpiry
-                        ? "text-gray-500"
-                        : new Date(driver.licenseExpiry) < new Date()
-                          ? "text-red-600 dark:text-red-400"
-                          : new Date(driver.licenseExpiry) <
-                            new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-                            ? "text-orange-600 dark:text-orange-400"
-                            : "text-green-600 dark:text-green-400"
-                        }`}
-                    >
-                      {driver.licenseExpiry
-                        ? formatDate(driver.licenseExpiry)
-                        : "N/A"}
-                    </div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[150px]">
-                      {driver.licenseNumber || "No license"}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button
-                        onClick={() => setViewDriver(driver)}
-                        className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-                        title="View Details"
-                      >
-                        <Eye className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        onClick={() => handleEdit(driver)}
-                        className="p-1 text-gray-400 hover:text-blue-600 transition-colors"
-                        title="Edit Driver"
-                      >
-                        <Edit className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between px-4 py-2.5 border-t dark:border-gray-700">
-              <p className="text-xs text-gray-500">
-                Page {currentPage} of {totalPages}
-              </p>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-                  disabled={currentPage === 1}
-                  className="px-2.5 py-1 text-xs border rounded disabled:opacity-50"
-                >
-                  Previous
-                </button>
-
-                {Array.from({ length: totalPages }, (_, i) => i + 1)
-                  .slice(
-                    Math.max(0, currentPage - 2),
-                    Math.min(totalPages, currentPage + 1)
-                  )
-                  .map((page) => (
-                    <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-2.5 py-1 text-xs border rounded ${currentPage === page
-                        ? "bg-blue-600 text-white"
-                        : "hover:bg-gray-100 dark:hover:bg-gray-700"
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  ))}
-
-                <button
-                  onClick={() =>
-                    setCurrentPage((p) => Math.min(p + 1, totalPages))
-                  }
-                  disabled={currentPage === totalPages}
-                  className="px-2.5 py-1 text-xs border rounded disabled:opacity-50"
-                >
-                  Next
-                </button>
+        {/* Stats Overview */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                  Total Drivers
+                </p>
+                <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
+                  {stats.total}
+                </p>
               </div>
+              <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                  Active Drivers
+                </p>
+                <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
+                  {stats.active}
+                </p>
+              </div>
+              <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
+                <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                  Leave
+                </p>
+                <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
+                  {stats.onLeave}
+                </p>
+              </div>
+              <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
+                <Clock className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                  Licenses Expiring
+                </p>
+                <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
+                  {stats.licensesExpiring}
+                </p>
+              </div>
+              <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg">
+                <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Filters and Actions */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-3 shadow-sm border border-gray-200 dark:border-gray-700 mb-3">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div className="flex flex-col sm:flex-row gap-3 flex-1">
+              {/* Search */}
+              <div className="relative flex-1 max-w-md">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <input
+                  type="text"
+                  placeholder="Search by name, phone, license number..."
+                  className="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+
+              <div className="relative">
+                <select
+                  className="appearance-none bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1.5 pr-7 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                  <option value="all">All Status</option>
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                  <option value="On Duty">On Duty</option>
+                  <option value="On Trip">On Trip</option>
+                  <option value="Available">Available</option>
+                </select>
+                <ChevronDown className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 h-3.5 w-3.5 pointer-events-none" />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setShowImportModal(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                Import
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Drivers Table */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-600">
+                <tr>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Driver Details
+                  </th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Status & Performance
+                  </th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Contact & Vehicle
+                  </th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Documents
+                  </th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    License Expiry
+                  </th>
+                  <th className="px-4 py-2.5 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                {paginatedDrivers.map((driver) => (
+                  <tr
+                    key={driver.id}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                  >
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-1.5 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                          <User className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                        </div>
+                        <div>
+                          <div className="font-semibold text-sm text-gray-900 dark:text-white">
+                            {driver.name || "N/A"}
+                          </div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400">
+                            {driver.experience || "N/A"} experience
+                          </div>
+                          <div className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+                            Joined: {formatDate(driver.joinedDate)}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="space-y-1">
+                        {getStatusBadge(driver.status)}
+                        <div
+                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium ${getPerformanceBadge(
+                            driver.performance
+                          )}`}
+                        >
+                          <Award className="h-2.5 w-2.5" />
+                          {driver.performance || "N/A"}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-1 text-sm text-gray-900 dark:text-white">
+                          <Phone className="h-3 w-3" />
+                          {driver.phone ? formatPhone(driver.phone) : "N/A"}
+                        </div>
+                        {/* <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                          <Car className="h-3 w-3" />
+                          {driver.assignedVehicle || "Not Assigned"}
+                        </div> */}
+                        <div className="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500">
+                          <MapPin className="h-3 w-3" />
+                          {driver.currentLocation || "N/A"}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      {getDocumentIcons(driver.documents)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div
+                        className={`text-sm font-medium ${!driver.licenseExpiry
+                          ? "text-gray-500"
+                          : new Date(driver.licenseExpiry) < new Date()
+                            ? "text-red-600 dark:text-red-400"
+                            : new Date(driver.licenseExpiry) <
+                              new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+                              ? "text-orange-600 dark:text-orange-400"
+                              : "text-green-600 dark:text-green-400"
+                          }`}
+                      >
+                        {driver.licenseExpiry
+                          ? formatDate(driver.licenseExpiry)
+                          : "N/A"}
+                      </div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[150px]">
+                        {driver.licenseNumber || "No license"}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => setViewDriver(driver)}
+                          className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                          title="View Details"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleEdit(driver)}
+                          className="p-1 text-gray-400 hover:text-blue-600 transition-colors"
+                          title="Edit Driver"
+                        >
+                          <Edit className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between px-4 py-2.5 border-t dark:border-gray-700">
+                <p className="text-xs text-gray-500">
+                  Page {currentPage} of {totalPages}
+                </p>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                    disabled={currentPage === 1}
+                    className="px-2.5 py-1 text-xs border rounded disabled:opacity-50"
+                  >
+                    Previous
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, i) => i + 1)
+                    .slice(
+                      Math.max(0, currentPage - 2),
+                      Math.min(totalPages, currentPage + 1)
+                    )
+                    .map((page) => (
+                      <button
+                        key={page}
+                        onClick={() => setCurrentPage(page)}
+                        className={`px-2.5 py-1 text-xs border rounded ${currentPage === page
+                          ? "bg-blue-600 text-white"
+                          : "hover:bg-gray-100 dark:hover:bg-gray-700"
+                          }`}
+                      >
+                        {page}
+                      </button>
+                    ))}
+
+                  <button
+                    onClick={() =>
+                      setCurrentPage((p) => Math.min(p + 1, totalPages))
+                    }
+                    disabled={currentPage === totalPages}
+                    className="px-2.5 py-1 text-xs border rounded disabled:opacity-50"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Empty State */}
+          {filteredDrivers.length === 0 && !loading && (
+            <div className="text-center py-8">
+              <User className="h-10 w-10 text-gray-400 mx-auto mb-3" />
+              <h3 className="text-base font-medium text-gray-900 dark:text-white mb-1">
+                No drivers found
+              </h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                {searchTerm || statusFilter !== "all"
+                  ? "Try adjusting your search or filter criteria"
+                  : "Add your first driver to get started"}
+              </p>
+              <button
+                onClick={handleAddNew}
+                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg transition-colors text-sm"
+              >
+                <Plus className="h-4 w-4" />
+                Add Your First Driver
+              </button>
+            </div>
+          )}
+
+          {/* Loading State */}
+          {loading && drivers.length > 0 && (
+            <div className="text-center py-6">
+              <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5">
+                Loading more drivers...
+              </p>
             </div>
           )}
         </div>
 
-        {/* Empty State */}
-        {filteredDrivers.length === 0 && !loading && (
-          <div className="text-center py-8">
-            <User className="h-10 w-10 text-gray-400 mx-auto mb-3" />
-            <h3 className="text-base font-medium text-gray-900 dark:text-white mb-1">
-              No drivers found
-            </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
-              {searchTerm || statusFilter !== "all"
-                ? "Try adjusting your search or filter criteria"
-                : "Add your first driver to get started"}
-            </p>
-            <button
-              onClick={handleAddNew}
-              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg transition-colors text-sm"
-            >
-              <Plus className="h-4 w-4" />
-              Add Your First Driver
-            </button>
+        {/* Driver Form Modal */}
+        <DriverForm
+          driver={editingDriver}
+          onSave={handleFormSave}
+          onCancel={handleFormCancel}
+          isOpen={showForm}
+          showNotification={showNotification}
+        />
+
+        {/* Delete Confirmation Modal */}
+        {deleteConfirm && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-5 w-full max-w-md">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="p-1.5 bg-red-100 dark:bg-red-900/30 rounded-lg">
+                  <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  Delete Driver
+                </h3>
+              </div>
+
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                Are you sure you want to delete driver{" "}
+                <strong>{deleteConfirm.name}</strong>? This action cannot be
+                undone.
+              </p>
+
+              <div className="flex justify-end gap-2">
+                <button
+                  onClick={() => setDeleteConfirm(null)}
+                  className="px-3.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => handleDeleteDriver(deleteConfirm.id)}
+                  className="px-3.5 py-1.5 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center gap-1.5"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Delete Driver
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
-        {/* Loading State */}
-        {loading && drivers.length > 0 && (
-          <div className="text-center py-6">
-            <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5">
-              Loading more drivers...
-            </p>
-          </div>
-        )}
-      </div>
+        {/* Driver Details Modal */}
+        {viewDriver && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white dark:bg-gray-800 rounded-xl w-full max-w-4xl shadow-xl">
 
-      {/* Driver Form Modal */}
-      <DriverForm
-        driver={editingDriver}
-        onSave={handleFormSave}
-        onCancel={handleFormCancel}
-        isOpen={showForm}
-        showNotification={showNotification}
-      />
-
-      {/* Delete Confirmation Modal */}
-      {deleteConfirm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-5 w-full max-w-md">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="p-1.5 bg-red-100 dark:bg-red-900/30 rounded-lg">
-                <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                Delete Driver
-              </h3>
-            </div>
-
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-              Are you sure you want to delete driver{" "}
-              <strong>{deleteConfirm.name}</strong>? This action cannot be
-              undone.
-            </p>
-
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={() => setDeleteConfirm(null)}
-                className="px-3.5 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => handleDeleteDriver(deleteConfirm.id)}
-                className="px-3.5 py-1.5 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors flex items-center gap-1.5"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                Delete Driver
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Driver Details Modal */}
-      {viewDriver && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-xl w-full max-w-4xl shadow-xl">
-
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b dark:border-gray-700">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                Driver Details
-              </h2>
-              <button
-                onClick={() => setViewDriver(null)}
-                className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Content */}
-            <div className="p-4 space-y-4">
-
-              {/* Avatar + Name */}
-              <div className="flex items-center gap-3 pb-3 border-b dark:border-gray-700">
-                <div className="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                  <User className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                </div>
-
-                <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                    {viewDriver.name}
-                  </h3>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    {getStatusBadge(viewDriver.status)}
-                    <span className="text-xs text-gray-500">
-                      • {viewDriver.assignedVehicle || "Not Assigned"}
-                    </span>
-                  </div>
-                </div>
+              {/* Header */}
+              <div className="flex items-center justify-between px-4 py-3 border-b dark:border-gray-700">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  Driver Details
+                </h2>
+                <button
+                  onClick={() => setViewDriver(null)}
+                  className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
 
-              {/* Personal Info */}
-              <div>
-                <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                  Personal Information
-                </h4>
+              {/* Content */}
+              <div className="p-4 space-y-4">
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
-                  <div className="space-y-1.5">
-                    <Info label="Name" value={viewDriver.name} />
-                    <Info label="Phone" value={formatPhone(viewDriver.phone)} />
-                    <Info label="Email" value={viewDriver.email || "N/A"} />
-                    <Info label="Blood Group" value={viewDriver.bloodGroup || "N/A"} />
+                {/* Avatar + Name */}
+                <div className="flex items-center gap-3 pb-3 border-b dark:border-gray-700">
+                  <div className="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                    <User className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                   </div>
 
-                  <div className="space-y-1.5">
-                    <Info
-                      label="Status"
-                      value={getStatusBadge(viewDriver.status)}
-                      isNode
-                    />
-                    <Info label="Experience" value={viewDriver.experience || "N/A"} />
-                    <Info label="Salary" value={viewDriver.salary || "N/A"} />
-                    <Info label="Joined" value={formatDate(viewDriver.joinedDate)} />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Info label="License No" value={viewDriver.licenseNumber} />
-                    <Info
-                      label="License Expiry"
-                      value={formatDate(viewDriver.licenseExpiry)}
-                    />
-                    <Info label="Aadhar" value={viewDriver.aadharNumber || "N/A"} />
-                    <Info
-                      label="Vehicle"
-                      value={viewDriver.assignedVehicle || "Not Assigned"}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Contact Info */}
-              <div>
-                <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                  Contact Details
-                </h4>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                  <Info label="Address" value={viewDriver.address || "N/A"} />
-                  <Info
-                    label="Emergency Contact"
-                    value={formatPhone(viewDriver.emergencyContact) || "N/A"}
-                  />
-                </div>
-              </div>
-
-              {/* Documents */}
-              <div>
-                <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                  Documents
-                </h4>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {viewDriver.documents?.length ? (
-                    viewDriver.documents.map((doc, i) => (
-                      <span
-                        key={i}
-                        className="px-2 py-0.5 text-xs rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-900/30"
-                      >
-                        {doc}
+                  <div className="flex-1">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                      {viewDriver.name}
+                    </h3>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      {getStatusBadge(viewDriver.status)}
+                      <span className="text-xs text-gray-500">
+                        • {viewDriver.assignedVehicle || "Not Assigned"}
                       </span>
-                    ))
-                  ) : (
-                    <span className="text-xs text-gray-400">
-                      No documents uploaded
+                    </div>
+                  </div>
+                </div>
+
+                {/* Personal Info */}
+                <div>
+                  <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                    Personal Information
+                  </h4>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                    <div className="space-y-1.5">
+                      <Info label="Name" value={viewDriver.name} />
+                      <Info label="Phone" value={formatPhone(viewDriver.phone)} />
+                      <Info label="Email" value={viewDriver.email || "N/A"} />
+                      <Info label="Blood Group" value={viewDriver.bloodGroup || "N/A"} />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Info
+                        label="Status"
+                        value={getStatusBadge(viewDriver.status)}
+                        isNode
+                      />
+                      <Info label="Experience" value={viewDriver.experience || "N/A"} />
+                      <Info label="Salary" value={viewDriver.salary || "N/A"} />
+                      <Info label="Joined" value={formatDate(viewDriver.joinedDate)} />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Info label="License No" value={viewDriver.licenseNumber} />
+                      <Info
+                        label="License Expiry"
+                        value={formatDate(viewDriver.licenseExpiry)}
+                      />
+                      <Info label="Aadhar" value={viewDriver.aadharNumber || "N/A"} />
+                      <Info
+                        label="Vehicle"
+                        value={viewDriver.assignedVehicle || "Not Assigned"}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Contact Info */}
+                <div>
+                  <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                    Contact Details
+                  </h4>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                    <Info label="Address" value={viewDriver.address || "N/A"} />
+                    <Info
+                      label="Emergency Contact"
+                      value={formatPhone(viewDriver.emergencyContact) || "N/A"}
+                    />
+                  </div>
+                </div>
+
+                {/* Documents */}
+                <div>
+                  <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                    Documents
+                  </h4>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {viewDriver.documents?.length ? (
+                      viewDriver.documents.map((doc, i) => (
+                        <span
+                          key={i}
+                          className="px-2 py-0.5 text-xs rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-900/30"
+                        >
+                          {doc}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-gray-400">
+                        No documents uploaded
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Performance */}
+                <div className="flex items-center justify-between p-2.5 rounded-lg bg-gray-50 dark:bg-gray-900/40">
+                  <div
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-sm ${getPerformanceBadge(
+                      viewDriver.performance
+                    )}`}
+                  >
+                    <Award className="h-3.5 w-3.5" />
+                    {viewDriver.performance || "N/A"}
+                  </div>
+
+                  {viewDriver.lastTrip && (
+                    <span className="text-xs text-gray-500">
+                      Last trip: {formatDate(viewDriver.lastTrip)}
                     </span>
                   )}
                 </div>
               </div>
 
-              {/* Performance */}
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-gray-50 dark:bg-gray-900/40">
-                <div
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-sm ${getPerformanceBadge(
-                    viewDriver.performance
-                  )}`}
+              {/* Footer */}
+              <div className="flex justify-end gap-2 px-4 py-3 border-t dark:border-gray-700">
+                <button
+                  onClick={() => setViewDriver(null)}
+                  className="px-3 py-1.5 border rounded text-sm dark:text-white"
                 >
-                  <Award className="h-3.5 w-3.5" />
-                  {viewDriver.performance || "N/A"}
-                </div>
-
-                {viewDriver.lastTrip && (
-                  <span className="text-xs text-gray-500">
-                    Last trip: {formatDate(viewDriver.lastTrip)}
-                  </span>
-                )}
+                  Close
+                </button>
+                <button
+                  onClick={() => {
+                    setViewDriver(null);
+                    handleEdit(viewDriver);
+                  }}
+                  className="px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
+                >
+                  Edit
+                </button>
               </div>
             </div>
-
-            {/* Footer */}
-            <div className="flex justify-end gap-2 px-4 py-3 border-t dark:border-gray-700">
-              <button
-                onClick={() => setViewDriver(null)}
-                className="px-3 py-1.5 border rounded text-sm dark:text-white"
-              >
-                Close
-              </button>
-              <button
-                onClick={() => {
-                  setViewDriver(null);
-                  handleEdit(viewDriver);
-                }}
-                className="px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
-              >
-                Edit
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {showImportModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        {showImportModal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
 
-          <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl w-full max-w-md">
+            <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl w-full max-w-md">
 
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 py-3 border-b dark:border-gray-700">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                Upload Files
-              </h3>
+              {/* Header */}
+              <div className="flex items-center justify-between px-5 py-3 border-b dark:border-gray-700">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  Upload Files
+                </h3>
 
-              <button
-                onClick={() => {
-                  setShowImportModal(false);
-                  setExcelFile(null);
-                }}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-              >
-                ✕
-              </button>
-            </div>
+                <button
+                  onClick={() => {
+                    setShowImportModal(false);
+                    setExcelFile(null);
+                  }}
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                >
+                  ✕
+                </button>
+              </div>
 
-            {/* Body */}
-            <div className="px-5 py-6 text-center space-y-3">
+              {/* Body */}
+              <div className="px-5 py-6 text-center space-y-3">
 
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Choose a file to upload
-              </p>
-
-              {/* Upload Button */}
-              <label className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-5 py-1.5 rounded-lg cursor-pointer transition text-sm">
-
-                <Upload className="h-4 w-4" />
-
-                Upload File
-
-                <input
-                  type="file"
-                  accept=".xlsx,.xls"
-                  onChange={handleExcelChange}
-                  className="hidden"
-                />
-              </label>
-
-              {/* Selected File */}
-              {excelFile && (
-                <p className="text-xs text-gray-600 dark:text-gray-400">
-                  {excelFile.name}
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Choose a file to upload
                 </p>
-              )}
 
-              {/* Sample File */}
-              <button
-                onClick={() => {
-                  const link = document.createElement("a");
-                  link.href = driverSampleUpload;
-                  link.download = "Driver_Sample_Upload.xlsx";
-                  document.body.appendChild(link);
-                  link.click();
-                  document.body.removeChild(link);
-                }}
-                className="flex items-center justify-center gap-1.5 mx-auto mt-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-3.5 py-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition text-sm"
-              >
-                <Download className="h-3.5 w-3.5" />
-                Sample File
-              </button>
+                {/* Upload Button */}
+                <label className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-5 py-1.5 rounded-lg cursor-pointer transition text-sm">
+
+                  <Upload className="h-4 w-4" />
+
+                  Upload File
+
+                  <input
+                    type="file"
+                    accept=".xlsx,.xls"
+                    onChange={handleExcelChange}
+                    className="hidden"
+                  />
+                </label>
+
+                {/* Selected File */}
+                {excelFile && (
+                  <p className="text-xs text-gray-600 dark:text-gray-400">
+                    {excelFile.name}
+                  </p>
+                )}
+
+                {/* Sample File */}
+                <button
+                  onClick={() => {
+                    const link = document.createElement("a");
+                    link.href = driverSampleUpload;
+                    link.download = "Driver_Sample_Upload.xlsx";
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                  }}
+                  className="flex items-center justify-center gap-1.5 mx-auto mt-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-3.5 py-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition text-sm"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Sample File
+                </button>
+
+              </div>
+
+              {/* Footer */}
+              <div className="flex justify-between items-center px-5 py-3 border-t dark:border-gray-700">
+
+                <button
+                  onClick={() => {
+                    setShowImportModal(false);
+                    setExcelFile(null);
+                  }}
+                  className="text-indigo-600 dark:text-indigo-400 text-sm hover:underline"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  onClick={handleExcelUpload}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 rounded-lg text-sm"
+                >
+                  Submit
+                </button>
+
+              </div>
 
             </div>
-
-            {/* Footer */}
-            <div className="flex justify-between items-center px-5 py-3 border-t dark:border-gray-700">
-
-              <button
-                onClick={() => {
-                  setShowImportModal(false);
-                  setExcelFile(null);
-                }}
-                className="text-indigo-600 dark:text-indigo-400 text-sm hover:underline"
-              >
-                Cancel
-              </button>
-
-              <button
-                onClick={handleExcelUpload}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 rounded-lg text-sm"
-              >
-                Submit
-              </button>
-
-            </div>
-
           </div>
-        </div>
-      )}
-
+        )}
+      </div>
     </div>
   );
 };

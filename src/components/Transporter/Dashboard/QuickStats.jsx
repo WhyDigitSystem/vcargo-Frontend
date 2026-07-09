@@ -15,7 +15,7 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../../../api/apiClient";
 
-const QuickStats = () => {
+const QuickStats = ({ filterType, setFilterType }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -33,7 +33,7 @@ const QuickStats = () => {
       const response = await apiClient.get(
         "/api/dashboard/getAllDashBoardStatsDetails",
         {
-          params: { orgId },
+          params: { orgId, type: filterType },
         }
       );
       console.log("Res==>", response);
@@ -58,6 +58,12 @@ const QuickStats = () => {
       fetchDashboardData();
     }
   }, [orgId]);
+
+  useEffect(() => {
+    if (orgId) {
+      fetchDashboardData();
+    }
+  }, [orgId, filterType]);
 
   // Get data from API or fallback to 0 - UPDATED WITH ALL API FIELDS
   const getAPIData = () => {
@@ -223,33 +229,61 @@ const QuickStats = () => {
     fetchDashboardData();
   };
 
+  const handleTabChange = (tab) => {
+    setFilterType(tab);
+  };
+
   return (
-    <div className="mb-6">
+    <div className="mb-2">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2 gap-3">
         <div>
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
             Fleet Overview
           </h2>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            {loading ? "Loading data..." : "Key metrics at a glance"}
-          </p>
         </div>
 
-        {/* Refresh Button */}
-        <button
-          onClick={handleRefresh}
-          disabled={loading}
-          className="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 transition-colors"
-          title="Refresh data"
-        >
-          {loading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <RefreshCw className="h-4 w-4" />
-          )}
-          <span>Refresh</span>
-        </button>
+        <div className="flex items-center gap-3">
+          {/* Tabs */}
+          <div className="flex items-center gap-1 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 rounded-xl p-0.5 shadow-sm dark:border-gray-600">
+            <button
+              onClick={() => handleTabChange('yesterday')}
+              className={`px-4 py-1 text-sm font-medium rounded-lg transition-all duration-200 ${filterType === 'yesterday'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              Yesterday
+            </button>
+            <button
+              onClick={() => handleTabChange('today')}
+              className={`px-4 py-1 text-sm font-medium rounded-lg transition-all duration-200 ${filterType === 'today'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              Today
+            </button>
+            <button
+              onClick={() => handleTabChange('week')}
+              className={`px-4 py-1 text-sm font-medium rounded-lg transition-all duration-200 ${filterType === 'week'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              This Week
+            </button>
+            <button
+              onClick={() => handleTabChange('month')}
+              className={`px-4 py-1 text-sm font-medium rounded-lg transition-all duration-200 ${filterType === 'month'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              This Month
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Error State */}
@@ -300,23 +334,18 @@ const QuickStats = () => {
                 onClick={() => navigate(stat.path)}
                 className="group cursor-pointer bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:shadow-md hover:border-gray-300 dark:hover:border-gray-600 transition-all duration-150"
               >
-                <div className="space-y-2">
-                  {/* Icon and Change */}
+                <div className="space-y-1">
+                  {/* Icon and Count */}
                   <div className="flex items-center justify-between">
                     <div
-                      className={`p-2 rounded-lg ${getColorClasses(
-                        stat.color
-                      )}`}
+                      className={`p-2 rounded-lg ${getColorClasses(stat.color)}`}
                     >
                       <Icon className="h-4 w-4" />
                     </div>
-                    <span
-                      className={`text-xs font-medium ${getChangeColor(
-                        stat.change
-                      )}`}
-                    >
-                      {stat.change}
-                    </span>
+
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                      {stat.count}
+                    </h3>
                   </div>
 
                   {/* Content */}
@@ -324,12 +353,10 @@ const QuickStats = () => {
                     <p className="text-xs font-medium text-gray-600 dark:text-gray-400 truncate">
                       {stat.name}
                     </p>
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-1 truncate">
-                      {stat.count}
-                    </h3>
+{/* 
                     <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-1">
                       {stat.subtext}
-                    </p>
+                    </p> */}
                   </div>
                 </div>
               </div>

@@ -21,12 +21,16 @@ export const TyreDashboard = ({ vehicles = [] }) => {
   const [loading, setLoading] = useState(true);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedForDelete, setSelectedForDelete] = useState(null);
+  const [activeTab, setActiveTab] = useState("all");
   const [filters, setFilters] = useState({
     search: "",
     status: "all",
     vehicleId: "all",
     position: "all",
     condition: "all",
+    dateRange: "all",
+    fromDate: "",
+    toDate: "",
   });
   const [stats, setStats] = useState({
     totalTyres: 0,
@@ -294,12 +298,62 @@ export const TyreDashboard = ({ vehicles = [] }) => {
         filters.condition === "all" ||
         entry.condition.toLowerCase() === filters.condition.toLowerCase();
 
+      let matchesDate = true;
+
+      const tyreDate = new Date(entry.purchaseDate);
+      tyreDate.setHours(0, 0, 0, 0);
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      switch (filters.dateRange) {
+        case "yesterday":
+          matchesDate = isYesterday(entry.purchaseDate);
+          break;
+
+        case "today":
+          matchesDate = tyreDate.getTime() === today.getTime();
+          break;
+
+        case "week":
+          matchesDate = isWithinWeek(entry.purchaseDate);
+          break;
+
+        case "month":
+          matchesDate = isWithinMonth(entry.purchaseDate);
+          break;
+
+        default:
+          matchesDate = true;
+      }
+
+      if (matchesDate && (filters.fromDate || filters.toDate)) {
+        if (filters.fromDate) {
+          const from = new Date(filters.fromDate);
+          from.setHours(0, 0, 0, 0);
+
+          if (tyreDate < from) {
+            matchesDate = false;
+          }
+        }
+
+        if (filters.toDate) {
+          const to = new Date(filters.toDate);
+          to.setHours(23, 59, 59, 999);
+
+          if (tyreDate > to) {
+            matchesDate = false;
+          }
+        }
+      }
+
       return (
         matchesSearch &&
         matchesStatus &&
         matchesVehicle &&
         matchesPosition &&
-        matchesCondition
+        matchesCondition &&
+        matchesDate
       );
     });
 
@@ -315,6 +369,52 @@ export const TyreDashboard = ({ vehicles = [] }) => {
   const handleEditTyre = (tyre) => {
     setEditingTyre(tyre);
     setShowForm(true);
+  };
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+
+    setFilters((prev) => ({
+      ...prev,
+      dateRange: tab,
+    }));
+  };
+
+  const isYesterday = (dateString) => {
+    const date = new Date(dateString);
+    date.setHours(0, 0, 0, 0);
+
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    yesterday.setHours(0, 0, 0, 0);
+
+    return date.getTime() === yesterday.getTime();
+  };
+
+  const isWithinWeek = (dateString) => {
+    const date = new Date(dateString);
+    date.setHours(0, 0, 0, 0);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const weekAgo = new Date(today);
+    weekAgo.setDate(today.getDate() - 7);
+
+    return date >= weekAgo && date <= today;
+  };
+
+  const isWithinMonth = (dateString) => {
+    const date = new Date(dateString);
+    date.setHours(0, 0, 0, 0);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const monthAgo = new Date(today);
+    monthAgo.setMonth(today.getMonth() - 1);
+
+    return date >= monthAgo && date <= today;
   };
 
   const handleDeleteClick = (tyre) => {
@@ -407,7 +507,12 @@ export const TyreDashboard = ({ vehicles = [] }) => {
       vehicleId: "all",
       position: "all",
       condition: "all",
+      dateRange: "all",
+      fromDate: "",
+      toDate: "",
     });
+
+    setActiveTab("all");
   };
 
   if (loading && tyreEntries.length === 0) {
@@ -415,37 +520,70 @@ export const TyreDashboard = ({ vehicles = [] }) => {
   }
 
   return (
-    <div className="space-y-4 p-3">
+    <div className="max-w-7xl mx-auto px-4 space-y-4">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white">
             Tyre Management
           </h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
-            Track, monitor, and maintain your vehicle tyres
-          </p>
         </div>
-        <button
-          onClick={handleAddTyre}
-          className="flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-3.5 py-1.5 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed text-sm"
-          disabled={loading}
-        >
-          <Plus className="h-4.5 w-3.5" />
-          Add New Tyre
-        </button>
+
+        <div className="flex items-center gap-3">
+          {/* Tabs */}
+          <div className="flex items-center gap-1 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 rounded-xl shadow-sm dark:border-gray-600">
+            <button
+              onClick={() => handleTabChange('yesterday')}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'yesterday'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              Yesterday
+            </button>
+            <button
+              onClick={() => handleTabChange('today')}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'today'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              Today
+            </button>
+            <button
+              onClick={() => handleTabChange('week')}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'week'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              This Week
+            </button>
+            <button
+              onClick={() => handleTabChange('month')}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 ${activeTab === 'month'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
+                }`}
+            >
+              This Month
+            </button>
+          </div>
+          <button
+            onClick={handleAddTyre}
+            className="flex items-center 
+          
+          gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-3.5 py-1.5 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+            disabled={loading}
+          >
+            <Plus className="h-4.5 w-3.5" />
+            Add
+          </button>
+        </div>
       </div>
 
       {/* Stats Cards */}
       <TyreStats stats={stats} loading={loading} />
-
-      {/* Results count */}
-      <div className="mb-3">
-        <p className="text-sm text-gray-600 dark:text-gray-400">
-          Showing {filteredEntries.length} of {tyreEntries.length} tyres
-          {filters.search && ` for "${filters.search}"`}
-        </p>
-      </div>
 
       {/* Tyre List */}
       {filteredEntries.length === 0 ? (
@@ -477,6 +615,8 @@ export const TyreDashboard = ({ vehicles = [] }) => {
       ) : (
         <TyreList
           tyres={filteredEntries}
+          filters={filters}
+          setFilters={setFilters}
           onEdit={handleEditTyre}
           onDelete={handleDeleteClick}
           selectedEntries={selectedEntries}

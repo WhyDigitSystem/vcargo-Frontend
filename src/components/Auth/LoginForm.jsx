@@ -363,8 +363,8 @@ const AuthForm = () => {
             )}
 
           {/* Logo */}
-          <div className="text-center mb-8">
-            <div className="flex items-center justify-center gap-3 mb-4">
+          <div className="text-center mb-2">
+            <div className="flex items-center justify-center gap-3 mb-2">
               <div className="w-16 h-16">
                 {/* Light mode logo */}
                 <img
@@ -427,14 +427,14 @@ const AuthForm = () => {
 
           {/* Error Message */}
           {errorMessage && (
-            <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm">
+            <div className="mb-2 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm">
               {errorMessage}
             </div>
           )}
 
           {/* Auth Toggle - Only show when not in verification steps */}
           {verificationStep === "form" && (
-            <div className="flex justify-center mb-6">
+            <div className="flex justify-center mb-4">
               <div className="flex bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
                 <button
                   type="button"
@@ -541,7 +541,7 @@ const AuthForm = () => {
             </div>
           ) : (
             // Main Auth Form
-            <form className="space-y-5" onSubmit={handleSubmit}>
+            <form className="space-y-3" onSubmit={handleSubmit}>
               {isSignup && (
                 <>
                   {/* Name */}
@@ -554,7 +554,7 @@ const AuthForm = () => {
                       value={formData.name}
                       onChange={handleChange}
                       required
-                      className="w-full pl-10 pr-3 py-3.5 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400"
+                      className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400"
                     />
                   </div>
 
@@ -568,7 +568,7 @@ const AuthForm = () => {
                       value={formData.phone}
                       onChange={handleChange}
                       required
-                      className="w-full pl-10 pr-3 py-3.5 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400"
+                      className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400"
                     />
                   </div>
                 </>
@@ -584,7 +584,7 @@ const AuthForm = () => {
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="w-full pl-10 pr-3 py-3.5 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400"
+                  className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400"
                 />
               </div>
 
@@ -598,7 +598,7 @@ const AuthForm = () => {
                   value={formData.password}
                   onChange={handleChange}
                   required
-                  className="w-full pl-10 pr-10 py-3.5 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400"
+                  className="w-full pl-10 pr-10 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400"
                 />
                 <button
                   type="button"
@@ -641,20 +641,20 @@ const AuthForm = () => {
                       value={formData.industry}
                       onChange={handleChange}
                       required
-                      className="w-full pl-10 pr-3 py-3.5 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400"
+                      className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400"
                     />
                   </div>
                 </>
               )}
 
               {!isSignup && verificationStep === "form" && (
-                <div className="text-right mb-3">
-                  <button
+                <div className="text-right mb-0">
+                  <span
                     onClick={handleForgotPassword}
-                    className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+                    className="text-sm text-blue-600 dark:text-blue-400 cursor-pointer hover:underline"
                   >
                     Forgot your password?
-                  </button>
+                  </span>
                 </div>
               )}
 
@@ -674,12 +674,12 @@ const AuthForm = () => {
           )}
 
           {/* Footer */}
-          <div className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
-            <div className="flex items-center justify-center gap-2 text-xs mt-4">
+          <div className="mt-3 text-center text-sm text-gray-500 dark:text-gray-400">
+            <div className="flex items-center justify-center gap-2 text-xs mt-2">
               <Shield className="h-4 w-4" />
               <span>Your data is securely encrypted</span>
             </div>
-            <p className="mt-3 text-xs">
+            <p className="mt-2 text-xs">
               © 2025 Why Digit System Private Limited · Made with ❤️ in India
             </p>
           </div>
@@ -795,17 +795,6 @@ const AuthForm = () => {
                     Monitor trips, driver performance & operational efficiency
                   </p>
                 </div>
-              </div>
-            </div>
-
-            {/* Compact footer */}
-            <div className="mt-6 pt-4 border-t border-white/10">
-              <div className="text-center">
-                <p className="text-xs text-blue-200/50">
-                  Powering{" "}
-                  <span className="text-cyan-400 font-semibold">1,000+</span>{" "}
-                  vehicles across India & global operations
-                </p>
               </div>
             </div>
           </div>
