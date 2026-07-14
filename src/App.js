@@ -58,6 +58,7 @@ import ListOfValues from "./pages/ListOfValues";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
 import NetworkStatusNotifier from "./utils/NetworkStatusNotifier";
 import { TripPage } from "./components/Transporter/trip/TripPage";
+import EscalationReport from "./components/Transporter/escalation/EscalationReport";
 
 // Theme initializer component
 const ThemeInitializer = () => {
@@ -276,6 +277,7 @@ const AppContent = () => {
                             element={<TripPage />}
                           />
                           <Route path="/invoice" element={<InvoicePage />} />
+                          <Route path="/escalation" element={<EscalationReport />} />
                           <Route
                             path="/maintenance"
                             element={<MaintenancePage />}

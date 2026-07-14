@@ -40,6 +40,7 @@ const vehicleAPI = {
           status: (vehicle.active || "ACTIVE").toLowerCase(),
           insuranceExpiry: vehicle.insuranceExpiry,
           fitnessExpiry: vehicle.fitnessExpiry,
+          pucExpiry: vehicle.pucExpiry,
           lastService: vehicle.lastService,
           nextService: vehicle.nextService,
 

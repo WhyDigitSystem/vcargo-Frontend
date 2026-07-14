@@ -17,6 +17,7 @@ import {
   Shield,
   Settings,
   UserCog,
+  TriangleAlert
 } from "lucide-react";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
@@ -133,6 +134,15 @@ const Sidebar = ({ isAdmin, isTransporter, isIndustry }) => {
       name: "Invoices",
       href: "/invoice",
       icon: IndianRupee,
+      roles: ["Transporter", "FleetManager"],
+      color: "text-amber-500",
+      bgColor: "bg-amber-100 dark:bg-amber-900/30",
+      completed: false,
+    },
+    {
+      name: "Escalation",
+      href: "/escalation",
+      icon: TriangleAlert,
       roles: ["Transporter", "FleetManager"],
       color: "text-amber-500",
       bgColor: "bg-amber-100 dark:bg-amber-900/30",

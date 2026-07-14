@@ -185,6 +185,7 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
     fitnessExpiry: "",
     lastService: "",
     nextService: "",
+    pucExpiry: "",
     driverId: "",
     driverName: "",
     driverPhone: "",
@@ -244,9 +245,10 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
 
       console.log("Vehicle data for form:", vehicleData);
       console.log("Original status from API:", vehicleData.active);
+      console.log("PUC Expiry from API:", vehicleData.pucExpiry);
 
       // Map the status from API to form format
-      const apiStatus = vehicleData.status || "";
+      const apiStatus = vehicleData.status || vehicleData.active || "";
       let formStatus = "ACTIVE"; // default
 
       if (apiStatus) {
@@ -256,16 +258,40 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
 
       console.log("Mapped form status:", formStatus);
 
+      const formatDate = (date) => {
+        if (!date) return "";
+
+        // Check if already in YYYY-MM-DD format
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          return date;
+        }
+
+        try {
+          const d = new Date(date);
+          if (isNaN(d.getTime())) return "";
+          return d.toISOString().split("T")[0];
+        } catch (e) {
+          console.error("Error formatting date:", date, e);
+          return "";
+        }
+      };
+
+      // Debug: Log the pucExpiry value
+      console.log("fitnessExpiry Expiry raw value:", vehicleData.fitnessExpiry);
+      console.log("PUC Expiry raw value:", vehicleData.pucExpiry);
+      console.log("PUC Expiry formatted:", formatDate(vehicleData.pucExpiry));
+
       setFormData({
         vehicleNumber: vehicleData.vehicleNumber || "",
         type: vehicleData.type || "Container Truck",
         model: vehicleData.model || "",
         capacity: vehicleData.capacity || "",
         status: formStatus,
-        insuranceExpiry: vehicleData.insuranceExpiry || "",
-        fitnessExpiry: vehicleData.fitnessExpiry || "",
-        lastService: vehicleData.lastService || "",
-        nextService: vehicleData.nextService || "",
+        insuranceExpiry: vehicleData.insuranceExpiry,
+        fitnessExpiry: vehicleData.fitnessExpiry,
+        lastService: vehicleData.lastService,
+        nextService: vehicleData.nextService,
+        pucExpiry: formatDate(vehicleData.pucExpiry), // This should now work
         driverId: vehicleData.driverId || "",
         driverName: vehicleData.driver || "",
         driverPhone: vehicleData.driverPhone || "",
@@ -302,7 +328,10 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
           OTHER: "other",
         };
 
-        vehicleData.documentObjects.forEach((doc) => {
+        // Check if documents are in vehicleData.documents or vehicleData.documentObjects
+        const docs = vehicleData.documentObjects || vehicleData.documents || [];
+
+        docs.forEach((doc) => {
           const fileType = documentTypeMapping[doc.documentType];
           if (fileType) {
             transformedFiles[fileType].push({
@@ -313,7 +342,6 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
               // url: doc.filePath, // Use the filePath from API as URL
               url: `${process.env.REACT_APP_API_URL}${doc.filePath}`,
               uploadedAt: doc.uploadedOn,
-              // originalFile will be null for existing files from server
             });
           }
         });
@@ -340,12 +368,14 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
         type: "Container Truck",
         model: "",
         capacity: "",
-        status: "ACTIVE", // Explicitly set default status
+        status: "ACTIVE",
         insuranceExpiry: "",
         fitnessExpiry: "",
         lastService: "",
         nextService: "",
-        driver: "",
+        pucExpiry: "",
+        driverId: "",
+        driverName: "",
         driverPhone: "",
         currentLocation: "",
         fuelEfficiency: "",
@@ -550,6 +580,7 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
         fitnessExpiry: formatDateForAPI(formData.fitnessExpiry),
         lastService: formatDateForAPI(formData.lastService),
         nextService: formatDateForAPI(formData.nextService),
+        pucExpiry: formatDateForAPI(formData.pucExpiry), // Make sure this is included
         driverId: formData.driverId,
         driver: formData.driverName,
         driverPhone: formData.driverPhone || "",
@@ -614,6 +645,10 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
           }
         }
       }
+
+      // Log the vehicle data being sent
+      console.log("Sending vehicle data:", vehicleData);
+      console.log("PUC Expiry being sent:", vehicleData.pucExpiry);
 
       await onSave(formDataToSend);
     } finally {
@@ -1018,6 +1053,21 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
                       <option value="GOVERNMENT">Government</option>
                       <option value="TOURIST">Tourist Permit</option>
                     </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      PUC Expiry Date
+                    </label>
+                    <input
+                      type="date"
+                      value={formData.pucExpiry}
+                      onChange={(e) =>
+                        handleChange("pucExpiry", e.target.value)
+                      }
+                      className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
+                      disabled={saving}
+                    />
                   </div>
                 </div>
               </div>
