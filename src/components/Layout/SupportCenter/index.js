@@ -56,8 +56,8 @@ const getStatusChip = (status) => {
   }
 };
 
-const SupportTickets = () => {
-  const [open, setOpen] = useState(false);
+const SupportTickets = ({ open, onClose }) => {
+  // const [open, setOpen] = useState(false);
   const [tab, setTab] = useState(0);
   const [ticket, setTicket] = useState({
     subject: "",
@@ -81,6 +81,7 @@ const SupportTickets = () => {
   const [detailDialog, setDetailDialog] = useState(false);
   const [tickets, setTickets] = useState([]);
   const [adminTickets, setAdminTickets] = useState([]);
+  // const [open, setOpen] = useState(true);
 
   const { user } = useSelector((state) => state.auth);
   const orgId = user.orgId;
@@ -93,7 +94,7 @@ const SupportTickets = () => {
     getTicketsByOrgId();
   }, []);
 
-  const handleToggle = () => setOpen(!open);
+  const handleToggle = () => onClose();
 
   const handleTabChange = (newTab) => setTab(newTab);
 
@@ -143,7 +144,7 @@ const SupportTickets = () => {
         showNotification(
           "error",
           response.paramObjectsMap?.ticketVO.errorMessage ||
-            "Failed to fetch tickets",
+          "Failed to fetch tickets",
         );
         return [];
       }
@@ -166,7 +167,7 @@ const SupportTickets = () => {
         showNotification(
           "error",
           response.paramObjectsMap?.ticketVO.errorMessage ||
-            "Failed to fetch tickets",
+          "Failed to fetch tickets",
         );
         return [];
       }
@@ -231,7 +232,7 @@ const SupportTickets = () => {
             showNotification(
               "error",
               uploadResponse.data.paramObjectsMap?.errorMessage ||
-                "Image upload failed",
+              "Image upload failed",
             );
           }
         }
@@ -277,18 +278,17 @@ const SupportTickets = () => {
     <>
       {notification.message && (
         <div
-          className={`fixed top-4 right-4 z-50 px-4 py-2 rounded-lg shadow-lg ${
-            notification.type === "error"
-              ? "bg-red-100 text-red-800 border border-red-200"
-              : notification.type === "success"
-                ? "bg-green-100 text-green-800 border border-green-200"
-                : "bg-blue-100 text-blue-800 border border-blue-200"
-          }`}
+          className={`fixed top-4 right-4 z-50 px-4 py-2 rounded-lg shadow-lg ${notification.type === "error"
+            ? "bg-red-100 text-red-800 border border-red-200"
+            : notification.type === "success"
+              ? "bg-green-100 text-green-800 border border-green-200"
+              : "bg-blue-100 text-blue-800 border border-blue-200"
+            }`}
         >
           {notification.message}
         </div>
       )}
-      <button
+      {/* <button
         onClick={handleToggle}
         className="fixed bottom-6 right-8 z-50 p-4 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-200 group"
         title="Need help? Raise a support ticket"
@@ -297,14 +297,14 @@ const SupportTickets = () => {
           size={24}
           className="group-hover:scale-110 transition-transform"
         />
-      </button>
+      </button> */}
 
       {open && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex items-start justify-center min-h-screen px-4 pt-10 pb-20 text-center sm:block sm:p-0">
             <div
               className="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75 dark:bg-gray-900 dark:bg-opacity-75"
-              onClick={handleToggle}
+              onClick={onClose}
             />
 
             {/* <div className="inline-block w-full max-w-2xl my-8 overflow-hidden text-left align-middle transition-all transform bg-white dark:bg-gray-800 rounded-2xl shadow-xl"> */}
@@ -319,7 +319,7 @@ const SupportTickets = () => {
                     </h3>
                   </div>
                   <button
-                    onClick={handleToggle}
+                    onClick={onClose}
                     className="text-white/80 hover:text-white transition-colors"
                   >
                     <X size={20} />
@@ -334,11 +334,10 @@ const SupportTickets = () => {
                     <button
                       key={t.label}
                       onClick={() => handleTabChange(index)}
-                      className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
-                        tab === index
-                          ? "border-orange-500 text-orange-600 dark:text-orange-400"
-                          : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                      }`}
+                      className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${tab === index
+                        ? "border-orange-500 text-orange-600 dark:text-orange-400"
+                        : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                        }`}
                     >
                       {t.icon}
                       {t.label}
@@ -378,7 +377,7 @@ const SupportTickets = () => {
                 <div className="px-6 py-4 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-200 dark:border-gray-700">
                   <div className="flex justify-center">
                     <button
-                      onClick={handleToggle}
+                      onClick={onClose}
                       className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                     >
                       Close

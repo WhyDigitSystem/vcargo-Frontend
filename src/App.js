@@ -59,6 +59,8 @@ import SuperAdminDashboard from "./pages/SuperAdminDashboard";
 import NetworkStatusNotifier from "./utils/NetworkStatusNotifier";
 import { TripPage } from "./components/Transporter/trip/TripPage";
 import EscalationReport from "./components/Transporter/escalation/EscalationReport";
+import ChatWidget from "./utils/ChatWidget";
+import FloatingLauncher from "./utils/FloatingLauncher";
 
 // Theme initializer component
 const ThemeInitializer = () => {
@@ -323,6 +325,8 @@ const AppContent = () => {
 function App() {
   return (
     <Provider store={store}>
+      {/* <ChatWidget /> */}
+      <FloatingLauncher />
       <AppContent />
       <Toaster />
       <NetworkStatusNotifier />
