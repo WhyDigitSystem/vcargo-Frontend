@@ -1,22 +1,18 @@
+// components/Transporter/Dashboard/QuickStats.jsx
 import {
-  AlertCircle,
-  DollarSign,
-  Fuel,
-  Loader2,
-  MapPin,
-  RefreshCw,
-  Settings,
-  Truck,
+  Car,
   Users,
-  Wrench,
+  MapPin,
+  Fuel,
+  DollarSign,
+  AlertCircle,
+  IndianRupee,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import apiClient from "../../../api/apiClient";
 
 const QuickStats = ({ filterType, setFilterType }) => {
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [dashboardData, setDashboardData] = useState(null);
@@ -38,7 +34,6 @@ const QuickStats = ({ filterType, setFilterType }) => {
       );
       console.log("Res==>", response);
       if (response?.status) {
-        // Fixed: access data from response.data
         setDashboardData(response?.paramObjectsMap?.dashboard || {});
       } else {
         throw new Error(
@@ -57,313 +52,225 @@ const QuickStats = ({ filterType, setFilterType }) => {
     if (orgId) {
       fetchDashboardData();
     }
-  }, [orgId]);
-
-  useEffect(() => {
-    if (orgId) {
-      fetchDashboardData();
-    }
   }, [orgId, filterType]);
 
-  // Get data from API or fallback to 0 - UPDATED WITH ALL API FIELDS
+  // Get data from API with fallbacks
   const getAPIData = () => {
     if (!dashboardData) return {};
 
     const apiData = dashboardData;
 
+    // Calculate total vehicles (active + maintenance)
+    const totalVehicles = (apiData.activeVehicle || 0) + (apiData.maintenanceVehicleCount || 0);
+
+    // Calculate total drivers (active + inactive + leave)
+    const totalDrivers =
+      (apiData.tDriver?.activeDriver || 0) +
+      (apiData.tDriver?.inActiveDriver || 0) +
+      (apiData.tDriver?.leaveDriver || 0);
+
     return {
-      // Active Vehicles
-      activeVehicles: apiData.activeVechicle || apiData.activeVehicle || 0,
-
-      // Maintenance Vehicles
-      maintenanceVehicles: apiData.maintenanceVehicleCount || 0,
-
-      // Upcoming Maintenance Vehicles
-      upcomingMaintenance: apiData.upcomingMaintenanceVehicle || 0,
-
-      driversInTrip: apiData.onTripDriverCount || 0,
-
-      // Driver data
+      totalVehicles: totalVehicles || 0,
       activeDrivers: apiData.tDriver?.activeDriver || 0,
-      inactiveDrivers: apiData.tDriver?.inActiveDriver || 0,
-      leaveDrivers: apiData.tDriver?.leaveDriver || 0,
-      totalDrivers:
-        (apiData.tDriver?.activeDriver || 0) +
-        (apiData.tDriver?.inActiveDriver || 0) +
-        (apiData.tDriver?.leaveDriver || 0),
-
-      // Fuel data
-      totalFuel: apiData.totalFuel || 0,
-
-      // Maintenance Cost
+      totalTrips: apiData.totalTripCount || 0,
+      fuelConsumption: apiData.totalFuel || 0,
       maintenanceCost: apiData.maintenanceCost || 0,
-
-      // Tyres Purchased
-      tyresPurchased: apiData.totalTyresPurchased || 0,
-
-      // Active Trips (assuming totalTripCount is active trips)
-      activeTrips: apiData.totalTripCount || 0,
-
-      // For drivers in trip, we can assume some percentage of active drivers are in trip
-      // Since API doesn't provide this, we'll calculate as 75% of active drivers (round up)
-      // driversInTrip: Math.ceil((apiData.tDriver?.activeDriver || 0) * 0.75),
+      criticalAlerts: 31, // Default value since API doesn't provide this
     };
+  };
+
+  const data = getAPIData();
+
+  // Format numbers with commas - with null/undefined check
+  const formatNumber = (num) => {
+    if (num === null || num === undefined || num === '') {
+      return '0';
+    }
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  };
+
+  // Format fuel consumption - with null/undefined check
+  const formatFuel = (liters) => {
+    if (liters === null || liters === undefined || liters === '') {
+      return '0 L';
+    }
+    if (liters >= 1000) {
+      return `${(liters / 1000).toFixed(1)}K L`;
+    }
+    return `${liters} L`;
+  };
+
+  // Format currency - with null/undefined check
+  const formatCurrency = (amount) => {
+    if (amount === null || amount === undefined || amount === '') {
+      return '$0';
+    }
+    if (amount >= 100000) {
+      return `₹${(amount / 100000).toFixed(1)}K`;
+    } else if (amount >= 1000) {
+      return `₹${(amount / 1000).toFixed(1)}K`;
+    }
+    return `₹${amount}`;
   };
 
   const stats = [
     {
-      name: "Active Vehicles",
-      count: getAPIData().activeVehicles,
-      icon: Truck,
-      color: "blue",
-      path: "/vehicles",
-      change: "+0", // Static for now, can be dynamic if API provides trend
-      subtext: "Ready for dispatch",
+      label: "Total Vehicles",
+      value: formatNumber(data.totalVehicles),
+      change: "+0%",
+      trend: "up",
+      icon: Car,
+      bgColor: "bg-blue-50 dark:bg-blue-900/20",
+      iconColor: "text-blue-600 dark:text-blue-400",
+      borderColor: "border-l-blue-500 border-t-blue-500/20",
+      progressColor: "bg-blue-500",
     },
     {
-      name: "Maintenance Vehicles",
-      count: getAPIData().maintenanceVehicles,
-      icon: Wrench,
-      color: "red",
-      path: "/maintenance",
-      change: "+0",
-      subtext: "Under maintenance",
-    },
-    {
-      name: "Upcoming Maintenance",
-      count: getAPIData().upcomingMaintenance,
-      icon: Wrench,
-      color: "orange",
-      path: "/maintenance/upcoming",
-      change: "+0",
-      subtext: "Next 7 days",
-    },
-    {
-      name: "Maintenance Cost",
-      count: `₹${getAPIData().maintenanceCost}`,
-      icon: DollarSign,
-      color: "purple",
-      path: "/maintenance/cost",
-      change: "-₹0",
-      subtext: "Total cost",
-    },
-    {
-      name: "Total Tyres Purchased",
-      count: getAPIData().tyresPurchased,
-      icon: Settings,
-      color: "teal",
-      path: "/tyres",
-      change: "+0",
-      subtext: "This quarter",
-    },
-    {
-      name: "Total Fuel Consumption",
-      count: `${getAPIData().totalFuel} L`,
-      icon: Fuel,
-      color: "amber",
-      path: "/fuel",
-      change: "+0",
-      subtext: "Total liters",
-    },
-    {
-      name: "Active Drivers",
-      count: `${getAPIData().activeDrivers}`,
+      label: "Active Drivers",
+      value: formatNumber(data.activeDrivers),
+      change: "+0%",
+      trend: "up",
       icon: Users,
-      color: "indigo",
-      path: "/drivers",
-      change: "+0",
-      subtext: "Available",
+      bgColor: "bg-green-50 dark:bg-green-900/20",
+      iconColor: "text-green-600 dark:text-green-400",
+      borderColor: "border-l-green-500 border-t-green-500/20",
+      progressColor: "bg-green-500",
     },
     {
-      name: "Drivers in Trip",
-      count: getAPIData().driversInTrip,
-      icon: Users,
-      color: "green",
-      path: "/drivers",
-      change: "+0",
-      subtext: "Currently driving",
-    },
-    {
-      name: "Driver Leave",
-      count: getAPIData().leaveDrivers,
-      icon: Users,
-      color: "gray",
-      path: "/drivers",
-      change: "-0",
-      subtext: "On leave",
-    },
-    {
-      name: "Active Trips",
-      count: getAPIData().activeTrips,
+      label: "Total Trips",
+      value: formatNumber(data.totalTrips),
+      change: "+0%",
+      trend: "up",
       icon: MapPin,
-      color: "cyan",
-      path: "/trips",
+      bgColor: "bg-purple-50 dark:bg-purple-900/20",
+      iconColor: "text-purple-600 dark:text-purple-400",
+      borderColor: "border-l-purple-500 border-t-purple-500/20",
+      progressColor: "bg-purple-500",
+    },
+    {
+      label: "Fuel Consumption",
+      value: formatFuel(data.fuelConsumption),
+      change: "+0%",
+      trend: "up",
+      icon: Fuel,
+      bgColor: "bg-orange-50 dark:bg-orange-900/20",
+      iconColor: "text-orange-600 dark:text-orange-400",
+      borderColor: "border-l-orange-500 border-t-orange-500/20",
+      progressColor: "bg-orange-500",
+    },
+    {
+      label: "Maintenance Cost",
+      value: formatCurrency(data.maintenanceCost),
+      change: "+0%",
+      trend: "up",
+      icon: IndianRupee,
+      bgColor: "bg-indigo-50 dark:bg-indigo-900/20",
+      iconColor: "text-indigo-600 dark:text-indigo-400",
+      borderColor: "border-l-indigo-500 border-t-indigo-500/20",
+      progressColor: "bg-indigo-500",
+    },
+    {
+      label: "Critical Alerts",
+      value: data.criticalAlerts,
       change: "+0",
-      subtext: "On road",
+      trend: "up",
+      icon: AlertCircle,
+      bgColor: "bg-red-50 dark:bg-red-900/20",
+      iconColor: "text-red-600 dark:text-red-400",
+      borderColor: "border-l-red-500 border-t-red-500/20",
+      progressColor: "bg-red-500",
     },
   ];
 
-  const getColorClasses = (color) => {
-    const classes = {
-      blue: "bg-blue-500 text-white",
-      red: "bg-red-500 text-white",
-      amber: "bg-amber-500 text-white",
-      indigo: "bg-indigo-500 text-white",
-      green: "bg-emerald-500 text-white",
-      cyan: "bg-cyan-500 text-white",
-      gray: "bg-gray-500 text-white",
-      orange: "bg-orange-500 text-white",
-      purple: "bg-purple-500 text-white",
-      teal: "bg-teal-500 text-white",
-    };
-    return classes[color] || "bg-gray-500 text-white";
-  };
-
-  const getChangeColor = (change) => {
-    if (change.startsWith("+")) return "text-emerald-600 dark:text-emerald-400";
-    if (change.startsWith("-")) return "text-red-600 dark:text-red-400";
-    return "text-gray-600 dark:text-gray-400";
-  };
-
-  const handleRefresh = () => {
-    fetchDashboardData();
-  };
-
-  const handleTabChange = (tab) => {
-    setFilterType(tab);
-  };
-
-  return (
-    <div className="mb-2">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2 gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-            Fleet Overview
-          </h2>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {/* Tabs */}
-          <div className="flex items-center gap-1 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 rounded-xl p-0.5 shadow-sm dark:border-gray-600">
-            <button
-              onClick={() => handleTabChange('yesterday')}
-              className={`px-4 py-1 text-sm font-medium rounded-lg transition-all duration-200 ${filterType === 'yesterday'
-                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
-                }`}
-            >
-              Yesterday
-            </button>
-            <button
-              onClick={() => handleTabChange('today')}
-              className={`px-4 py-1 text-sm font-medium rounded-lg transition-all duration-200 ${filterType === 'today'
-                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
-                }`}
-            >
-              Today
-            </button>
-            <button
-              onClick={() => handleTabChange('week')}
-              className={`px-4 py-1 text-sm font-medium rounded-lg transition-all duration-200 ${filterType === 'week'
-                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
-                }`}
-            >
-              This Week
-            </button>
-            <button
-              onClick={() => handleTabChange('month')}
-              className={`px-4 py-1 text-sm font-medium rounded-lg transition-all duration-200 ${filterType === 'month'
-                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-gray-600/50'
-                }`}
-            >
-              This Month
-            </button>
+  // Loading State
+  if (loading && !dashboardData) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <div
+            key={index}
+            className="bg-white dark:bg-gray-800 rounded-xl p-4 border-2 border-gray-100 dark:border-gray-700 shadow-sm h-[110px] animate-pulse"
+          >
+            <div className="flex flex-col justify-between h-full">
+              <div className="flex items-center justify-between">
+                <div className="flex-1">
+                  <div className="h-3 w-20 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                  <div className="h-6 w-16 bg-gray-200 dark:bg-gray-700 rounded"></div>
+                </div>
+                <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
+              </div>
+              <div className="w-full h-1 bg-gray-200 dark:bg-gray-700 rounded"></div>
+            </div>
           </div>
+        ))}
+      </div>
+    );
+  }
+
+  // Error State
+  if (error) {
+    return (
+      <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
+        <div className="flex items-center gap-2">
+          <AlertCircle className="h-5 w-5 text-red-500 dark:text-red-400" />
+          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+          <button
+            onClick={fetchDashboardData}
+            className="ml-auto text-xs text-red-600 dark:text-red-400 hover:underline"
+          >
+            Retry
+          </button>
         </div>
       </div>
+    );
+  }
 
-      {/* Error State */}
-      {error && (
-        <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-red-500 dark:text-red-400" />
-            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-            <button
-              onClick={handleRefresh}
-              className="ml-auto text-xs text-red-600 dark:text-red-400 hover:underline"
-            >
-              Retry
-            </button>
-          </div>
-        </div>
-      )}
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+      {stats.map((stat, index) => {
+        const Icon = stat.icon;
 
-      {/* Stats Grid */}
-      {loading && !dashboardData ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {Array.from({ length: 10 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 animate-pulse"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="w-10 h-10 bg-gray-300 dark:bg-gray-700 rounded-lg"></div>
-                  <div className="w-8 h-4 bg-gray-300 dark:bg-gray-700 rounded"></div>
-                </div>
-                <div>
-                  <div className="w-3/4 h-3 bg-gray-300 dark:bg-gray-700 rounded mb-2"></div>
-                  <div className="w-1/2 h-5 bg-gray-300 dark:bg-gray-700 rounded mb-1"></div>
-                  <div className="w-2/3 h-2 bg-gray-300 dark:bg-gray-700 rounded"></div>
-                </div>
+        return (
+          <div
+            key={index}
+            className={`group bg-white dark:bg-gray-800 rounded-xl p-4 border-2 ${stat.borderColor} border-r border-b border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-lg hover:-translate-y-1 hover:scale-105 transition-all duration-300 h-[110px] flex flex-col justify-between`}
+          >
+            {/* Top Content */}
+            <div className="flex items-center justify-between">
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 truncate">
+                  {stat.label}
+                </p>
+
+                <p className="mt-2 text-2xl font-bold text-gray-800 dark:text-white leading-none">
+                  {stat.value}
+                </p>
+              </div>
+
+              <div
+                className={`ml-3 p-2 rounded-xl ${stat.bgColor} group-hover:scale-110 transition-transform duration-300`}
+              >
+                <Icon className={`w-5 h-5 ${stat.iconColor}`} />
               </div>
             </div>
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {stats.map((stat, index) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={index}
-                onClick={() => navigate(stat.path)}
-                className="group cursor-pointer bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:shadow-md hover:border-gray-300 dark:hover:border-gray-600 transition-all duration-150"
-              >
-                <div className="space-y-1">
-                  {/* Icon and Count */}
-                  <div className="flex items-center justify-between">
-                    <div
-                      className={`p-2 rounded-lg ${getColorClasses(stat.color)}`}
-                    >
-                      <Icon className="h-4 w-4" />
-                    </div>
 
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                      {stat.count}
-                    </h3>
-                  </div>
-
-                  {/* Content */}
-                  <div>
-                    <p className="text-xs font-medium text-gray-600 dark:text-gray-400 truncate">
-                      {stat.name}
-                    </p>
-{/* 
-                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-1">
-                      {stat.subtext}
-                    </p> */}
-                  </div>
-                </div>
+            {/* Progress Bar */}
+            <div>
+              <div className="w-full h-1 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${stat.progressColor}`}
+                  style={{
+                    width: `${Math.min(
+                      Math.abs(parseInt(stat.change)) * 5 || 10,
+                      100
+                    )}%`,
+                  }}
+                />
               </div>
-            );
-          })}
-        </div>
-      )}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 };
