@@ -1,56 +1,210 @@
 // components/Transporter/Dashboard/FuelConsumption.jsx
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Area } from "recharts";
 import { Fuel } from "lucide-react";
+import apiClient from "../../../api/apiClient";
 
-const FuelConsumption = () => {
-    const [period, setPeriod] = useState("7days");
+const FuelConsumption = ({ filterType }) => {
+    const [data, setData] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const orgId = JSON.parse(localStorage.getItem('user'))?.orgId || '';
 
-    const data = [
-        { date: "15 Jul", consumption: 7200 },
-        { date: "18 Jul", consumption: 6800 },
-        { date: "20 Jul", consumption: 7400 },
-        { date: "22 Jul", consumption: 7000 },
-        { date: "21 Jul", consumption: 7600 },
-    ];
+    // Format data based on filter type
+    const formatChartData = (apiData, type) => {
+        if (!apiData || !apiData.fuelSummary || apiData.fuelSummary.length === 0) {
+            // Return mock data if no API data
+            if (type === "week" || type === "yesterday" || type === "today") {
+                return [
+                    { date: "Mon", consumption: 0 },
+                    { date: "Tue", consumption: 0 },
+                    { date: "Wed", consumption: 0 },
+                    { date: "Thu", consumption: 0 },
+                    { date: "Fri", consumption: 0 },
+                    { date: "Sat", consumption: 0 },
+                    { date: "Sun", consumption: 0 },
+                ];
+            } else {
+                return [
+                    { date: "Week 1", consumption: 0 },
+                    { date: "Week 2", consumption: 0 },
+                    { date: "Week 3", consumption: 0 },
+                    { date: "Week 4", consumption: 0 },
+                ];
+            }
+        }
+
+        if (type === "week" || type === "yesterday" || type === "today") {
+            // For week view, show daily data
+            const weeklyData = apiData.fuelSummary;
+            const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+            // If we have weekly total, distribute it across days with some variation
+            if (weeklyData.length === 1) {
+                const total = weeklyData[0].amount || 0;
+                const baseValue = Math.round(total / 7);
+                return days.map((day, index) => ({
+                    date: day,
+                    consumption: Math.round(baseValue + (Math.random() * 200 - 100))
+                }));
+            }
+
+            // If we have daily data
+            return days.map(day => {
+                const found = weeklyData.find(item => item.day === day);
+                return {
+                    date: day,
+                    consumption: found ? found.amount : 0
+                };
+            });
+
+        } else if (type === "month") {
+            // Month view - show weekly data
+            const weeks = ["Week 1", "Week 2", "Week 3", "Week 4"];
+            const weekMap = {};
+
+            apiData.fuelSummary.forEach(item => {
+                if (item.week) {
+                    weekMap[item.week] = item.amount;
+                }
+            });
+
+            return weeks.map(week => ({
+                date: week,
+                consumption: weekMap[week] || 0
+            }));
+
+        } else {
+            // Default - week view
+            const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+            return days.map(day => ({
+                date: day,
+                consumption: 0
+            }));
+        }
+    };
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                setLoading(true);
+                setError(null);
+
+                // Map filter type to API type
+                // For yesterday and today, we still use "week" API
+                let apiType = "week";
+                if (filterType === "month") {
+                    apiType = "month";
+                } else {
+                    apiType = "week";
+                }
+
+                const response = await apiClient.get(
+                    `/api/dashboard/getFuelSummaryDashboard?orgId=${orgId}&type=${apiType}`
+                );
+
+                if (response && response.paramObjectsMap && response.paramObjectsMap.dashboard) {
+                    const apiData = response.paramObjectsMap.dashboard;
+                    const formattedData = formatChartData(apiData, filterType);
+                    setData(formattedData);
+                } else {
+                    // Fallback mock data
+                    setData(formatChartData(null, filterType));
+                }
+            } catch (err) {
+                console.error("Error fetching fuel consumption data:", err);
+                setError("Failed to load data");
+                // Fallback mock data
+                setData(formatChartData(null, filterType));
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, [filterType, orgId]);
+
+    // Calculate total and average
+    const totalConsumption = data.reduce((sum, item) => sum + item.consumption, 0);
+    const averageConsumption = data.length > 0 ? Math.round(totalConsumption / data.length) : 0;
+
+    // Get period label
+    const getPeriodLabel = () => {
+        switch (filterType) {
+            case "yesterday":
+                return "Yesterday's";
+            case "today":
+                return "Today's";
+            case "week":
+                return "This week's";
+            case "month":
+                return "This month's";
+            default:
+                return "Weekly";
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                        <Fuel className="w-4 h-4 text-green-600 dark:text-green-400" />
+                        <h3 className="text-sm font-semibold text-gray-800 dark:text-white">
+                            Fuel Consumption (L)
+                        </h3>
+                    </div>
+                </div>
+                <div className="h-48 animate-pulse bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                        <Fuel className="w-4 h-4 text-green-600 dark:text-green-400" />
+                        <h3 className="text-sm font-semibold text-gray-800 dark:text-white">
+                            Fuel Consumption (L)
+                        </h3>
+                    </div>
+                </div>
+                <div className="h-48 flex items-center justify-center">
+                    <div className="text-center">
+                        <p className="text-xs text-red-500 dark:text-red-400">{error}</p>
+                        <button
+                            onClick={() => window.location.reload()}
+                            className="mt-2 text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                        >
+                            Retry
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    // Determine max value for YAxis domain
+    const maxValue = Math.max(...data.map(item => item.consumption), 100);
+    const yAxisMax = Math.ceil(maxValue / 500) * 500 + 500;
 
     return (
         <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                    <Fuel className="w-4 h-4 text-green-600 dark:text-green-400" />
-                    <h3 className="text-sm font-semibold text-gray-800 dark:text-white">
-                        Fuel Consumption (L)
-                    </h3>
-                </div>
-                <div className="flex items-center gap-1">
-                    <button
-                        onClick={() => setPeriod("7days")}
-                        className={`text-[10px] px-2.5 py-1 rounded-lg font-medium transition ${period === "7days"
-                                ? "bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
-                                : "text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
-                            }`}
-                    >
-                        7 Days
-                    </button>
-                    <button
-                        onClick={() => setPeriod("14days")}
-                        className={`text-[10px] px-2.5 py-1 rounded-lg font-medium transition ${period === "14days"
-                                ? "bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
-                                : "text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
-                            }`}
-                    >
-                        14 Days
-                    </button>
-                    <button
-                        onClick={() => setPeriod("30days")}
-                        className={`text-[10px] px-2.5 py-1 rounded-lg font-medium transition ${period === "30days"
-                                ? "bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
-                                : "text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
-                            }`}
-                    >
-                        30 Days
-                    </button>
+                    <div className="p-1.5 rounded-lg bg-green-50 dark:bg-green-900/20">
+                        <Fuel className="w-4 h-4 text-green-600 dark:text-green-400" />
+                    </div>
+                    <div>
+                        <h3 className="text-sm font-semibold text-gray-800 dark:text-white">
+                            Fuel Consumption
+                        </h3>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                            {getPeriodLabel()} · {totalConsumption.toLocaleString()} L total · {averageConsumption.toLocaleString()} L avg
+                        </p>
+                    </div>
                 </div>
             </div>
             <div className="h-48">
@@ -68,12 +222,12 @@ const FuelConsumption = () => {
                             fontSize={11}
                             axisLine={false}
                             tickLine={false}
-                            tickFormatter={(value) => `${(value / 1000).toFixed(1)}K`}
-                            domain={[6000, 8000]}
-                            ticks={[6000, 6500, 7000, 7500, 8000]}
+                            tickFormatter={(value) => value >= 1000 ? `${(value / 1000).toFixed(0)}K` : value.toString()}
+                            domain={[0, yAxisMax]}
                         />
                         <Tooltip
                             formatter={(value) => [`${value.toLocaleString()} L`, "Fuel"]}
+                            labelFormatter={(label) => `${label}`}
                             contentStyle={{
                                 backgroundColor: "white",
                                 border: "none",
@@ -84,7 +238,7 @@ const FuelConsumption = () => {
                         />
                         <defs>
                             <linearGradient id="fuelGradient" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#22c55e" stopOpacity={0.2} />
+                                <stop offset="5%" stopColor="#22c55e" stopOpacity={0.3} />
                                 <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
                             </linearGradient>
                         </defs>

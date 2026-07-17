@@ -31,12 +31,12 @@ const TransporterDashboard = () => {
           <div className="lg:col-span-8 space-y-4">
             {/* Fleet Utilization and Fuel Consumption side by side */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FleetUtilization />
-              <FuelConsumption />
+              <FleetUtilization filterType={filterType} />
+              <FuelConsumption filterType={filterType} />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <VehicleEscalation />
-              <InventoryEscalation />
+            <div>
+              <UpcomingMaintenance />
+              {/* <InventoryEscalation /> */}
             </div>
           </div>
 
@@ -44,7 +44,8 @@ const TransporterDashboard = () => {
           <div className="lg:col-span-4 space-y-4">
             <QuickActions />
             {/* <EscalationSummary /> */}
-            <ViewAllEscalations />
+            {/* <ViewAllEscalations /> */}
+            <VehicleEscalation />
           </div>
         </div>
 
@@ -52,10 +53,10 @@ const TransporterDashboard = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-4 pb-6">
           <div className="lg:col-span-8">
             {/* <UpcomingMaintenance /> */}
-            <RecentActivities filterType={filterType}/>
+            <RecentActivities filterType={filterType} />
           </div>
           <div className="lg:col-span-4">
-             <CriticalAlerts />
+            <CriticalAlerts />
           </div>
         </div>
       </div>
