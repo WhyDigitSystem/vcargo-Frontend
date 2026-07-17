@@ -13,7 +13,7 @@ const FuelConsumption = ({ filterType }) => {
     // Format data based on filter type
     const formatChartData = (apiData, type) => {
         if (!apiData || !apiData.fuelSummary || apiData.fuelSummary.length === 0) {
-            // Return mock data if no API data
+            // Return empty data if no API data
             if (type === "week" || type === "yesterday" || type === "today") {
                 return [
                     { date: "Mon", consumption: 0 },
@@ -39,7 +39,7 @@ const FuelConsumption = ({ filterType }) => {
             const weeklyData = apiData.fuelSummary;
             const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-            // If we have weekly total, distribute it across days with some variation
+            // If we have weekly total, distribute it across days
             if (weeklyData.length === 1) {
                 const total = weeklyData[0].amount || 0;
                 const baseValue = Math.round(total / 7);
@@ -91,7 +91,6 @@ const FuelConsumption = ({ filterType }) => {
                 setError(null);
 
                 // Map filter type to API type
-                // For yesterday and today, we still use "week" API
                 let apiType = "week";
                 if (filterType === "month") {
                     apiType = "month";
@@ -108,13 +107,11 @@ const FuelConsumption = ({ filterType }) => {
                     const formattedData = formatChartData(apiData, filterType);
                     setData(formattedData);
                 } else {
-                    // Fallback mock data
                     setData(formatChartData(null, filterType));
                 }
             } catch (err) {
                 console.error("Error fetching fuel consumption data:", err);
                 setError("Failed to load data");
-                // Fallback mock data
                 setData(formatChartData(null, filterType));
             } finally {
                 setLoading(false);
@@ -144,6 +141,16 @@ const FuelConsumption = ({ filterType }) => {
         }
     };
 
+    // Format currency in Indian Rupees
+    const formatCurrency = (value) => {
+        if (value >= 100000) {
+            return `₹${(value / 100000).toFixed(1)}L`;
+        } else if (value >= 1000) {
+            return `₹${(value / 1000).toFixed(1)}K`;
+        }
+        return `₹${value}`;
+    };
+
     if (loading) {
         return (
             <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
@@ -151,7 +158,7 @@ const FuelConsumption = ({ filterType }) => {
                     <div className="flex items-center gap-2">
                         <Fuel className="w-4 h-4 text-green-600 dark:text-green-400" />
                         <h3 className="text-sm font-semibold text-gray-800 dark:text-white">
-                            Fuel Consumption (L)
+                            Fuel Consumption
                         </h3>
                     </div>
                 </div>
@@ -167,7 +174,7 @@ const FuelConsumption = ({ filterType }) => {
                     <div className="flex items-center gap-2">
                         <Fuel className="w-4 h-4 text-green-600 dark:text-green-400" />
                         <h3 className="text-sm font-semibold text-gray-800 dark:text-white">
-                            Fuel Consumption (L)
+                            Fuel Consumption
                         </h3>
                     </div>
                 </div>
@@ -202,7 +209,7 @@ const FuelConsumption = ({ filterType }) => {
                             Fuel Consumption
                         </h3>
                         <p className="text-xs text-gray-500 dark:text-gray-400">
-                            {getPeriodLabel()} · {totalConsumption.toLocaleString()} L total · {averageConsumption.toLocaleString()} L avg
+                            {getPeriodLabel()} · ₹{totalConsumption.toLocaleString()} total · ₹{averageConsumption.toLocaleString()} avg
                         </p>
                     </div>
                 </div>
@@ -222,11 +229,11 @@ const FuelConsumption = ({ filterType }) => {
                             fontSize={11}
                             axisLine={false}
                             tickLine={false}
-                            tickFormatter={(value) => value >= 1000 ? `${(value / 1000).toFixed(0)}K` : value.toString()}
+                            tickFormatter={(value) => formatCurrency(value)}
                             domain={[0, yAxisMax]}
                         />
                         <Tooltip
-                            formatter={(value) => [`${value.toLocaleString()} L`, "Fuel"]}
+                            formatter={(value) => [`₹${value.toLocaleString()}`, "Fuel Cost"]}
                             labelFormatter={(label) => `${label}`}
                             contentStyle={{
                                 backgroundColor: "white",

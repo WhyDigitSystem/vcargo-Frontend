@@ -10,12 +10,14 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import apiClient from "../../../api/apiClient";
 
 const QuickStats = ({ filterType, setFilterType }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [dashboardData, setDashboardData] = useState(null);
+  const navigate = useNavigate();
 
   const { user } = useSelector((state) => state.auth);
   const orgId = user?.orgId;
@@ -54,6 +56,11 @@ const QuickStats = ({ filterType, setFilterType }) => {
     }
   }, [orgId, filterType]);
 
+  // Navigation handlers
+  const handleNavigate = (path) => {
+    navigate(path);
+  };
+
   // Get data from API with fallbacks
   const getAPIData = () => {
     if (!dashboardData) return {};
@@ -75,7 +82,7 @@ const QuickStats = ({ filterType, setFilterType }) => {
       totalTrips: apiData.totalTripCount || 0,
       fuelConsumption: apiData.totalFuel || 0,
       maintenanceCost: apiData.maintenanceCost || 0,
-      criticalAlerts: 31, // Default value since API doesn't provide this
+      criticalAlerts: apiData.criticalEscalationCount || 0,
     };
   };
 
@@ -103,10 +110,10 @@ const QuickStats = ({ filterType, setFilterType }) => {
   // Format currency - with null/undefined check
   const formatCurrency = (amount) => {
     if (amount === null || amount === undefined || amount === '') {
-      return '$0';
+      return '₹0';
     }
     if (amount >= 100000) {
-      return `₹${(amount / 100000).toFixed(1)}K`;
+      return `₹${(amount / 100000).toFixed(1)}L`;
     } else if (amount >= 1000) {
       return `₹${(amount / 1000).toFixed(1)}K`;
     }
@@ -124,6 +131,7 @@ const QuickStats = ({ filterType, setFilterType }) => {
       iconColor: "text-blue-600 dark:text-blue-400",
       borderColor: "border-l-blue-500 border-t-blue-500/20",
       progressColor: "bg-blue-500",
+      path: "/vehicles",
     },
     {
       label: "Active Drivers",
@@ -135,6 +143,7 @@ const QuickStats = ({ filterType, setFilterType }) => {
       iconColor: "text-green-600 dark:text-green-400",
       borderColor: "border-l-green-500 border-t-green-500/20",
       progressColor: "bg-green-500",
+      path: "/drivers",
     },
     {
       label: "Total Trips",
@@ -146,6 +155,7 @@ const QuickStats = ({ filterType, setFilterType }) => {
       iconColor: "text-purple-600 dark:text-purple-400",
       borderColor: "border-l-purple-500 border-t-purple-500/20",
       progressColor: "bg-purple-500",
+      path: "/scheduling",
     },
     {
       label: "Fuel Consumption",
@@ -157,6 +167,7 @@ const QuickStats = ({ filterType, setFilterType }) => {
       iconColor: "text-orange-600 dark:text-orange-400",
       borderColor: "border-l-orange-500 border-t-orange-500/20",
       progressColor: "bg-orange-500",
+      path: "/fuel-management",
     },
     {
       label: "Maintenance Cost",
@@ -168,6 +179,7 @@ const QuickStats = ({ filterType, setFilterType }) => {
       iconColor: "text-indigo-600 dark:text-indigo-400",
       borderColor: "border-l-indigo-500 border-t-indigo-500/20",
       progressColor: "bg-indigo-500",
+      path: "/maintenance",
     },
     {
       label: "Critical Alerts",
@@ -179,6 +191,7 @@ const QuickStats = ({ filterType, setFilterType }) => {
       iconColor: "text-red-600 dark:text-red-400",
       borderColor: "border-l-red-500 border-t-red-500/20",
       progressColor: "bg-red-500",
+      path: "/escalation",
     },
   ];
 
@@ -233,7 +246,8 @@ const QuickStats = ({ filterType, setFilterType }) => {
         return (
           <div
             key={index}
-            className={`group bg-white dark:bg-gray-800 rounded-xl p-4 border-2 ${stat.borderColor} border-r border-b border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-lg hover:-translate-y-1 hover:scale-105 transition-all duration-300 h-[110px] flex flex-col justify-between`}
+            onClick={() => handleNavigate(stat.path)}
+            className={`group bg-white dark:bg-gray-800 rounded-xl p-4 border-2 ${stat.borderColor} border-r border-b border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-lg hover:-translate-y-1 hover:scale-105 transition-all duration-300 h-[110px] flex flex-col justify-between cursor-pointer`}
           >
             {/* Top Content */}
             <div className="flex items-center justify-between">
