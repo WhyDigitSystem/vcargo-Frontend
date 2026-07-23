@@ -61,6 +61,13 @@ import { TripPage } from "./components/Transporter/trip/TripPage";
 import EscalationReport from "./components/Transporter/escalation/EscalationReport";
 import ChatWidget from "./utils/ChatWidget";
 import FloatingLauncher from "./utils/FloatingLauncher";
+import ReportsMenu from "./components/Transporter/reports/reportsMenu";
+import DriverReports from "./components/Transporter/reports/driverReports";
+import VehicleReport from "./components/Transporter/reports/vehicleReport";
+import TripReport from "./components/Transporter/reports/tripReport";
+import FuelReport from "./components/Transporter/reports/fuelReport";
+import TyreReport from "./components/Transporter/reports/tyreReport";
+import MaintenanceReport from "./components/Transporter/reports/maintenanceReport";
 
 // Theme initializer component
 const ThemeInitializer = () => {
@@ -280,6 +287,13 @@ const AppContent = () => {
                           />
                           <Route path="/invoice" element={<InvoicePage />} />
                           <Route path="/escalation" element={<EscalationReport />} />
+                          <Route path="/reports" element={<ReportsMenu />} />
+                          <Route path="/reports/drivers" element={<DriverReports />} />
+                          <Route path="/reports/vehicles" element={<VehicleReport />} />
+                          <Route path="/reports/trips" element={<TripReport />} />
+                          <Route path="/reports/fuel" element={<FuelReport />} />
+                          <Route path="/reports/tyre" element={<TyreReport />} />
+                          <Route path="/reports/maintenance" element={<MaintenanceReport />} />
                           <Route
                             path="/maintenance"
                             element={<MaintenancePage />}

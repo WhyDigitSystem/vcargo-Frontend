@@ -149,6 +149,15 @@ const Sidebar = ({ isAdmin, isTransporter, isIndustry }) => {
       completed: false,
     },
     {
+      name: "Report",
+      href: "/reports",
+      icon: TriangleAlert,
+      roles: ["Transporter", "FleetManager"],
+      color: "text-amber-500",
+      bgColor: "bg-amber-100 dark:bg-amber-900/30",
+      completed: false,
+    },
+    {
       name: "Settings",
       href: "/transporter/settings",
       icon: Settings2,
@@ -291,7 +300,7 @@ const Sidebar = ({ isAdmin, isTransporter, isIndustry }) => {
         </div>
 
         {/* Main Navigation */}
-        <div className="flex-1 px-1.5 space-y-0.5">
+        <div className="flex-1 px-1.5 space-y-0">
           {finalNavigation.map((item) => {
             const Icon = item.icon;
             const isCompleted = item.completed;
@@ -307,7 +316,7 @@ const Sidebar = ({ isAdmin, isTransporter, isIndustry }) => {
                       ? `border-blue-200 dark:border-blue-800 ${item.bgColor} ${item.color}`
                       : `border-transparent hover:border-gray-200 dark:hover:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white`,
                     sidebarOpen
-                      ? "px-2 py-1.5 rounded-md"
+                      ? "px-2 py-1 rounded-md"
                       : "p-1 justify-center rounded-xl"
                   )
                 }
@@ -325,8 +334,8 @@ const Sidebar = ({ isAdmin, isTransporter, isIndustry }) => {
                   className={clsx(
                     "rounded-md transition-colors duration-200 relative",
                     sidebarOpen
-                      ? `${item.bgColor} p-1.5`
-                      : "p-1.5"
+                      ? `${item.bgColor} p-1`
+                      : "p-1"
                   )}
                 >
                   <div className="flex flex-col items-center justify-center gap-1">
