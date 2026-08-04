@@ -21,7 +21,7 @@ import {
   stopLoading,
 } from "../../store/slices/authSlice";
 import { encryptPassword } from "../../utils/PasswordEnc";
-import ForgotPassword from "./ForgotPassword";
+
 
 const AuthForm = () => {
   const [isSignup, setIsSignup] = useState(false);

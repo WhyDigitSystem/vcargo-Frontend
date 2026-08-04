@@ -2,7 +2,7 @@ import axios from "axios";
 
 // Create Axios instance
 const apiClient = axios.create({
-  baseURL: `${process.env.REACT_APP_API_URL}`, // ✅ configurable base URL
+  baseURL: `${import.meta.env.VITE_API_URL}`, // ✅ configurable base URL
   timeout: 30000,
   headers: {
     "Content-Type": "application/json",

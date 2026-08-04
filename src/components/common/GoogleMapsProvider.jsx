@@ -9,7 +9,7 @@ const GoogleMapsProvider = ({ children }) => {
   return (
     <LoadScript
       googleMapsApiKey={
-        process.env.REACT_APP_GOOGLE_MAPS_API_KEY ||
+        import.meta.env.VITE_GOOGLE_MAPS_API_KEY ||
         "AIzaSyDpZlwlIVN_z5uJwMey404fA19Qn3c8fyI"
       }
       libraries={GOOGLE_LIBRARIES}   // ✅ use static constant

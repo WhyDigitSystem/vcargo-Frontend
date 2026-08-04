@@ -23,7 +23,6 @@ import {
   Save,
   FileText,
   Clock,
-  Bank,
   Wallet,
   QrCode,
   Shield

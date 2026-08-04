@@ -7,7 +7,7 @@ import {
     LayoutGrid, List, Printer, Gauge,
     AlertTriangle, CheckCircle, CircleDot,
     Car, Activity, Zap, Droplets, Route,
-    FileText, Settings, Tool, ClipboardCheck,
+    FileText, Settings, ClipboardCheck,
     Shield, Clock as ClockIcon, AlertOctagon
 } from 'lucide-react';
 import { useSelector } from 'react-redux';

@@ -51,9 +51,9 @@ export const TripMapView = ({ trip, trips = [], onClose }) => {
   const directionsServiceRef = useRef(null);
   const { isLoaded: mapsLoaded, loadError } = useGoogleMaps();
 
-  const SUB_ID = process.env.REACT_APP_MASTERS_SUB_ID || "286413";
-  const PRODUCT_ID = process.env.REACT_APP_MASTERS_PRODUCT_ID || "arap";
-  const MODE = process.env.REACT_APP_MASTERS_MODE || "Buyer";
+  const SUB_ID = import.meta.env.VITE_MASTERS_SUB_ID || "286413";
+  const PRODUCT_ID = import.meta.env.VITE_MASTERS_PRODUCT_ID || "arap";
+  const MODE = import.meta.env.VITE_MASTERS_MODE || "Buyer";
 
   const POLLING_INTERVAL = 60000; // 60 seconds (adjust based on API limits)
 

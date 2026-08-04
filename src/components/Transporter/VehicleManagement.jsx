@@ -344,7 +344,7 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
               type: doc.fileType,
               size: doc.fileSize,
               // url: doc.filePath, // Use the filePath from API as URL
-              url: `${process.env.REACT_APP_API_URL}${doc.filePath}`,
+              url: `${process.env.VITE_API_URL}${doc.filePath}`,
               uploadedAt: doc.uploadedOn,
             });
           }

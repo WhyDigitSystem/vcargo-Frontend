@@ -12,7 +12,7 @@
     <!-- Open Graph Meta Tags for Social Sharing -->
     <meta property="og:title" content="Vcargo - Smart Fleet Management" />
     <meta property="og:description" content="Efficient logistics and transportation management system" />
-    <meta property="og:image" content="%PUBLIC_URL%/og-image.png" />
+    <meta property="og:image" content="/og-image.png" />
     <meta property="og:url" content="https://vcargo.example.com" />
     <meta property="og:type" content="website" />
     
@@ -20,14 +20,14 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Vcargo - Smart Fleet Management" />
     <meta name="twitter:description" content="Efficient logistics and transportation management system" />
-    <meta name="twitter:image" content="%PUBLIC_URL%/twitter-image.png" />
+    <meta name="twitter:image" content="/twitter-image.png" />
     
     <!-- Favicon Configuration -->
-    <link rel="icon" href="%PUBLIC_URL%/vcargo-logo.png" type="image/png" />
-    <link rel="icon" href="%PUBLIC_URL%/vcargo-logo.png" sizes="any" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png" />
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" crossorigin="use-credentials" />
+    <link rel="icon" href="/vcargo-logo.png" type="image/png" />
+    <link rel="icon" href="/vcargo-logo.png" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
     
     <!-- PWA Configuration -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -155,73 +155,32 @@
     <!-- Root element for React -->
     <div id="root"></div>
     
+    <!-- Vite uses this for module entry point -->
+    <script type="module" src="/src/main.jsx"></script>
+    
     <!-- Manifest for PWA -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <link rel="manifest" href="/manifest.json" />
     
-    <!-- Service Worker Registration -->
-   <script>
-  // Remove loading screen when app is ready
-  window.addEventListener('DOMContentLoaded', () => {
-    const loading = document.getElementById('loading');
-    if (loading) {
-      setTimeout(() => {
-        loading.style.opacity = '0';
-        loading.style.transition = 'opacity 0.3s';
-        setTimeout(() => loading.remove(), 300);
-      }, 500);
-    }
-    
-    // Service Worker registration for PWA
-    // FIXED: Check for production differently since process.env is not available in browser
-    if ('serviceWorker' in navigator) {
-      // You have a few options for production detection:
-      
-      // Option 1: Check if you're on localhost (development)
-      const isLocalhost = window.location.hostname === 'localhost' || 
-                         window.location.hostname === '127.0.0.1';
-      
-      // Option 2: Check the current URL (if your production has a specific domain)
-      const isProduction = !isLocalhost && 
-                          !window.location.hostname.includes('staging');
-      
-      // Option 3: Use a global variable that gets set by your build system
-      // In your React app, you'd typically have something like:
-      // window.APP_ENV = 'production';
-      
-      // For now, let's register in all environments except localhost
-      // or you can register in all environments if that's your preference
-      if (!isLocalhost) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/service-worker.js')
-            .then(registration => {
-              console.log('ServiceWorker registration successful:', registration.scope);
-            })
-            .catch(error => {
-              console.log('ServiceWorker registration failed:', error);
-            });
-        });
-      }
-    }
-    
-    // Theme preference detection
-    if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  });
-</script>
-    
-    <!-- Analytics (example with Google Analytics) -->
-    <!--
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-XXXXXXXXXX');
+      // Remove loading screen when app is ready
+      window.addEventListener('DOMContentLoaded', () => {
+        const loading = document.getElementById('loading');
+        if (loading) {
+          setTimeout(() => {
+            loading.style.opacity = '0';
+            loading.style.transition = 'opacity 0.3s';
+            setTimeout(() => loading.remove(), 300);
+          }, 500);
+        }
+      });
+
+      // Theme preference detection
+      if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
     </script>
-    -->
     
     <!-- Error boundary fallback -->
     <noscript>
