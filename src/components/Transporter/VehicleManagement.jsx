@@ -20,6 +20,7 @@ import { useSelector } from "react-redux";
 import driverAPI from "../../api/TdriverAPI";
 import vehicleAPI from "../../api/TvehicleAPI";
 import vehicleSampleUpload from "../../assets/sampleTvehicleExcel.xlsx"
+import HireVehiclePopup from "./HireVehiclePopup";
 
 const Car = ({ className }) => (
   <svg
@@ -226,6 +227,9 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
   useEffect(() => {
     console.log("Current formData status:", formData.status);
   }, [formData.status]);
+
+   
+
 
   useEffect(() => {
     console.log("Vechicle", vehicle);
@@ -1510,6 +1514,9 @@ const VehicleManagement = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
+ 
+
+
   useEffect(() => {
     loadVehicles();
   }, []);
@@ -1767,6 +1774,12 @@ const VehicleManagement = () => {
     return diff;
   };
 
+  const [showHirePopup, setShowHirePopup] = useState(false);
+
+  const handleHire = () => {
+    setShowHirePopup(true);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
@@ -1813,15 +1826,27 @@ const VehicleManagement = () => {
                 Vehicle Management
               </h1>
             </div>
-            <div className="flex items-center gap-1.5 mt-3 sm:mt-0">
-              <button
-                onClick={handleAddNew}
-                className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg transition-colors text-sm"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add
-              </button>
-            </div>
+      <div className="flex items-center gap-1.5 mt-3 sm:mt-0">
+        <button
+          onClick={handleAddNew}
+          className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg transition-colors text-sm"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Own
+        </button>
+        <button
+          onClick={handleHire}
+          className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg transition-colors text-sm"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Hire
+        </button>
+      </div>
+       <HireVehiclePopup
+        isOpen={showHirePopup}
+        onClose={() => setShowHirePopup(false)}
+        // onSave={handleHireSave}
+      />
           </div>
         </div>
 

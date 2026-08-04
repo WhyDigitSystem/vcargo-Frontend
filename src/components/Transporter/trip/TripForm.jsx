@@ -1,3 +1,4 @@
+// TripForm.jsx
 import { Autocomplete } from "@react-google-maps/api";
 import {
   Calendar,
@@ -19,10 +20,11 @@ import driverAPI from "../../../api/TdriverAPI";
 import vehicleAPI from "../../../api/TvehicleAPI";
 import { useGoogleMaps } from "../../../hooks/useGoogleMaps";
 import { customerAPI } from "../../../api/customerAPI";
+import RouteSelection from "./RouteSelection"; // Import the new component
 
 export const TripForm = ({ trip = null, onSave, onCancel }) => {
   const [formData, setFormData] = useState({
-    // customer: "",
+    customer: "",
     vehicleId: "",
     driverId: "",
     source: "",
@@ -51,6 +53,9 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
     notes: "",
     waypoints: [],
     documents: [],
+    selectedRouteId: null,
+    routeDescription: "",
+    routeOptions: [],
   });
 
   const [errors, setErrors] = useState({});
@@ -59,6 +64,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
   const [drivers, setDrivers] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [customers, setCustomers] = useState([]);
+  const [routeCalculated, setRouteCalculated] = useState(false);
 
   const { user } = useSelector((state) => state.auth);
   const orgId = user.orgId;
@@ -68,14 +74,14 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
 
   const { isLoaded } = useGoogleMaps();
 
+  // Auto-calculate profit
   useEffect(() => {
     const tripCost = parseFloat(formData.tripCost) || 0;
     const revenue = parseFloat(formData.revenue) || 0;
     const fuelCost = parseFloat(formData.fuelCost) || 0;
     const tollCharges = parseFloat(formData.tollCharges) || 0;
     const otherExpenses = parseFloat(formData.otherExpenses) || 0;
-    const profit =
-      revenue - (tripCost + fuelCost + tollCharges + otherExpenses);
+    const profit = revenue - (tripCost + fuelCost + tollCharges + otherExpenses);
 
     setFormData((prev) => ({
       ...prev,
@@ -89,13 +95,9 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
     formData.otherExpenses,
   ]);
 
+  // Calculate end date/time
   useEffect(() => {
-    if (
-      !formData.startDate ||
-      !formData.startTime ||
-      !formData.estimatedDuration
-    )
-      return;
+    if (!formData.startDate || !formData.startTime || !formData.estimatedDuration) return;
 
     const result = calculateEndDateTime(
       formData.startDate,
@@ -112,30 +114,20 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
     }));
   }, [formData.startDate, formData.startTime, formData.estimatedDuration]);
 
+  // Load data on mount
   useEffect(() => {
-    const timer = setTimeout(() => {
-      calculateRouteDetails();
-    }, 600);
+    loadDrivers();
+    loadVehicles();
+    loadCustomers();
+  }, []);
 
-    return () => clearTimeout(timer);
-  }, [formData.source, formData.destination, formData.waypoints]);
-
-  useEffect(() => {
-    calculateRouteDetails();
-  }, [formData.source, formData.destination, formData.waypoints]);
-
+  // Populate form if editing
   useEffect(() => {
     if (trip) {
       setFormData({
-        customer:
-          typeof trip.customer === "object"
-            ? trip.customer.id
-            : trip.customer ?? "",
+        customer: typeof trip.customer === "object" ? trip.customer.id : trip.customer ?? "",
         vehicleId: trip.vehicleId || "",
         driverId: trip.driverId || "",
-        source: trip.source || "",
-        destination: trip.destination || "",
-
         source: trip.source || "",
         sourceLat: trip.sourceLat ?? null,
         sourceLng: trip.sourceLng ?? null,
@@ -162,24 +154,20 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
         notes: trip.notes || "",
         waypoints: trip.waypoints || [],
         documents: trip.documents || [],
+        selectedRouteId: trip.selectedRouteId || null,
+        routeDescription: trip.routeDescription || "",
+        routeOptions: trip.routeOptions || [],
       });
     }
   }, [trip]);
 
-  useEffect(() => {
-    loadDrivers();
-    loadVehicles();
-    loadCustomers();
-  }, []);
-
+  // Load functions
   const loadDrivers = async () => {
     try {
       const response = await driverAPI.getDrivers(orgId);
-
       const activeDrivers = response.drivers.filter(
         (d) => d.status === "Active" || d.isActive === true,
       );
-
       setDrivers(activeDrivers);
     } catch (error) {
       console.error("Error loading drivers:", error);
@@ -189,11 +177,9 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
   const loadVehicles = async () => {
     try {
       const response = await vehicleAPI.getVehicles(orgId);
-
       const activeVehicles = response.vehicles.filter(
         (v) => v.status === "active" && v.cancel !== true,
       );
-
       setVehicles(activeVehicles);
     } catch (error) {
       console.error("Error loading vehicles:", error);
@@ -203,15 +189,14 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
   const loadCustomers = async () => {
     try {
       const response = await customerAPI.getAllCustomersList({ orgId });
-
       const activeCustomers = response?.paramObjectsMap?.customerVO || [];
-
       setCustomers(activeCustomers);
     } catch (error) {
       console.error("Error loading customers:", error);
     }
   };
 
+  // Validation
   const validateForm = () => {
     const newErrors = {};
 
@@ -219,23 +204,22 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
     if (!formData.vehicleId) newErrors.vehicleId = "Vehicle is required";
     if (!formData.driverId) newErrors.driverId = "Driver is required";
     if (!formData.source) newErrors.source = "Source is required";
-    if (!formData.destination)
-      newErrors.destination = "Destination is required";
+    if (!formData.destination) newErrors.destination = "Destination is required";
     if (!formData.distance || parseFloat(formData.distance) <= 0)
       newErrors.distance = "Valid distance is required";
     if (!formData.estimatedDuration)
       newErrors.estimatedDuration = "Estimated duration is required";
     if (!formData.startDate) newErrors.startDate = "Start date is required";
     if (!formData.startTime) newErrors.startTime = "Start time is required";
-    // if (!formData.tripType) newErrors.tripType = "Trip type is required";
+    if (!formData.selectedRouteId && formData.selectedRouteId !== 0)
+      newErrors.route = "Please select a route";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
+  // Submit handler
   const handleSubmit = (e) => {
-    console.log("Test===>", formData);
-
     e.preventDefault();
 
     if (!validateForm()) return;
@@ -251,25 +235,24 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
       fuelCost: parseFloat(formData.fuelCost) || 0,
       tollCharges: parseFloat(formData.tollCharges) || 0,
       otherExpenses: parseFloat(formData.otherExpenses) || 0,
-      customerName:
-        customers.find((c) => c.id === formData.customer)?.customerName || "",
-      vehicleName:
-        vehicles.find((v) => v.id === formData.vehicleId)?.registrationNumber ||
-        "",
-      driverName:
-        parseInt(drivers.find((d) => d.id === formData.driverId)?.name) || "",
+      customerName: customers.find((c) => c.id === formData.customer)?.customerName || "",
+      vehicleName: vehicles.find((v) => v.id === formData.vehicleId)?.registrationNumber || "",
+      driverName: drivers.find((d) => d.id === formData.driverId)?.name || "",
       waypoints: formData.waypoints.map((wp, index) => ({
         location: wp.location,
         sequenceNo: index + 1,
       })),
       documents: formData.documents || [],
+      // Include route selection data
+      selectedRouteId: formData.selectedRouteId,
+      routeDescription: formData.routeDescription,
     };
 
     console.log("Trip data to save:", tripDataToSave);
-
     onSave(tripDataToSave);
   };
 
+  // Helper functions
   const parseEstimatedDurationToMinutes = (duration = "") => {
     if (!duration) return 0;
 
@@ -328,7 +311,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
       ]
     }));
 
-    setNewWaypoint("");
+    setNewWaypoint(null);
   };
 
   const removeWaypoint = (index) => {
@@ -361,6 +344,16 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
     }));
   };
 
+  // Handle route calculation completion
+  const handleRouteCalculated = (routeOptions) => {
+    setRouteCalculated(true);
+    setFormData(prev => ({
+      ...prev,
+      routeOptions: routeOptions,
+    }));
+  };
+
+  // Constants
   const tripTypeOptions = [
     { id: "freight", name: "Freight", icon: "🚚" },
     { id: "passenger", name: "Passenger", icon: "👥" },
@@ -381,6 +374,7 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
     "Other",
   ];
 
+  // LocationAutocomplete Component
   const LocationAutocomplete = ({
     value,
     onChange,
@@ -396,7 +390,6 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
       setInputValue(value || "");
     }, [value]);
 
-    // Fallback input when Google Maps is not loaded
     if (!isLoaded) {
       return (
         <input
@@ -406,11 +399,11 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
           onKeyPress={onKeyPress}
           placeholder={placeholder}
           className={`w-full px-3 py-2 rounded-lg
-        bg-white dark:bg-gray-800
-        text-gray-900 dark:text-gray-100 text-sm
-        border border-gray-300 dark:border-gray-700
-        focus:outline-none focus:ring-2 focus:ring-blue-500
-        ${className}`}
+            bg-white dark:bg-gray-800
+            text-gray-900 dark:text-gray-100 text-sm
+            border border-gray-300 dark:border-gray-700
+            focus:outline-none focus:ring-2 focus:ring-blue-500
+            ${className}`}
         />
       );
     }
@@ -446,7 +439,6 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
 
           setInputValue(fullLocation);
 
-          // ✅ Update parent ONLY on selection
           onChange({
             address: fullLocation,
             lat,
@@ -461,16 +453,17 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
           onKeyPress={onKeyPress}
           placeholder={placeholder}
           className={`w-full px-3 py-2 rounded-lg text-sm
-        bg-white dark:bg-gray-800
-        text-gray-900 dark:text-gray-100
-        border border-gray-300 dark:border-gray-700
-        focus:outline-none focus:ring-2 focus:ring-blue-500
-        ${className}`}
+            bg-white dark:bg-gray-800
+            text-gray-900 dark:text-gray-100
+            border border-gray-300 dark:border-gray-700
+            focus:outline-none focus:ring-2 focus:ring-blue-500
+            ${className}`}
         />
       </Autocomplete>
     );
   };
 
+  // Legacy route calculation (kept for backward compatibility)
   const calculateRouteDetails = async () => {
     if (!isLoaded || !formData.source || !formData.destination) return;
 
@@ -495,8 +488,8 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
       let totalDurationSeconds = 0;
 
       legs.forEach((leg) => {
-        totalDistanceMeters += leg.distance.value; // meters
-        totalDurationSeconds += leg.duration.value; // seconds
+        totalDistanceMeters += leg.distance.value;
+        totalDurationSeconds += leg.duration.value;
       });
 
       const totalDistanceKm = Math.round(totalDistanceMeters / 1000);
@@ -546,72 +539,89 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
         <div className="space-y-3 max-h-[calc(100vh-200px)] overflow-y-auto pr-2">
           {/* Basic Information */}
           <div className="space-y-3">
-            {/* ================= ROW 1 ================= */}
-            <div className="space-y-2">
-              {/* ===== Header Row ===== */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                {/* -------- Customer -------- */}
-                <div className="space-y-1">
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
-                    <Car className="h-4 w-4" />
-                    Customer
-                  </h3>
-                  <select
-                    name="customer"
-                    value={formData.customer}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 dark:text-gray-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  >
-                    <option value="">Select Customer</option>
-                    {customers.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.customerName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              {/* Customer */}
+              <div className="space-y-1">
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
+                  <Car className="h-4 w-4" />
+                  Customer
+                </h3>
+                <select
+                  name="customer"
+                  value={formData.customer}
+                  onChange={handleChange}
+                  className={`w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border ${
+                    errors.customer 
+                      ? "border-red-500" 
+                      : "border-gray-300 dark:border-gray-700"
+                  } dark:text-gray-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none`}
+                >
+                  <option value="">Select Customer</option>
+                  {customers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.customerName}
+                    </option>
+                  ))}
+                </select>
+                {errors.customer && (
+                  <p className="text-xs text-red-500 mt-0.5">{errors.customer}</p>
+                )}
+              </div>
 
-                {/* -------- Vehicle -------- */}
-                <div className="space-y-1">
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
-                    <Car className="h-4 w-4" />
-                    Vehicle
-                  </h3>
-                  <select
-                    name="vehicleId"
-                    value={formData.vehicleId}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 dark:text-gray-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  >
-                    <option value="">Select Vehicle</option>
-                    {vehicles.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {v.vehicleNumber} - {v.year} {v.model}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              {/* Vehicle */}
+              <div className="space-y-1">
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
+                  <Car className="h-4 w-4" />
+                  Vehicle
+                </h3>
+                <select
+                  name="vehicleId"
+                  value={formData.vehicleId}
+                  onChange={handleChange}
+                  className={`w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border ${
+                    errors.vehicleId 
+                      ? "border-red-500" 
+                      : "border-gray-300 dark:border-gray-700"
+                  } dark:text-gray-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none`}
+                >
+                  <option value="">Select Vehicle</option>
+                  {vehicles.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.vehicleNumber} - {v.year} {v.model}
+                    </option>
+                  ))}
+                </select>
+                {errors.vehicleId && (
+                  <p className="text-xs text-red-500 mt-0.5">{errors.vehicleId}</p>
+                )}
+              </div>
 
-                {/* -------- Driver -------- */}
-                <div className="space-y-1">
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
-                    <User className="h-4 w-4" />
-                    Driver
-                  </h3>
-                  <select
-                    name="driverId"
-                    value={formData.driverId}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 dark:text-gray-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  >
-                    <option value="">Select Driver</option>
-                    {drivers.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name} - {d.licenseNumber}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              {/* Driver */}
+              <div className="space-y-1">
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
+                  <User className="h-4 w-4" />
+                  Driver
+                </h3>
+                <select
+                  name="driverId"
+                  value={formData.driverId}
+                  onChange={handleChange}
+                  className={`w-full px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border ${
+                    errors.driverId 
+                      ? "border-red-500" 
+                      : "border-gray-300 dark:border-gray-700"
+                  } dark:text-gray-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none`}
+                >
+                  <option value="">Select Driver</option>
+                  {drivers.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name} - {d.licenseNumber}
+                    </option>
+                  ))}
+                </select>
+                {errors.driverId && (
+                  <p className="text-xs text-red-500 mt-0.5">{errors.driverId}</p>
+                )}
               </div>
             </div>
 
@@ -631,11 +641,10 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                       setFormData((prev) => ({ ...prev, tripType: type.id }))
                     }
                     className={`p-2 rounded-lg border-2 flex flex-col items-center justify-center dark:text-gray-300 transition-all text-sm
-                ${formData.tripType === type.id
+                      ${formData.tripType === type.id
                         ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
                         : "border-gray-200 dark:border-gray-700 hover:border-gray-400"
-                      }
-              `}
+                      }`}
                   >
                     <span className="text-base mb-0.5">{type.icon}</span>
                     <span className="text-xs font-medium">{type.name}</span>
@@ -674,6 +683,9 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                     : "border-gray-300 dark:border-gray-700"
                     }`}
                 />
+                {errors.source && (
+                  <p className="text-xs text-red-500 mt-0.5">{errors.source}</p>
+                )}
               </div>
 
               <div>
@@ -697,6 +709,9 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                     : "border-gray-300 dark:border-gray-700"
                     }`}
                 />
+                {errors.destination && (
+                  <p className="text-xs text-red-500 mt-0.5">{errors.destination}</p>
+                )}
               </div>
 
               <div>
@@ -716,6 +731,9 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                     }`}
                   placeholder="150"
                 />
+                {errors.distance && (
+                  <p className="text-xs text-red-500 mt-0.5">{errors.distance}</p>
+                )}
               </div>
             </div>
 
@@ -768,6 +786,26 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                 </div>
               )}
             </div>
+
+            {/* Route Selection Component */}
+            <RouteSelection
+              formData={formData}
+              setFormData={setFormData}
+              isLoaded={isLoaded}
+              onRouteCalculated={handleRouteCalculated}
+              sourceRef={sourceRef}
+              destinationRef={destinationRef}
+              LocationAutocomplete={LocationAutocomplete}
+              addWaypoint={addWaypoint}
+              removeWaypoint={removeWaypoint}
+              newWaypoint={newWaypoint}
+              setNewWaypoint={setNewWaypoint}
+              handleChange={handleChange}
+              errors={errors}
+            />
+            {errors.route && (
+              <p className="text-xs text-red-500 mt-0.5">{errors.route}</p>
+            )}
           </div>
 
           {/* Schedule */}
@@ -792,6 +830,9 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                     : "border-gray-300 dark:border-gray-700"
                     }`}
                 />
+                {errors.startDate && (
+                  <p className="text-xs text-red-500 mt-0.5">{errors.startDate}</p>
+                )}
               </div>
 
               <div>
@@ -808,6 +849,9 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                     : "border-gray-300 dark:border-gray-700"
                     }`}
                 />
+                {errors.startTime && (
+                  <p className="text-xs text-red-500 mt-0.5">{errors.startTime}</p>
+                )}
               </div>
 
               <div>
@@ -825,6 +869,9 @@ export const TripForm = ({ trip = null, onSave, onCancel }) => {
                     }`}
                   placeholder="e.g., 3h 30m"
                 />
+                {errors.estimatedDuration && (
+                  <p className="text-xs text-red-500 mt-0.5">{errors.estimatedDuration}</p>
+                )}
               </div>
 
               <div>

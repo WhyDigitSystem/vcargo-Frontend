@@ -5,6 +5,8 @@ import {
     Sparkles, Zap, Clock, BookOpen, Search, HelpCircle
 } from "lucide-react";
 
+import assistantImage from "../assets/AIBOT.png";
+
 // Helper functions for localStorage with expiration
 const storageHelpers = {
     setItem(key, value, days = 7) {
@@ -85,7 +87,7 @@ const ChatWidget = ({ open, onClose }) => {
             setMessages([
                 {
                     id: 1,
-                    text: `👋 Welcome to Vcargo AI!
+                    text: `👋 Welcome to YAI!
     I can help with Vehicles, Drivers, Trips, Maintenance, Fuel, Customers, Escalations & Invoices.
     Try: "List all vehicles" or "Show active trips".`,
                     isUser: false,
@@ -430,7 +432,7 @@ const ChatWidget = ({ open, onClose }) => {
         setMessages([
             {
                 id: 1,
-                text: `👋 Welcome to Vcargo AI!
+                text: `👋 Welcome to YAI!
     I can help with Vehicles, Drivers, Trips, Maintenance, Fuel, Customers, Escalations & Invoices.
     Try: "List all vehicles" or "Show active trips".`,
                 isUser: false,
@@ -507,7 +509,7 @@ const ChatWidget = ({ open, onClose }) => {
             setMessages([
                 {
                     id: 1,
-                    text: `👋 Welcome to Vcargo AI!
+                    text: `👋 Welcome to YAI!
     I can help with Vehicles, Drivers, Trips, Maintenance, Fuel, Customers, Escalations & Invoices.
     Try: "List all vehicles" or "Show active trips".`,
                     isUser: false,
@@ -526,7 +528,7 @@ const ChatWidget = ({ open, onClose }) => {
             setMessages([
                 {
                     id: 1,
-                    text: `👋 Welcome to Vcargo AI!
+                    text: `👋 Welcome to YAI!
     I can help with Vehicles, Drivers, Trips, Maintenance, Fuel, Customers, Escalations & Invoices.
     Try: "List all vehicles" or "Show active trips".`,
                     isUser: false,
@@ -613,27 +615,6 @@ const ChatWidget = ({ open, onClose }) => {
 
     return (
         <>
-            {/* Floating Chat Button */}
-            {/* {!open && (
-                <button
-                    onClick={() => setOpen(true)}
-                    className="
-            fixed bottom-6 right-6 z-50
-            bg-blue-600 hover:bg-blue-700 text-white 
-            p-4 rounded-full shadow-2xl 
-            transition-all duration-200 hover:scale-105
-            flex items-center justify-center border border-blue-500
-            dark:bg-gray-800 dark:hover:bg-gray-700 dark:border-gray-700
-            group
-          "
-                >
-                    <MessageCircle className="h-6 w-6" />
-                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
-                    <div className="absolute -bottom-10 right-0 bg-gray-800 text-white text-xs rounded py-1 px-2 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                        AI Assistant
-                    </div>
-                </button>
-            )} */}
 
             {/* Chat Window */}
             {open && (
@@ -645,58 +626,66 @@ const ChatWidget = ({ open, onClose }) => {
             dark:bg-gray-900 dark:border-gray-700
             ${isMaximized
                             ? "inset-4 rounded-2xl"
-                            : "bottom-0 right-6 w-[500px] h-[720px]"
+                            : "bottom-0 right-6 w-[440px] h-[690px]"
                         }
           `}
                 >
                     {/* Header */}
-                    <div className="border-b rounded-t-xl p-5 bg-gradient-to-r from-blue-600 to-purple-600 text-white dark:from-gray-800 dark:to-gray-700 dark:border-gray-700">
+                    <div className="border-b rounded-t-xl p-3 bg-gradient-to-r from-indigo-600 to-pink-600 text-white dark:from-gray-800 dark:to-gray-700 dark:border-gray-700">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
-                                <div className="p-3 rounded-xl bg-white/20 backdrop-blur-sm dark:bg-gray-700">
-                                    <Bot className="h-6 w-6" />
+                                <div className="relative">
+                                  <img
+    src={assistantImage}
+    alt="YAI Assistant"
+    className="w-12 h-12 rounded-full object-cover border-2 border-white/30 shadow-lg"
+/>
+                                    {/* <span className="absolute -top-1 -right-1 text-[10px] bg-gradient-to-r from-yellow-400 to-orange-500 px-1.5 py-0.5 rounded-full font-bold shadow-lg">
+                                        Y
+                                    </span> */}
                                 </div>
                                 <div>
-                                    <h2 className="font-semibold text-lg flex items-center gap-2">
-                                        AI Assistant
-                                        <span className="text-xs bg-white/20 px-2 py-1 rounded-full">PRO</span>
+                                    <h2 className="font-bold text-lg flex items-center gap-2">
+                                        <span className="tracking-tight">YAI</span>
+                                        <span className="text-xs font-normal bg-white/20 px-2.5 py-1 rounded-full backdrop-blur-sm border border-white/10">
+                                            Assistant
+                                        </span>
+                                        <span className="text-[10px] bg-gradient-to-r from-yellow-400 to-orange-500 px-2 py-0.5 rounded-full font-bold shadow-lg animate-pulse">
+                                            PRO
+                                        </span>
                                     </h2>
-                                    <p className="text-sm text-blue-100 dark:text-gray-300">
-                                        Live Streaming • Voice • Export
+                                    <p className="text-sm text-indigo-100 dark:text-gray-300 flex items-center gap-2">
+                                        <span className="inline-block w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
+                                        Online • Voice Ready
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1">
                                 <button
                                     onClick={exportChat}
-                                    className="p-2 rounded-lg transition-colors hover:bg-white/20 dark:hover:bg-gray-700"
+                                    className="p-2 rounded-lg transition-all hover:bg-white/20 dark:hover:bg-gray-700 hover:scale-105"
                                     title="Export Chat"
                                 >
                                     <Download className="h-4 w-4" />
                                 </button>
                                 <button
                                     onClick={clearChat}
-                                    className="p-2 rounded-lg text-sm transition-colors hover:bg-white/20 dark:hover:bg-gray-700"
+                                    className="p-2 rounded-lg text-sm transition-all hover:bg-white/20 dark:hover:bg-gray-700 hover:scale-105"
+                                    title="Clear Chat"
                                 >
-                                    Clear
+                                    <span className="hidden sm:inline">Clear</span>
+                                    <span className="sm:hidden">✕</span>
                                 </button>
+                                <div className="w-px h-6 bg-white/20 dark:bg-gray-600 mx-1"></div>
                                 <button
                                     onClick={toggleMaximize}
-                                    className="
-                    p-2 rounded-lg transition-colors
-                    hover:bg-white/20
-                    dark:hover:bg-gray-700
-                  "
+                                    className="p-2 rounded-lg transition-all hover:bg-white/20 dark:hover:bg-gray-700 hover:scale-105"
                                 >
                                     {isMaximized ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                                 </button>
                                 <button
                                     onClick={handleClose}
-                                    className="
-                    p-2 rounded-lg transition-colors
-                    hover:bg-white/20
-                    dark:hover:bg-gray-700
-                  "
+                                    className="p-2 rounded-lg transition-all hover:bg-red-500/30 dark:hover:bg-red-500/20 hover:scale-105"
                                 >
                                     <X className="h-4 w-4" />
                                 </button>
@@ -791,14 +780,14 @@ dark:hover:bg-cyan-900/40
                                                 {!msg.isSystem && (
                                                     <div
                                                         className={`
-                              max-w-[85%] rounded-xl p-4 relative
+                              max-w-[85%] rounded-xl p-2 relative
                               ${msg.isUser
                                                                 ? "bg-blue-500 text-white"
                                                                 : "bg-white text-gray-800 border border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700"
                                                             }
                             `}
                                                     >
-                                                        <div className="text-sm whitespace-pre-line leading-relaxed">
+                                                        <div className="text-xs whitespace-pre-line leading-relaxed">
                                                             {formatMessageText(msg.text, msg.isStreaming)}
 
                                                             {/* Typing cursor for streaming messages */}
@@ -889,12 +878,12 @@ dark:hover:bg-cyan-900/40
 
                     {/* Input Area */}
                     <div className="
-  border-t rounded-b-xl p-4 
+  border-t rounded-b-xl p-3 
   bg-white border-gray-200
   dark:bg-gray-800 dark:border-gray-700
 ">
                         <div className="flex justify-left">
-                            <div className="relative w-[400px]">
+                            <div className="relative w-[385px]">
                                 <textarea
                                     rows="1"
                                     placeholder="Ask about vehicles, drivers, trips..."
@@ -909,8 +898,8 @@ dark:hover:bg-cyan-900/40
                                     disabled={isLoading}
                                     className="
 w-full
-p-3
-pr-20
+p-2
+pr-25
 rounded-xl
 border
 text-sm
@@ -959,7 +948,7 @@ transition-colors
                                         className="
             bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400
             dark:bg-blue-600 dark:hover:bg-blue-700 dark:disabled:bg-gray-600
-            text-white p-1.5 rounded-lg 
+            text-white p-1.5 rounded-lg mb-1
             transition-colors duration-200 disabled:cursor-not-allowed
             flex items-center justify-center
           "
