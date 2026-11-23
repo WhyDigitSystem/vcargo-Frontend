@@ -1,3 +1,4 @@
+// VehicleManagement.jsx
 import {
   AlertTriangle,
   CheckCircle,
@@ -19,160 +20,69 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import driverAPI from "../../api/TdriverAPI";
 import vehicleAPI from "../../api/TvehicleAPI";
-import vehicleSampleUpload from "../../assets/sampleTvehicleExcel.xlsx"
+import vehicleSampleUpload from "../../assets/sampleTvehicleExcel.xlsx";
 import HireVehiclePopup from "./HireVehiclePopup";
 
+/* ----------------------------------------------------------------
+   Icon shims (Car, User, Info, File, FileText, Eye, Trash2, Save, X)
+   — unchanged from your file
+-----------------------------------------------------------------*/
 const Car = ({ className }) => (
-  <svg
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M9 20l-5.447-2.724A1 1 0 013 16.382V7.618a1 1 0 011.447-.894L9 10m0 10v-6m0 6h6m-6 0h6m6 0v-6m0 6h-6m6 0a9 9 0 11-18 0 9 9 0 0118 0z"
-    />
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+      d="M9 20l-5.447-2.724A1 1 0 013 16.382V7.618a1 1 0 011.447-.894L9 10m0 10v-6m0 6h6m-6 0h6m6 0v-6m0 6h-6m6 0a9 9 0 11-18 0 9 9 0 0118 0z" />
   </svg>
 );
-
 const User = ({ className }) => (
-  <svg
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-    />
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
   </svg>
 );
-
 const Info = ({ className }) => (
-  <svg
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-    />
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
   </svg>
 );
-
 const File = ({ className }) => (
-  <svg
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-    />
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
   </svg>
 );
-
 const FileText = ({ className }) => (
-  <svg
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-    />
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
   </svg>
 );
-
 const Eye = ({ className }) => (
-  <svg
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-    />
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-    />
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
   </svg>
 );
-
 const Trash2 = ({ className }) => (
-  <svg
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-    />
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
   </svg>
 );
-
 const Save = ({ className }) => (
-  <svg
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
-    />
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+      d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
   </svg>
 );
-
 const X = ({ className }) => (
-  <svg
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M6 18L18 6M6 6l12 12"
-    />
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+      d="M6 18L18 6M6 6l12 12" />
   </svg>
 );
-
-// Vehicle Form Component
 
 const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
   const [activeTab, setActiveTab] = useState("details");
@@ -228,7 +138,7 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
     console.log("Current formData status:", formData.status);
   }, [formData.status]);
 
-   
+
 
 
   useEffect(() => {
@@ -343,8 +253,7 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
               name: doc.fileName,
               type: doc.fileType,
               size: doc.fileSize,
-              // url: doc.filePath, // Use the filePath from API as URL
-              url: `${process.env.VITE_API_URL}${doc.filePath}`,
+              url: `${import.meta.env.VITE_API_URL || ""}${doc.filePath || ""}`,
               uploadedAt: doc.uploadedOn,
             });
           }
@@ -1481,12 +1390,19 @@ const VehicleForm = ({ vehicle, onSave, onCancel, isOpen }) => {
   );
 };
 
-// Main Vehicle Management Component
+/* ================================================================
+   MAIN COMPONENT
+================================================================ */
 const VehicleManagement = () => {
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+
+  // Own / Hire toggle (default Own)
+  const [categoryTab, setCategoryTab] = useState("OWN");
+
+  // Existing modals
   const [showForm, setShowForm] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
@@ -1495,6 +1411,10 @@ const VehicleManagement = () => {
   const [showImportModal, setShowImportModal] = useState(false);
   const [excelFile, setExcelFile] = useState(null);
 
+  // Hire popup
+  const [showHirePopup, setShowHirePopup] = useState(false);
+  const [editingHire, setEditingHire] = useState(null);
+
   const { user } = useSelector((state) => state.auth);
   const orgId = user.orgId;
   const userId = user.usersId;
@@ -1502,38 +1422,89 @@ const VehicleManagement = () => {
   const ITEMS_PER_PAGE = 10;
   const [currentPage, setCurrentPage] = useState(1);
 
-  console.log("Viewing Vehicle Form for:", viewVehicle);
-
+  // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, statusFilter]);
+  }, [searchTerm, statusFilter, categoryTab]);
 
-  // Show notification
   const showNotification = (message, type = "success") => {
     setNotification({ message, type });
     setTimeout(() => setNotification(null), 3000);
   };
 
- 
-
-
   useEffect(() => {
     loadVehicles();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadVehicles = async () => {
     setLoading(true);
-    try {
-      const { vehicles: fetchedVehicles } =
-        await vehicleAPI.getVehicles(orgId);
 
-      const processedVehicles = fetchedVehicles.map((vehicle) => ({
-        ...vehicle,
-        documents: vehicle.documents || [],
-        fuelEfficiency: vehicle.fuelEfficiency || "",
-        currentLocation: vehicle.currentLocation || "",
-        maintenanceRequired: vehicle.maintenanceRequired || false,
-      }));
+    try {
+      const response = await vehicleAPI.getVehicles(orgId);
+
+      const apiData = response?.data ?? response;
+
+      console.log("COMPLETE API RESPONSE:", JSON.stringify(apiData, null, 2));
+
+      const list =
+        apiData?.paramObjectsMap?.tvehicleVO ??
+        apiData?.vehicles ??
+        [];
+
+      console.log(
+        "VEHICLE CATEGORY FIELDS:",
+        list.map((v) => ({
+          id: v.id,
+          vehicleNumber: v.vehicleNumber,
+          driver: v.driver,
+          category: v.category,
+          vehicleCategory: v.vehicleCategory,
+          ownershipType: v.ownershipType,
+        }))
+      );
+
+      const processedVehicles = (Array.isArray(list) ? list : []).map(
+        (vehicle) => {
+          const category = String(
+            vehicle.category ?? vehicle.vehicleCategory ?? ""
+          )
+            .trim()
+            .toUpperCase();
+
+          return {
+            ...vehicle,
+            category,
+            documents: vehicle.documents || [],
+            fuelEfficiency: vehicle.fuelEfficiency || "",
+            currentLocation: vehicle.currentLocation || "",
+            maintenanceRequired: vehicle.maintenanceRequired || false,
+          };
+        }
+      );
+
+      // Log a snapshot instead of expandable object references
+      console.log(
+        "PROCESSED VEHICLES:",
+        JSON.parse(JSON.stringify(
+          processedVehicles.map((v) => ({
+            id: v.id,
+            vehicleNumber: v.vehicleNumber,
+            driver: v.driver,
+            category: v.category,
+          }))
+        ))
+      );
+
+      console.log(
+        "OWN vehicles:",
+        processedVehicles.filter((v) => v.category === "OWN")
+      );
+
+      console.log(
+        "HIRE vehicles:",
+        processedVehicles.filter((v) => v.category === "HIRE")
+      );
 
       setVehicles(processedVehicles);
     } catch (error) {
@@ -1545,42 +1516,72 @@ const VehicleManagement = () => {
     }
   };
 
+  /* -------------------------
+     Filtering
+  ------------------------- */
   const filteredVehicles = vehicles.filter((vehicle) => {
-    const matchesSearch =
-      vehicle.vehicleNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vehicle.model?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vehicle.driver?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vehicle.type?.toLowerCase().includes(searchTerm.toLowerCase());
 
-    const matchesStatus =
-      statusFilter === "all" || vehicle.status === statusFilter;
+    // Category filtering
+    const category = String(vehicle.category || "")
+      .trim()
+      .toUpperCase();
 
-    return matchesSearch && matchesStatus;
+    if (category !== categoryTab) return false;
+
+    // Status filtering
+    const rawStatus = String(
+      vehicle.status ?? vehicle.active ?? ""
+    ).trim().toLowerCase();
+
+    const normalizedStatus =
+      ["y", "yes", "active"].includes(rawStatus)
+        ? "active"
+        : rawStatus;
+
+    if (
+      statusFilter !== "all" &&
+      normalizedStatus !== statusFilter.toLowerCase()
+    ) {
+      return false;
+    }
+
+    // Search filtering
+    const q = searchTerm.trim().toLowerCase();
+
+    if (!q) return true;
+
+    return (
+      vehicle.vehicleNumber?.toLowerCase().includes(q) ||
+      vehicle.model?.toLowerCase().includes(q) ||
+      vehicle.driver?.toLowerCase().includes(q) ||
+      vehicle.type?.toLowerCase().includes(q)
+    );
   });
 
   const totalPages = Math.ceil(filteredVehicles.length / ITEMS_PER_PAGE);
-
   const paginatedVehicles = filteredVehicles.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE
   );
 
+  const ownCount = vehicles.filter(
+    (v) => v.category === "OWN"
+  ).length;
+
+  const hireCount = vehicles.filter(
+    (v) => v.category === "HIRE"
+  ).length;
+
+  /* -------------------------
+     Save / Delete / Edit
+  ------------------------- */
   const handleFormSave = async (formData) => {
     try {
-      console.log("Saving vehicle with FormData...");
-
-      // Since formData is now a FormData object, send it directly
       const response = await vehicleAPI.createUpdateVehicle(formData);
-
       if (response && response.statusFlag === "Ok") {
-        // Reload vehicles with current page
         await loadVehicles();
-
-        // Close form
         setShowForm(false);
         setEditingVehicle(null);
-
-        // Show success message
         showNotification(
           editingVehicle
             ? "Vehicle updated successfully!"
@@ -1608,8 +1609,15 @@ const VehicleManagement = () => {
   };
 
   const handleEdit = (vehicle) => {
-    setEditingVehicle(vehicle);
-    setShowForm(true);
+    const cat = String(vehicle.category || "OWN").toUpperCase();
+
+    if (cat === "HIRE") {
+      setEditingHire(vehicle);
+      setShowHirePopup(true);
+    } else {
+      setEditingVehicle(vehicle);
+      setShowForm(true);
+    }
   };
 
   const handleAddNew = () => {
@@ -1622,25 +1630,24 @@ const VehicleManagement = () => {
     setEditingVehicle(null);
   };
 
+  /* -------------------------
+     Import (Excel)
+  ------------------------- */
   const handleExcelChange = (e) => {
     const file = e.target.files[0];
-
     if (!file) return;
-
     if (!file.name.endsWith(".xlsx") && !file.name.endsWith(".xls")) {
-      showNotification("error", "Please upload a valid Excel file");
+      showNotification("Please upload a valid Excel file", "error");
       return;
     }
-
     setExcelFile(file);
   };
 
   const handleExcelUpload = async () => {
     if (!excelFile) {
-      showNotification("error", "Please select Excel file");
+      showNotification("Please select Excel file", "error");
       return;
     }
-
     try {
       const formData = new FormData();
       formData.append("file", excelFile);
@@ -1648,24 +1655,54 @@ const VehicleManagement = () => {
       formData.append("createdBy", userId);
 
       await vehicleAPI.uploadVehcileExcel(formData);
-
-      showNotification("success", "Excel uploaded successfully");
-
+      showNotification("Excel uploaded successfully");
       setShowImportModal(false);
       setExcelFile(null);
-
       await loadVehicles();
     } catch (error) {
       console.error(error);
-      showNotification("error", "Excel upload failed");
+      showNotification("Excel upload failed", "error");
     }
   };
 
+  /* -------------------------
+     Hire popup
+  ------------------------- */
+  const handleHire = () => {
+    setEditingHire(null);
+    setShowHirePopup(true);
+  };
+
+  const handleCloseHirePopup = () => {
+    setShowHirePopup(false);
+    setEditingHire(null);
+  };
+
+  const handleHireSave = () => {
+    loadVehicles();
+    setShowHirePopup(false);
+    setEditingHire(null);
+    setCategoryTab("HIRE");
+    showNotification(
+      editingHire ? "Hire vehicle updated!" : "Hire vehicle added!"
+    );
+  };
+
+  /* -------------------------
+     Stats (scoped to tab)
+  ------------------------- */
+  const categoryVehicles = vehicles.filter(
+    (v) => (v.category || "OWN").toUpperCase() === categoryTab
+  );
   const stats = {
-    total: vehicles.length, // Use total count from backend
-    active: vehicles.filter((v) => v.status === "active").length,
-    maintenance: vehicles.filter((v) => v.status === "maintenance").length,
-    documentsExpiring: vehicles.filter((v) => {
+    total: categoryVehicles.length,
+    active: categoryVehicles.filter(
+      (v) => (v.status || v.active || "").toLowerCase() === "active"
+    ).length,
+    maintenance: categoryVehicles.filter(
+      (v) => (v.status || "").toLowerCase() === "maintenance"
+    ).length,
+    documentsExpiring: categoryVehicles.filter((v) => {
       if (!v.insuranceExpiry) return false;
       try {
         const expiryDate = new Date(v.insuranceExpiry);
@@ -1673,31 +1710,43 @@ const VehicleManagement = () => {
         const thirtyDaysFromNow = new Date();
         thirtyDaysFromNow.setDate(today.getDate() + 30);
         return expiryDate >= today && expiryDate <= thirtyDaysFromNow;
-      } catch (e) {
+      } catch {
         return false;
       }
     }).length,
   };
 
+  /* -------------------------
+     UI helpers
+  ------------------------- */
   const getStatusBadge = (status) => {
-    const statusConfig = {
+    const s = String(status || "").toLowerCase();
+
+    // Normalize: HIRE records use "y", OWN uses "active"
+    const normalized =
+      s === "y" || s === "yes" || s === "active"
+        ? "active"
+        : s;
+
+    const map = {
       active: {
-        color:
-          "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+        color: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
         icon: CheckCircle,
+        label: "Active",
       },
       maintenance: {
-        color:
-          "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
+        color: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
         icon: AlertTriangle,
+        label: "Maintenance",
       },
       inactive: {
         color: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
         icon: XCircle,
+        label: "Inactive",
       },
     };
 
-    const config = statusConfig[status] || statusConfig.inactive;
+    const config = map[normalized] || map.inactive;
     const IconComponent = config.icon;
 
     return (
@@ -1705,52 +1754,43 @@ const VehicleManagement = () => {
         className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${config.color}`}
       >
         <IconComponent className="h-3 w-3" />
-        {status?.charAt(0).toUpperCase() + status?.slice(1) || "Unknown"}
+        {config.label}
       </span>
     );
   };
 
   const getDocumentIcons = (documents = []) => {
-    const documentCount = documents.length;
+    const count = documents.length;
     return (
       <div className="flex items-center gap-1">
         <div className="flex -space-x-1">
-          {documents.slice(0, 3).map((doc, index) => (
+          {documents.slice(0, 3).map((doc, i) => (
             <div
-              key={index}
+              key={i}
               className="w-6 h-6 bg-blue-100 border border-white rounded-full flex items-center justify-center text-xs text-blue-600 font-medium"
             >
               {typeof doc === "string" ? doc.charAt(0) : "D"}
             </div>
           ))}
         </div>
-        {documentCount > 3 && (
-          <span className="text-xs text-gray-500">+{documentCount - 3}</span>
-        )}
-        {documentCount === 0 && (
-          <span className="text-xs text-gray-400">No documents</span>
-        )}
+        {count > 3 && <span className="text-xs text-gray-500">+{count - 3}</span>}
+        {count === 0 && <span className="text-xs text-gray-400">No documents</span>}
       </div>
     );
   };
 
   const calculateNextServiceDate = (lastService, intervalDays = 90) => {
     if (!lastService) return null;
-
     const lastDate = new Date(lastService);
     if (isNaN(lastDate)) return null;
-
-    const nextDate = new Date(lastDate);
-    nextDate.setDate(lastDate.getDate() + intervalDays);
-
-    return nextDate;
+    const next = new Date(lastDate);
+    next.setDate(lastDate.getDate() + intervalDays);
+    return next;
   };
 
   const formatDate = (date) => {
     if (!date) return "N/A";
-
     const d = new Date(date);
-
     return d.toLocaleDateString("en-GB", {
       day: "2-digit",
       month: "short",
@@ -1758,41 +1798,28 @@ const VehicleManagement = () => {
     });
   };
 
-  const Info = ({ label, value }) => (
-    <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-900/40">
-      <p className="text-xs text-gray-500">{label}</p>
-      <p className="font-medium text-gray-900 dark:text-white">
-        {value}
-      </p>
-    </div>
-  );
-
   const getDaysRemaining = (nextDate) => {
     if (!nextDate) return null;
-    const today = new Date();
-    const diff = Math.ceil((nextDate - today) / (1000 * 60 * 60 * 24));
-    return diff;
+    return Math.ceil((nextDate - new Date()) / (1000 * 60 * 60 * 24));
   };
 
-  const [showHirePopup, setShowHirePopup] = useState(false);
-
-  const handleHire = () => {
-    setShowHirePopup(true);
-  };
-
+  /* -------------------------
+     Loading
+  ------------------------- */
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
           <TruckIcon className="h-12 w-12 text-indigo-600 animate-pulse mx-auto mb-4" />
-          <p className="text-gray-600 dark:text-gray-400">
-            Loading vehicles...
-          </p>
+          <p className="text-gray-600 dark:text-gray-400">Loading vehicles...</p>
         </div>
       </div>
     );
   }
 
+  /* ================================================================
+     RENDER
+  ================================================================ */
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
       <div className="max-w-7xl mx-auto px-4">
@@ -1815,42 +1842,35 @@ const VehicleManagement = () => {
           </div>
         )}
 
-        {/* Header Section */}
+        {/* Header */}
         <div className="mb-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                <div className="p-1.5 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
-                  <TruckIcon className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-                </div>
-                Vehicle Management
-              </h1>
+            <h1 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <div className="p-1.5 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
+                <TruckIcon className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+              </div>
+              Vehicle Management
+            </h1>
+            <div className="flex items-center gap-1.5 mt-3 sm:mt-0">
+              <button
+                onClick={handleAddNew}
+                className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg transition-colors text-sm"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Own
+              </button>
+              <button
+                onClick={handleHire}
+                className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg transition-colors text-sm"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Hire
+              </button>
             </div>
-      <div className="flex items-center gap-1.5 mt-3 sm:mt-0">
-        <button
-          onClick={handleAddNew}
-          className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-lg transition-colors text-sm"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Own
-        </button>
-        <button
-          onClick={handleHire}
-          className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg transition-colors text-sm"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Hire
-        </button>
-      </div>
-       <HireVehiclePopup
-        isOpen={showHirePopup}
-        onClose={() => setShowHirePopup(false)}
-        // onSave={handleHireSave}
-      />
           </div>
         </div>
 
-        {/* Stats Overview */}
+        {/* Stats (scoped to active tab) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
           <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
             <div className="flex items-center justify-between">
@@ -1867,7 +1887,6 @@ const VehicleManagement = () => {
               </div>
             </div>
           </div>
-
           <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
             <div className="flex items-center justify-between">
               <div>
@@ -1883,7 +1902,6 @@ const VehicleManagement = () => {
               </div>
             </div>
           </div>
-
           <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
             <div className="flex items-center justify-between">
               <div>
@@ -1899,7 +1917,6 @@ const VehicleManagement = () => {
               </div>
             </div>
           </div>
-
           <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
             <div className="flex items-center justify-between">
               <div>
@@ -1917,11 +1934,10 @@ const VehicleManagement = () => {
           </div>
         </div>
 
-        {/* Filters and Actions */}
+        {/* Filters + Import + Own/Hire toggle (inline) */}
         <div className="bg-white dark:bg-gray-800 rounded-lg p-3 shadow-sm border border-gray-200 dark:border-gray-700 mb-3">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div className="flex flex-col sm:flex-row gap-3 flex-1">
-              {/* Search */}
               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-3.5 w-3.5" />
                 <input
@@ -1932,8 +1948,6 @@ const VehicleManagement = () => {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-
-              {/* Status Filter */}
               <div className="relative">
                 <select
                   className="appearance-none bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1.5 pr-7 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -1949,6 +1963,7 @@ const VehicleManagement = () => {
               </div>
             </div>
 
+            {/* Import + inline Own/Hire toggle */}
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowImportModal(true)}
@@ -1957,11 +1972,48 @@ const VehicleManagement = () => {
                 <Upload className="h-3.5 w-3.5" />
                 Import
               </button>
+
+              <div className="flex items-center gap-1 border border-gray-200 dark:border-gray-600 rounded-lg p-0.5">
+                <button
+                  onClick={() => setCategoryTab("OWN")}
+                  className={`px-2.5 py-1 text-xs rounded font-medium transition-colors ${categoryTab === "OWN"
+                    ? "bg-indigo-600 text-white"
+                    : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    }`}
+                >
+                  Own
+                  <span
+                    className={`ml-1.5 text-xs px-1.5 py-0.4 rounded-full ${categoryTab === "OWN"
+                      ? "bg-white/20 text-white"
+                      : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
+                      }`}
+                  >
+                    {ownCount}
+                  </span>
+                </button>
+                <button
+                  onClick={() => setCategoryTab("HIRE")}
+                  className={`px-2.5 py-1 text-xs rounded font-medium transition-colors ${categoryTab === "HIRE"
+                    ? "bg-emerald-600 text-white"
+                    : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    }`}
+                >
+                  Hire
+                  <span
+                    className={`ml-1.5 text-xs px-1.5 py-0.4 rounded-full ${categoryTab === "HIRE"
+                      ? "bg-white/20 text-white"
+                      : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
+                      }`}
+                  >
+                    {hireCount}
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Vehicles Table */}
+        {/* Table */}
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -1977,7 +2029,7 @@ const VehicleManagement = () => {
                     Driver & Location
                   </th>
                   <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Documents
+                    {categoryTab === "HIRE" ? "Hire Info" : "Documents"}
                   </th>
                   <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Maintenance
@@ -1989,13 +2041,13 @@ const VehicleManagement = () => {
               </thead>
               <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
                 {filteredVehicles.length === 0 && vehicles.length > 0 ? (
-                  // No search results but there are vehicles
                   <tr>
                     <td colSpan="6" className="px-4 py-6 text-center">
                       <div className="flex flex-col items-center justify-center">
                         <Search className="h-10 w-10 text-gray-400 mb-3" />
                         <h3 className="text-base font-medium text-gray-900 dark:text-white mb-1">
-                          No matching vehicles found
+                          No matching{" "}
+                          {categoryTab === "HIRE" ? "hired" : "own"} vehicles found
                         </h3>
                         <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
                           Try adjusting your search or filter criteria
@@ -2013,7 +2065,6 @@ const VehicleManagement = () => {
                     </td>
                   </tr>
                 ) : filteredVehicles.length === 0 ? (
-                  // No vehicles at all (empty state)
                   ""
                 ) : (
                   paginatedVehicles.map((vehicle) => {
@@ -2021,7 +2072,6 @@ const VehicleManagement = () => {
                       vehicle.lastService,
                       vehicle.serviceIntervalDays || 90
                     );
-
                     const daysRemaining = getDaysRemaining(nextServiceDate);
 
                     return (
@@ -2040,10 +2090,10 @@ const VehicleManagement = () => {
                                 {vehicle.vehicleNumber}
                               </div>
                               <div className="text-xs text-gray-500 dark:text-gray-400">
-                                {vehicle.model}
+                                {vehicle.model || "—"}
                               </div>
                               <div className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-                                {vehicle.type} • {vehicle.capacity}
+                                {vehicle.type} • {vehicle.capacity || "—"}
                               </div>
                             </div>
                           </div>
@@ -2051,7 +2101,10 @@ const VehicleManagement = () => {
 
                         {/* STATUS */}
                         <td className="px-4 py-3">
-                          {getStatusBadge(vehicle.status)}
+                          {getStatusBadge(
+                            (vehicle.status || vehicle.active || "inactive")
+                              .toLowerCase()
+                          )}
                           {vehicle.maintenanceRequired && (
                             <div className="flex items-center gap-1 mt-1.5 text-xs text-orange-600 dark:text-orange-400">
                               <Wrench className="h-3 w-3" />
@@ -2060,27 +2113,57 @@ const VehicleManagement = () => {
                           )}
                         </td>
 
-                        {/* DRIVER */}
+                        {/* DRIVER & LOCATION */}
                         <td className="px-4 py-3">
                           <div className="text-sm font-medium text-gray-900 dark:text-white">
-                            {vehicle.driver}
+                            {vehicle.driver || "Not Assigned"}
                           </div>
                           <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                             <MapPin className="h-3 w-3" />
-                            {vehicle.currentLocation}
+                            {vehicle.currentLocation ||
+                              vehicle.pickupLocation ||
+                              "—"}
                           </div>
                           <div className="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500 mt-0.5">
                             <Fuel className="h-3 w-3" />
-                            {vehicle.fuelEfficiency}
+                            {vehicle.fuelEfficiency || "—"}
                           </div>
                         </td>
 
-                        {/* DOCUMENTS */}
+                        {/* DOCUMENTS or HIRE INFO */}
                         <td className="px-4 py-3">
-                          {getDocumentIcons(vehicle.documents)}
-                          <div className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">
-                            Insurance: {formatDate(vehicle.insuranceExpiry) || "N/A"}
-                          </div>
+                          {categoryTab === "HIRE" ? (
+                            <div className="text-xs text-gray-600 dark:text-gray-300 space-y-0.5">
+                              <div>
+                                <span className="text-gray-400">From:</span>{" "}
+                                {vehicle.pickupLocation || "—"}
+                              </div>
+                              <div>
+                                <span className="text-gray-400">To:</span>{" "}
+                                {vehicle.dropLocation || "—"}
+                              </div>
+                              <div>
+                                <span className="text-gray-400">Cost:</span>{" "}
+                                {vehicle.hireCost
+                                  ? `₹${Number(
+                                    vehicle.hireCost
+                                  ).toLocaleString("en-IN")}`
+                                  : "—"}
+                              </div>
+                              <div>
+                                <span className="text-gray-400">Date:</span>{" "}
+                                {formatDate(vehicle.hireDate)}
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              {getDocumentIcons(vehicle.documents)}
+                              <div className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">
+                                Insurance:{" "}
+                                {formatDate(vehicle.insuranceExpiry) || "N/A"}
+                              </div>
+                            </>
+                          )}
                         </td>
 
                         {/* SERVICE */}
@@ -2088,7 +2171,6 @@ const VehicleManagement = () => {
                           <div className="text-sm text-gray-900 dark:text-white">
                             Last: {formatDate(vehicle.lastService) || "N/A"}
                           </div>
-
                           <div className="text-xs text-gray-500 dark:text-gray-400">
                             Next: {formatDate(nextServiceDate)}
                             {nextServiceDate && (
@@ -2111,7 +2193,6 @@ const VehicleManagement = () => {
                         {/* ACTIONS */}
                         <td className="px-4 py-3 text-right">
                           <div className="flex items-center justify-end gap-1.5">
-                            {/* View */}
                             <button
                               onClick={() => setViewVehicle(vehicle)}
                               className="p-1 text-gray-400 hover:text-indigo-600 transition-colors"
@@ -2119,8 +2200,6 @@ const VehicleManagement = () => {
                             >
                               <Eye className="h-3.5 w-3.5" />
                             </button>
-
-                            {/* Edit */}
                             <button
                               onClick={() => handleEdit(vehicle)}
                               className="p-1 text-gray-400 hover:text-blue-600 transition-colors"
@@ -2143,7 +2222,6 @@ const VehicleManagement = () => {
                 <span className="text-xs text-gray-500">
                   Page {currentPage} of {totalPages}
                 </span>
-
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
@@ -2152,7 +2230,6 @@ const VehicleManagement = () => {
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                   </button>
-
                   {Array.from({ length: totalPages }, (_, i) => i + 1)
                     .slice(
                       Math.max(0, currentPage - 2),
@@ -2170,9 +2247,10 @@ const VehicleManagement = () => {
                         {page}
                       </button>
                     ))}
-
                   <button
-                    onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                    onClick={() =>
+                      setCurrentPage((p) => Math.min(p + 1, totalPages))
+                    }
                     disabled={currentPage === totalPages}
                     className="p-1.5 border rounded disabled:opacity-50"
                   >
@@ -2183,21 +2261,19 @@ const VehicleManagement = () => {
             )}
           </div>
 
-          {/* Empty State */}
+          {/* Empty state */}
           {vehicles.length === 0 && (
             <div className="text-center py-8">
               <Car className="h-10 w-10 text-gray-400 mx-auto mb-3" />
               <h3 className="text-base font-medium text-gray-900 dark:text-white mb-1">
-                {vehicles.length === 0
-                  ? "No vehicles found"
-                  : "No matching vehicles"}
+                No {categoryTab === "HIRE" ? "hired" : "own"} vehicles found
               </h3>
               <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
-                {vehicles.length === 0
-                  ? "Add your first vehicle to get started"
-                  : "Try adjusting your search or filter criteria"}
+                {categoryTab === "HIRE"
+                  ? "Add your first hire vehicle to get started"
+                  : "Add your first vehicle to get started"}
               </p>
-              {vehicles.length === 0 && (
+              {categoryTab === "OWN" ? (
                 <button
                   onClick={handleAddNew}
                   className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-1.5 rounded-lg transition-colors text-sm"
@@ -2205,12 +2281,20 @@ const VehicleManagement = () => {
                   <Plus className="h-4 w-4" />
                   Add Your First Vehicle
                 </button>
+              ) : (
+                <button
+                  onClick={handleHire}
+                  className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg transition-colors text-sm"
+                >
+                  <Plus className="h-4 w-4" />
+                  Hire Your First Vehicle
+                </button>
               )}
             </div>
           )}
         </div>
 
-        {/* Vehicle Form Modal */}
+        {/* Vehicle Form Modal (own-vehicle editor) */}
         <VehicleForm
           vehicle={editingVehicle}
           onSave={handleFormSave}
@@ -2218,11 +2302,18 @@ const VehicleManagement = () => {
           isOpen={showForm}
         />
 
+        {/* Hire Vehicle Popup (create + edit) */}
+        <HireVehiclePopup
+          isOpen={showHirePopup}
+          hire={editingHire}
+          onClose={handleCloseHirePopup}
+          onSave={handleHireSave}
+        />
+
+        {/* View Vehicle modal */}
         {viewVehicle && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
             <div className="bg-white dark:bg-gray-800 rounded-xl w-full max-w-3xl shadow-xl">
-
-              {/* ===== HEADER ===== */}
               <div className="flex items-center justify-between px-4 py-3 border-b dark:border-gray-700">
                 <div className="flex items-center gap-2.5">
                   <div className="h-9 w-9 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
@@ -2237,7 +2328,6 @@ const VehicleManagement = () => {
                     </p>
                   </div>
                 </div>
-
                 <button
                   onClick={() => setViewVehicle(null)}
                   className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
@@ -2246,23 +2336,26 @@ const VehicleManagement = () => {
                 </button>
               </div>
 
-              {/* ===== CONTENT ===== */}
               <div className="p-4 space-y-4 text-sm">
-
-                {/* Status */}
                 <div className="flex items-center gap-2">
                   <span className="text-gray-500">Status:</span>
-                  {getStatusBadge(viewVehicle.status)}
+                  {getStatusBadge(
+                    (viewVehicle.status || viewVehicle.active || "inactive")
+                      .toLowerCase()
+                  )}
                 </div>
 
-                {/* Info Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-
                   <Info label="Driver" value={viewVehicle.driver || "Not Assigned"} />
                   <Info label="Driver Phone" value={viewVehicle.driverPhone || "N/A"} />
-                  <Info label="Current Location" value={viewVehicle.currentLocation || "Unknown"} />
-
-                  <Info label="Fuel Efficiency" value={viewVehicle.fuelEfficiency || "N/A"} />
+                  <Info
+                    label="Current Location"
+                    value={viewVehicle.currentLocation || "Unknown"}
+                  />
+                  <Info
+                    label="Fuel Efficiency"
+                    value={viewVehicle.fuelEfficiency || "N/A"}
+                  />
                   <Info
                     label="Insurance Expiry"
                     value={formatDate(viewVehicle.insuranceExpiry)}
@@ -2271,7 +2364,6 @@ const VehicleManagement = () => {
                     label="Fitness Expiry"
                     value={formatDate(viewVehicle.fitnessExpiry)}
                   />
-
                   <Info
                     label="Next Service"
                     value={formatDate(viewVehicle.nextService)}
@@ -2280,10 +2372,32 @@ const VehicleManagement = () => {
                     label="Maintenance Required"
                     value={viewVehicle.maintenanceRequired ? "Yes" : "No"}
                   />
+                  {(viewVehicle.category || "OWN").toUpperCase() === "HIRE" && (
+                    <>
+                      <Info
+                        label="Pickup"
+                        value={viewVehicle.pickupLocation || "N/A"}
+                      />
+                      <Info label="Drop" value={viewVehicle.dropLocation || "N/A"} />
+                      <Info
+                        label="Hire Cost"
+                        value={
+                          viewVehicle.hireCost
+                            ? `₹${Number(viewVehicle.hireCost).toLocaleString(
+                              "en-IN"
+                            )}`
+                            : "N/A"
+                        }
+                      />
+                      <Info
+                        label="Hire Date"
+                        value={formatDate(viewVehicle.hireDate)}
+                      />
+                    </>
+                  )}
                 </div>
               </div>
 
-              {/* ===== FOOTER ===== */}
               <div className="flex justify-end gap-2 px-4 py-2.5 border-t dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40">
                 <button
                   onClick={() => setViewVehicle(null)}
@@ -2293,8 +2407,9 @@ const VehicleManagement = () => {
                 </button>
                 <button
                   onClick={() => {
+                    const v = viewVehicle;
                     setViewVehicle(null);
-                    handleEdit(viewVehicle);
+                    handleEdit(v);
                   }}
                   className="px-3 py-1.5 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700"
                 >
@@ -2305,17 +2420,14 @@ const VehicleManagement = () => {
           </div>
         )}
 
+        {/* Import modal */}
         {showImportModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-
             <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl w-full max-w-md">
-
-              {/* Header */}
               <div className="flex items-center justify-between px-5 py-3 border-b dark:border-gray-700">
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                   Upload Files
                 </h3>
-
                 <button
                   onClick={() => {
                     setShowImportModal(false);
@@ -2327,20 +2439,13 @@ const VehicleManagement = () => {
                 </button>
               </div>
 
-              {/* Body */}
               <div className="px-5 py-6 text-center space-y-3">
-
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   Choose a file to upload
                 </p>
-
-                {/* Upload Button */}
                 <label className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-5 py-1.5 rounded-lg cursor-pointer transition text-sm">
-
                   <Upload className="h-4 w-4" />
-
                   Upload File
-
                   <input
                     type="file"
                     accept=".xlsx,.xls"
@@ -2348,15 +2453,11 @@ const VehicleManagement = () => {
                     className="hidden"
                   />
                 </label>
-
-                {/* Selected File */}
                 {excelFile && (
                   <p className="text-xs text-gray-600 dark:text-gray-400">
                     {excelFile.name}
                   </p>
                 )}
-
-                {/* Sample File BELOW Upload */}
                 <button
                   onClick={() => {
                     const link = document.createElement("a");
@@ -2371,12 +2472,9 @@ const VehicleManagement = () => {
                   <Download className="h-3.5 w-3.5" />
                   Sample File
                 </button>
-
               </div>
 
-              {/* Footer */}
               <div className="flex justify-between items-center px-5 py-3 border-t dark:border-gray-700">
-
                 <button
                   onClick={() => {
                     setShowImportModal(false);
@@ -2386,21 +2484,18 @@ const VehicleManagement = () => {
                 >
                   Cancel
                 </button>
-
                 <button
                   onClick={handleExcelUpload}
                   className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 rounded-lg text-sm"
                 >
                   Submit
                 </button>
-
               </div>
-
             </div>
           </div>
         )}
 
-        {/* Delete Confirmation Modal */}
+        {/* Delete confirmation modal */}
         {deleteConfirm && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
             <div className="bg-white dark:bg-gray-800 rounded-xl p-5 w-full max-w-md">
@@ -2412,13 +2507,11 @@ const VehicleManagement = () => {
                   Delete Vehicle
                 </h3>
               </div>
-
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
                 Are you sure you want to delete vehicle{" "}
                 <strong>{deleteConfirm.vehicleNumber}</strong>? This action cannot
                 be undone.
               </p>
-
               <div className="flex justify-end gap-2">
                 <button
                   onClick={() => setDeleteConfirm(null)}

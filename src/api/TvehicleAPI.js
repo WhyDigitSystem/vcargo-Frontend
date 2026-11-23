@@ -4,7 +4,7 @@ const vehicleAPI = {
   // Get all vehicles from real API
 
   uploadVehcileExcel: async (formData) => {
-    return await apiClient.post(
+    return await apiClient.put(
       "/api/transaction/tVehicleExcelUpload",
       formData,
       {
@@ -15,6 +15,15 @@ const vehicleAPI = {
     );
   },
 
+  createUpdateHireTvehicle: async (payload) => {
+    const response = await apiClient.put(
+      '/api/transaction/createUpdateHireTvehicle',
+      payload
+    );
+    return response.data;
+  },
+
+
   getVehicles: async (orgId) => {
     try {
       const response = await apiClient.get(
@@ -22,62 +31,104 @@ const vehicleAPI = {
         { params: { orgId } }
       );
 
-      const data = response;
+      // Axios response
+      const data = response?.data ?? response;
 
-      if (!data.status) {
+      if (!data?.status) {
         throw new Error(
-          data.paramObjectsMap?.message || "Failed to fetch vehicles"
+          data?.paramObjectsMap?.message || "Failed to fetch vehicles"
         );
       }
 
-      const vehicles =
-        data.paramObjectsMap?.tvehicleVO?.map((vehicle) => ({
-          id: vehicle.id,
-          vehicleNumber: vehicle.vehicleNumber,
-          type: vehicle.type,
-          model: vehicle.model,
-          capacity: vehicle.capacity,
-          status: (vehicle.active || "ACTIVE").toLowerCase(),
-          insuranceExpiry: vehicle.insuranceExpiry,
-          fitnessExpiry: vehicle.fitnessExpiry,
-          pucExpiry: vehicle.pucExpiry,
-          lastService: vehicle.lastService,
-          nextService: vehicle.nextService,
+      const rawVehicles =
+        data?.paramObjectsMap?.tvehicleVO ??
+        data?.vehicles ??
+        [];
 
-          // 🔴 IMPORTANT: normalize driver (STRING ONLY)
-          driver:
-            typeof vehicle.driver === "object"
-              ? vehicle.driver?.name || "Not assigned"
-              : vehicle.driver || "Not assigned",
+      const vehicles = (Array.isArray(rawVehicles) ? rawVehicles : []).map(
+        (vehicle) => {
+          const category = String(
+            vehicle.category ??
+            vehicle.vehicleCategory ??
+            vehicle.ownershipType ??
+            ""
+          )
+            .trim()
+            .toUpperCase();
 
-          driverPhone: vehicle.driverPhone,
-          currentLocation: vehicle.currentLocation || "Not specified",
-          fuelEfficiency: vehicle.fuelEfficiency || "N/A",
+          return {
+            ...vehicle,
 
-          documents: vehicle.documents?.map((d) => d.documentType) || [],
-          documentObjects: vehicle.documents || [],
+            id: vehicle.id,
+            vehicleNumber: vehicle.vehicleNumber,
+            type: vehicle.type,
+            model: vehicle.model,
+            capacity: vehicle.capacity,
 
-          maintenanceRequired: vehicle.maintenanceRequired || false,
-          year: vehicle.year,
-          chassisNumber: vehicle.chassisNumber,
-          engineNumber: vehicle.engineNumber,
-          permitType: vehicle.permitType,
-          registrationType: vehicle.registrationType,
-          ownerName: vehicle.ownerName,
-          orgId: vehicle.orgId,
-          branchCode: vehicle.branchCode,
-          branchName: vehicle.branchName,
-          createdBy: vehicle.createdBy,
-          updatedBy: vehicle.updatedBy,
-          createdAt: vehicle.commonDate?.createdon,
-          updatedAt: vehicle.commonDate?.modifiedon,
-          cancel: vehicle.cancel,
-        })) || [];
+            // Preserve category from backend
+            category,
+
+            status: String(
+              vehicle.active ?? vehicle.status ?? "active"
+            ).toLowerCase(),
+
+            insuranceExpiry: vehicle.insuranceExpiry,
+            fitnessExpiry: vehicle.fitnessExpiry,
+            pucExpiry: vehicle.pucExpiry,
+            lastService: vehicle.lastService,
+            nextService: vehicle.nextService,
+
+            driver:
+              typeof vehicle.driver === "object"
+                ? vehicle.driver?.name || "Not assigned"
+                : vehicle.driver || "Not assigned",
+
+            driverPhone: vehicle.driverPhone,
+            currentLocation: vehicle.currentLocation || "Not specified",
+            fuelEfficiency: vehicle.fuelEfficiency || "N/A",
+
+            documents:
+              vehicle.documents?.map((d) =>
+                typeof d === "object" ? d.documentType : d
+              ) || [],
+
+            documentObjects: vehicle.documents || [],
+
+            maintenanceRequired: vehicle.maintenanceRequired || false,
+            year: vehicle.year,
+            chassisNumber: vehicle.chassisNumber,
+            engineNumber: vehicle.engineNumber,
+            permitType: vehicle.permitType,
+            registrationType: vehicle.registrationType,
+            ownerName: vehicle.ownerName,
+            orgId: vehicle.orgId,
+            branchCode: vehicle.branchCode,
+            branchName: vehicle.branchName,
+            createdBy: vehicle.createdBy,
+            updatedBy: vehicle.updatedBy,
+            createdAt:
+              vehicle.commonDate?.createdon ?? vehicle.createdAt,
+            updatedAt:
+              vehicle.commonDate?.modifiedon ?? vehicle.updatedAt,
+            cancel: vehicle.cancel,
+          };
+        }
+      );
+
+      console.log(
+        "FINAL VEHICLE CATEGORY:",
+        vehicles.map((v) => ({
+          id: v.id,
+          vehicleNumber: v.vehicleNumber,
+          driver: v.driver,
+          category: v.category,
+        }))
+      );
 
       return { vehicles };
     } catch (error) {
       console.error("Error fetching vehicles:", error);
-      return { vehicles: [] };
+      throw error;
     }
   },
 
