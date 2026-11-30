@@ -144,15 +144,23 @@ const renderRowsAsText = (data) => {
 /* Chart renderer — expects a Plotly figure spec: { data: [...], layout: {...} } */
 const ChartDisplay = ({ chart }) => {
     if (!chart || !chart.data || !chart.data.length) return null;
+
+    // Drop the server-embedded template (huge + forces white bg),
+    // and let Plotly use its default responsive theme.
+    const { template, ...serverLayout } = chart.layout || {};
+
     return (
         <div className="mt-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white p-1 overflow-hidden">
             <Plot
                 data={chart.data}
                 layout={{
-                    ...(chart.layout || {}),
+                    ...serverLayout,
                     autosize: true,
                     height: 300,
-                    margin: { t: 30, l: 40, r: 20, b: 40, ...(chart.layout?.margin || {}) },
+                    margin: {
+                        t: 30, l: 40, r: 20, b: 40,
+                        ...(serverLayout.margin || {}),
+                    },
                 }}
                 config={{ responsive: true, displayModeBar: false }}
                 style={{ width: "100%", height: "300px" }}
@@ -345,15 +353,16 @@ Try: "List all vehicles" or "Show active trips".`;
 
     const getAIResponse = async (userMessage) => {
         try {
-            const response = await fetch("http://139.5.190.203:8001/api/ask", {
+            // http://139.5.190.203:8001/api/ask
+            const response = await fetch("http://139.5.190.203:8001/api/chat", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    question: userMessage,
+                    message: userMessage,
                     chart: true,
                     rows: false,
                     answer: true,
-                    sql_visible: false,
+                    sql_visible: true,
                 }),
             });
 
@@ -361,39 +370,83 @@ Try: "List all vehicles" or "Show active trips".`;
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
 
-            const data = await response.json();
+            const raw = await response.json();
 
-            if (data.error || data.message) {
+            // ---- HARD ERROR GUARD ----
+            // Only treat as an error when the backend explicitly reports one.
+            // Do NOT use `!raw.result` as a signal — clarification/general-agent
+            // replies legitimately return `result: null` while carrying a valid
+            // top-level `answer`.
+            if (raw.error) {
                 return {
-                    text: `⚠️ ${data.error || data.message}`,
+                    text: `⚠️ ${raw.error}`,
                     type: "error",
-                    data,
+                    data: raw,
                 };
             }
 
-            // Check if we have a valid text answer OR actual row data
-            const hasAnswer = data.answer && String(data.answer).trim() !== "" && String(data.answer).toLowerCase() !== "null";
-            const hasRows = data.rows && Array.isArray(data.rows) && data.rows.length > 0;
+            // Prefer the top-level answer when present (works even if result is null).
+            const topLevelAnswer =
+                raw.answer &&
+                    String(raw.answer).trim() !== "" &&
+                    String(raw.answer).toLowerCase() !== "null"
+                    ? String(raw.answer)
+                    : null;
 
-            // Only show "No records found" if BOTH answer and rows are completely empty
-            if (!hasAnswer && !hasRows) {
+            // Genuine empty reply: no top-level answer AND no result payload.
+            if (!topLevelAnswer && !raw.result) {
                 return {
-                    text: `🔍 No records found for: **${data.question || userMessage}**\nTry a different filter or time range.`,
+                    text: `🔍 No records found for: **${raw.understood_as || raw.message || userMessage
+                        }**\nTry a different filter or time range.`,
+                    type: "text",
+                    data: raw,
+                };
+            }
+
+            // ---- UNWRAP the nested `result` (may be null for clarifications) ----
+            const result = raw.result || {};
+
+            // Flatten into the shape the UI consumes:
+            //   data.answer, data.rows, data.columns, data.chart, data.id,
+            //   data.question, data.row_count, data.truncated, data.sql
+            const data = {
+                ...result,
+                // Always surface an answer if one exists at the top level
+                answer: topLevelAnswer || result.answer,
+                // Preserve envelope metadata
+                thread_id: raw.thread_id,
+                agent: raw.agent,
+                understood_as: raw.understood_as,
+                raw,
+            };
+
+            const hasAnswer =
+                data.answer &&
+                String(data.answer).trim() !== "" &&
+                String(data.answer).toLowerCase() !== "null";
+            const hasRows = Array.isArray(data.rows) && data.rows.length > 0;
+            const hasChart = !!(
+                data.chart &&
+                Array.isArray(data.chart.data) &&
+                data.chart.data.length > 0
+            );
+
+            if (!hasAnswer && !hasRows && !hasChart) {
+                return {
+                    text: `🔍 No records found for: **${data.question || raw.understood_as || raw.message || userMessage
+                        }**\nTry a different filter or time range.`,
                     type: "text",
                     data,
                 };
             }
 
-            // Prioritize the natural language answer
-            const headerText = hasAnswer ? data.answer : formatTableResponse(data);
-            const hasChart = !!(data.chart && data.chart.data && data.chart.data.length);
-            const type = hasChart ? "chart" : (hasRows ? "table" : "text");
+            const headerText = hasAnswer
+                ? data.answer
+                : formatTableResponse(data);
 
-            return {
-                text: headerText,
-                type,
-                data,
-            };
+            const type = hasChart ? "chart" : hasRows ? "table" : "text";
+
+            return { text: headerText, type, data };
         } catch (error) {
             console.error("API Error:", error);
             return {
@@ -422,7 +475,8 @@ Try: "List all vehicles" or "Show active trips".`;
         }
 
         const msg = messages.find((m) => m.messageId === messageId);
-        const resultId = msg?.data?.id;
+        // `id` lives on the flat `data` now (unwrapped from data.result.id).
+        const resultId = msg?.data?.id || msg?.data?.raw?.result?.id;
 
         updateFb(messageId, { correct, status: "submitting", showCommentBox: false });
 
