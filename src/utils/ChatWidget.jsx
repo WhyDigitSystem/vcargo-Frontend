@@ -1,3 +1,20 @@
+/*
+ * YAI chat widget, connected to the VCargo chat API (POST /api/chat).
+ *
+ * Changes from the previous version:
+ * 1. Chat memory: the thread_id of the first reply is saved (localStorage "chatThreadId") and sent
+ *    with every next message, so follow-ups ("show that vehicle's trips") are understood.
+ *    "Clear" and a new day start a new chat (the thread_id is removed).
+ * 2. Table on demand: /api/chat never returns rows (result.rows is null). "Show Table" loads them
+ *    from GET /api/results/{id}/table. The server keeps a result for 60 minutes; after that the
+ *    table and feedback calls return 404 and the user should ask again.
+ * 3. Errors: the API reports errors as an HTTP status with detail.message
+ *    (429 = LLM rate limit, 503 = LLM unavailable). That message is now shown.
+ * 4. Every URL uses API_BASE. "rows" and "answer" were removed from the request: /api/chat
+ *    ignores them (it always returns the answer and never the rows).
+ * 5. A full localStorage no longer throws, and the whole raw response is no longer stored
+ *    with each message.
+ */
 import { useState, useRef, useEffect } from "react";
 import {
     MessageCircle, X, Send, Bot, User, Maximize2, Minimize2,
@@ -9,6 +26,13 @@ import Plot from "react-plotly.js";
 
 import assistantImage from "../assets/AIBOT.png";
 
+/* -------------------- API -------------------- */
+const API_BASE = "http://139.5.190.203:8001";
+const THREAD_KEY = "chatThreadId";
+// If the server sets API_KEY in its .env, add it here: { "X-API-Key": "..." }
+const AUTH_HEADERS = {};
+const JSON_HEADERS = { "Content-Type": "application/json", ...AUTH_HEADERS };
+
 /* -------------------- Helpers -------------------- */
 const storageHelpers = {
     setItem(key, value, days = 7) {
@@ -17,7 +41,11 @@ const storageHelpers = {
             value,
             expiry: now.getTime() + days * 24 * 60 * 60 * 1000,
         };
-        localStorage.setItem(key, JSON.stringify(item));
+        try {
+            localStorage.setItem(key, JSON.stringify(item));
+        } catch (e) {
+            console.warn(`Could not save "${key}" in localStorage`, e);
+        }
     },
     getItem(key) {
         const itemStr = localStorage.getItem(key);
@@ -183,6 +211,11 @@ const ChatWidget = ({ open, onClose }) => {
     const [streamingMessage, setStreamingMessage] = useState(null);
     const [messageViews, setMessageViews] = useState({});
     const [copiedId, setCopiedId] = useState(null);
+    // Tables loaded with "Show Table": { [msg.id]: { columns, rows } | "loading" }.
+    // Kept in memory only: a result can have thousands of rows.
+    const [tables, setTables] = useState({});
+    // The chat on the server. null = the next message starts a new chat.
+    const threadIdRef = useRef(storageHelpers.getItem(THREAD_KEY));
     const messagesEndRef = useRef(null);
 
     const WELCOME_TEXT = `👋 Welcome to YAI!
@@ -193,6 +226,11 @@ Try: "List all vehicles" or "Show active trips".`;
     const setViewMode = (id, mode) =>
         setMessageViews((prev) => ({ ...prev, [id]: mode }));
 
+    const startNewThread = () => {
+        storageHelpers.removeItem(THREAD_KEY);
+        threadIdRef.current = null;
+    };
+
     /* Load messages / clear on new day */
     useEffect(() => {
         const savedMessages = storageHelpers.getItem("chatWidgetMessages");
@@ -201,6 +239,7 @@ Try: "List all vehicles" or "Show active trips".`;
 
         if (lastChatDate !== today) {
             storageHelpers.removeItem("chatWidgetMessages");
+            startNewThread(); // new day = new chat
             storageHelpers.setItem("lastChatDate", today, 1);
             setMessages([
                 {
@@ -351,41 +390,48 @@ Try: "List all vehicles" or "Show active trips".`;
         return response.trim();
     };
 
+    /* The API's error message: { detail: { message } } or { detail: "..." } */
+    const readErrorMessage = async (response) => {
+        try {
+            const { detail } = await response.json();
+            if (typeof detail === "string") return detail;
+            if (detail?.message) return detail.message;
+        } catch {
+            // not JSON
+        }
+        return null;
+    };
+
     const getAIResponse = async (userMessage) => {
         try {
-            // http://139.5.190.203:8001/api/ask
-            const response = await fetch("http://139.5.190.203:8001/api/chat", {
+            const response = await fetch(`${API_BASE}/api/chat`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: JSON_HEADERS,
                 body: JSON.stringify({
                     message: userMessage,
+                    // Continue this chat. undefined is left out of the JSON = start a new chat.
+                    thread_id: threadIdRef.current || undefined,
                     chart: true,
-                    rows: false,
-                    answer: true,
                     sql_visible: true,
                 }),
             });
 
             if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
+                const errorText = await readErrorMessage(response);
+                return {
+                    text: `⚠️ ${errorText || `Server error (${response.status}). Please try again.`}`,
+                    type: "error",
+                    data: null,
+                };
             }
 
             const raw = await response.json();
 
-            // ---- HARD ERROR GUARD ----
-            // Only treat as an error when the backend explicitly reports one.
-            // Do NOT use `!raw.result` as a signal — clarification/general-agent
-            // replies legitimately return `result: null` while carrying a valid
-            // top-level `answer`.
-            if (raw.error) {
-                return {
-                    text: `⚠️ ${raw.error}`,
-                    type: "error",
-                    data: raw,
-                };
-            }
+            // Remember the chat: the next message continues it.
+            threadIdRef.current = raw.thread_id;
+            storageHelpers.setItem(THREAD_KEY, raw.thread_id, 7);
 
-            // Prefer the top-level answer when present (works even if result is null).
+            // `answer` is always present. `result` is null for pdf and general replies.
             const topLevelAnswer =
                 raw.answer &&
                     String(raw.answer).trim() !== "" &&
@@ -399,39 +445,36 @@ Try: "List all vehicles" or "Show active trips".`;
                     text: `🔍 No records found for: **${raw.understood_as || raw.message || userMessage
                         }**\nTry a different filter or time range.`,
                     type: "text",
-                    data: raw,
+                    data: null,
                 };
             }
 
-            // ---- UNWRAP the nested `result` (may be null for clarifications) ----
+            // ---- UNWRAP the nested `result` (null for pdf and general replies) ----
             const result = raw.result || {};
 
             // Flatten into the shape the UI consumes:
-            //   data.answer, data.rows, data.columns, data.chart, data.id,
-            //   data.question, data.row_count, data.truncated, data.sql
+            //   data.answer, data.chart, data.id, data.question, data.row_count,
+            //   data.truncated, data.sql. Rows are loaded with "Show Table".
             const data = {
                 ...result,
-                // Always surface an answer if one exists at the top level
                 answer: topLevelAnswer || result.answer,
-                // Preserve envelope metadata
                 thread_id: raw.thread_id,
                 agent: raw.agent,
                 understood_as: raw.understood_as,
-                raw,
+                sources: raw.sources || [],
             };
 
             const hasAnswer =
                 data.answer &&
                 String(data.answer).trim() !== "" &&
                 String(data.answer).toLowerCase() !== "null";
-            const hasRows = Array.isArray(data.rows) && data.rows.length > 0;
             const hasChart = !!(
                 data.chart &&
                 Array.isArray(data.chart.data) &&
                 data.chart.data.length > 0
             );
 
-            if (!hasAnswer && !hasRows && !hasChart) {
+            if (!hasAnswer && !hasChart && !data.row_count) {
                 return {
                     text: `🔍 No records found for: **${data.question || raw.understood_as || raw.message || userMessage
                         }**\nTry a different filter or time range.`,
@@ -444,7 +487,7 @@ Try: "List all vehicles" or "Show active trips".`;
                 ? data.answer
                 : formatTableResponse(data);
 
-            const type = hasChart ? "chart" : hasRows ? "table" : "text";
+            const type = hasChart ? "chart" : data.row_count > 0 ? "table" : "text";
 
             return { text: headerText, type, data };
         } catch (error) {
@@ -454,6 +497,40 @@ Try: "List all vehicles" or "Show active trips".`;
                 type: "error",
                 data: null,
             };
+        }
+    };
+
+    /* "Show Table": the rows are fetched only when the user asks for them */
+    const loadTable = async (msg) => {
+        const resultId = msg.data?.id;
+        if (!resultId || tables[msg.id]) return;
+
+        setTables((prev) => ({ ...prev, [msg.id]: "loading" }));
+        try {
+            const res = await fetch(`${API_BASE}/api/results/${resultId}/table`, {
+                headers: AUTH_HEADERS,
+            });
+            if (res.status === 404) {
+                throw new Error("This result has expired. Please ask the question again.");
+            }
+            if (!res.ok) {
+                const errorText = await readErrorMessage(res);
+                throw new Error(errorText || `Could not load the table (HTTP ${res.status}).`);
+            }
+            const table = await res.json();
+            setTables((prev) => ({
+                ...prev,
+                [msg.id]: { columns: table.columns, rows: table.rows },
+            }));
+            setViewMode(msg.id, "table");
+        } catch (err) {
+            console.error("Table error:", err);
+            setTables((prev) => {
+                const next = { ...prev };
+                delete next[msg.id];
+                return next;
+            });
+            addSystemMessage(err.message || "Could not load the table. Please try again.");
         }
     };
 
@@ -475,8 +552,8 @@ Try: "List all vehicles" or "Show active trips".`;
         }
 
         const msg = messages.find((m) => m.messageId === messageId);
-        // `id` lives on the flat `data` now (unwrapped from data.result.id).
-        const resultId = msg?.data?.id || msg?.data?.raw?.result?.id;
+        // Only database answers have a result id; pdf and general replies don't.
+        const resultId = msg?.data?.id;
 
         updateFb(messageId, { correct, status: "submitting", showCommentBox: false });
 
@@ -490,14 +567,19 @@ Try: "List all vehicles" or "Show active trips".`;
 
         try {
             const res = await fetch(
-                `http://139.5.190.203:8001/api/results/${resultId}/feedback`,
+                `${API_BASE}/api/results/${resultId}/feedback`,
                 {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: JSON_HEADERS,
                     body: JSON.stringify({ correct, comment }),
                 }
             );
 
+            if (res.status === 404) {
+                updateFb(messageId, { status: "error" });
+                addSystemMessage("This answer is too old to rate. Please ask the question again.");
+                return;
+            }
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
             await res.json();
@@ -541,8 +623,9 @@ Try: "List all vehicles" or "Show active trips".`;
 
     const copyMessage = async (msg) => {
         let textToCopy = msg.text || "";
-        if (msg.data?.rows?.length > 0) {
-            const rowsText = msg.data.rows
+        const rows = tables[msg.id]?.rows || msg.data?.rows;
+        if (Array.isArray(rows) && rows.length > 0) {
+            const rowsText = rows
                 .map((row) =>
                     Object.entries(row)
                         .map(([k, v]) => `${prettifyKey(k)}: ${v ?? "—"}`)
@@ -637,6 +720,7 @@ Try: "List all vehicles" or "Show active trips".`;
 
     const clearChat = () => {
         storageHelpers.removeItem("chatWidgetMessages");
+        startNewThread(); // Clear = new chat on the server too
         setMessages([
             {
                 id: 1,
@@ -649,6 +733,7 @@ Try: "List all vehicles" or "Show active trips".`;
         setShowQuickActions(true);
         setStreamingMessage(null);
         setMessageViews({});
+        setTables({});
     };
 
     const exportChat = () => {
@@ -733,7 +818,7 @@ Try: "List all vehicles" or "Show active trips".`;
                 );
             }
 
-            // NEW: Handle bullet lists (- or *)
+            // Handle bullet lists (- or *)
             const listMatch = line.match(/^(\s*)[-*]\s+(.*)$/);
             if (listMatch) {
                 return (
@@ -886,12 +971,25 @@ dark:hover:bg-cyan-900/40
                                                 const isSubmitting = fb.status === "submitting";
                                                 const isSubmitted = fb.status === "submitted";
 
+                                                const isBotReply =
+                                                    !msg.isUser && !msg.isSystem && !msg.isStreaming;
+
+                                                // Rows come from "Show Table" (GET /api/results/{id}/table)
+                                                const table = tables[msg.id];
+                                                const isTableLoading = table === "loading";
+                                                const tableData =
+                                                    table && table !== "loading" ? table : null;
+
                                                 const hasRows =
-                                                    !msg.isUser &&
-                                                    !msg.isSystem &&
-                                                    !msg.isStreaming &&
-                                                    Array.isArray(msg.data?.rows) &&
-                                                    msg.data.rows.length > 0;
+                                                    isBotReply &&
+                                                    Array.isArray(tableData?.rows) &&
+                                                    tableData.rows.length > 0;
+
+                                                const canLoadTable =
+                                                    isBotReply &&
+                                                    !!msg.data?.id &&
+                                                    msg.data.row_count > 0 &&
+                                                    !tableData;
 
                                                 const hasChart =
                                                     !msg.isUser &&
@@ -938,68 +1036,81 @@ dark:hover:bg-cyan-900/40
                                                                 <div className="text-xs whitespace-pre-line leading-relaxed">
                                                                     {formatMessageText(msg.text)}
 
-                                                                    {/* Toggle + Copy controls */}
-                                                                    {!msg.isUser && !msg.isStreaming && (
-                                                                        (hasRows || hasChart) && (
-                                                                            <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-                                                                                {hasRows && (
-                                                                                    <button
-                                                                                        onClick={() =>
-                                                                                            setViewMode(
-                                                                                                msg.id,
-                                                                                                viewMode === "text" ? "table" : "text"
-                                                                                            )
-                                                                                        }
-                                                                                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                                                                                        title={
-                                                                                            viewMode === "text"
-                                                                                                ? "Show as table"
-                                                                                                : "Show as text"
-                                                                                        }
-                                                                                    >
-                                                                                        {viewMode === "text" ? (
-                                                                                            <>
-                                                                                                <TableIcon className="h-3 w-3" />
-                                                                                                Show as Table
-                                                                                            </>
-                                                                                        ) : (
-                                                                                            <>
-                                                                                                <MessageCircle className="h-3 w-3" />
-                                                                                                Show as Text
-                                                                                            </>
-                                                                                        )}
-                                                                                    </button>
-                                                                                )}
+                                                                    {/* Show Table / toggle + Copy controls */}
+                                                                    {isBotReply && (hasRows || hasChart || canLoadTable) && (
+                                                                        <div className="mt-2 flex items-center gap-1.5 flex-wrap">
+                                                                            {canLoadTable && (
                                                                                 <button
-                                                                                    onClick={() => copyMessage(msg)}
-                                                                                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                                                                                    title="Copy message"
+                                                                                    onClick={() => loadTable(msg)}
+                                                                                    disabled={isTableLoading}
+                                                                                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-60 disabled:cursor-wait"
+                                                                                    title="Load the rows of this answer"
                                                                                 >
-                                                                                    {isCopied ? (
+                                                                                    {isTableLoading ? (
+                                                                                        <Loader2 className="h-3 w-3 animate-spin" />
+                                                                                    ) : (
+                                                                                        <TableIcon className="h-3 w-3" />
+                                                                                    )}
+                                                                                    Show Table
+                                                                                </button>
+                                                                            )}
+                                                                            {hasRows && (
+                                                                                <button
+                                                                                    onClick={() =>
+                                                                                        setViewMode(
+                                                                                            msg.id,
+                                                                                            viewMode === "text" ? "table" : "text"
+                                                                                        )
+                                                                                    }
+                                                                                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                                                                                    title={
+                                                                                        viewMode === "text"
+                                                                                            ? "Show as table"
+                                                                                            : "Show as text"
+                                                                                    }
+                                                                                >
+                                                                                    {viewMode === "text" ? (
                                                                                         <>
-                                                                                            <Check className="h-3 w-3 text-green-500" />
-                                                                                            Copied
+                                                                                            <TableIcon className="h-3 w-3" />
+                                                                                            Show as Table
                                                                                         </>
                                                                                     ) : (
                                                                                         <>
-                                                                                            <Copy className="h-3 w-3" />
-                                                                                            Copy
+                                                                                            <MessageCircle className="h-3 w-3" />
+                                                                                            Show as Text
                                                                                         </>
                                                                                     )}
                                                                                 </button>
-                                                                            </div>
-                                                                        )
+                                                                            )}
+                                                                            <button
+                                                                                onClick={() => copyMessage(msg)}
+                                                                                className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                                                                                title="Copy message"
+                                                                            >
+                                                                                {isCopied ? (
+                                                                                    <>
+                                                                                        <Check className="h-3 w-3 text-green-500" />
+                                                                                        Copied
+                                                                                    </>
+                                                                                ) : (
+                                                                                    <>
+                                                                                        <Copy className="h-3 w-3" />
+                                                                                        Copy
+                                                                                    </>
+                                                                                )}
+                                                                            </button>
+                                                                        </div>
                                                                     )}
 
-                                                                    {/* Rows: text (default) or table */}
+                                                                    {/* Rows: text or table */}
                                                                     {hasRows && (
                                                                         viewMode === "table" ? (
                                                                             <DataTable
-                                                                                columns={msg.data.columns || []}
-                                                                                rows={msg.data.rows || []}
+                                                                                columns={tableData.columns || []}
+                                                                                rows={tableData.rows || []}
                                                                             />
                                                                         ) : (
-                                                                            renderRowsAsText(msg.data)
+                                                                            renderRowsAsText(tableData)
                                                                         )
                                                                     )}
 
@@ -1015,7 +1126,7 @@ dark:hover:bg-cyan-900/40
 
                                                                 <div
                                                                     className={`
-                              text-xs mt-2 
+                              text-xs mt-2
                               ${msg.isUser
                                                                             ? "text-blue-200"
                                                                             : "text-gray-500 dark:text-gray-400"
